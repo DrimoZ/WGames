@@ -1,6 +1,13 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-type Credit = { name: string; url: string; authors: string; use: string; license: string; licenseUrl: string };
+type Credit = {
+  name: string;
+  url: string;
+  authors: string;
+  use: string;
+  license: string;
+  licenseUrl: string;
+};
 
 @Component({
   selector: 'wg-credits-page',
@@ -12,9 +19,13 @@ type Credit = { name: string; url: string; authors: string; use: string; license
       <ul>
         @for (credit of credits; track credit.name) {
           <li>
-            <h2><a [href]="credit.url">{{ credit.name }}</a></h2>
+            <h2>
+              <a [href]="credit.url">{{ credit.name }}</a>
+            </h2>
             <p>{{ credit.authors }}. {{ credit.use }}</p>
-            <p>License: <a [href]="credit.licenseUrl">{{ credit.license }}</a></p>
+            <p>
+              License: <a [href]="credit.licenseUrl">{{ credit.license }}</a>
+            </p>
           </li>
         }
       </ul>
@@ -65,6 +76,14 @@ export class CreditsPage {
       use: 'The French words accepted as guesses.',
       license: 'Mozilla Public License 2.0',
       licenseUrl: 'https://www.mozilla.org/MPL/2.0/',
+    },
+    {
+      name: 'SCOWL 2020.12.07',
+      url: 'http://wordlist.aspell.net/',
+      authors: 'Copyright 2000-2018 by Kevin Atkinson',
+      use: 'The English words, to find and accepted as guesses.',
+      license: 'SCOWL license',
+      licenseUrl: 'http://wordlist.aspell.net/scowl-readme/',
     },
     {
       name: 'Atkinson Hyperlegible Next',

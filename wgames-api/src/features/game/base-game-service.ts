@@ -1,4 +1,4 @@
-import type { GameEngine, GameSessionDto } from "@wgames/shared";
+import type { GameEngine, GameSessionDto, Language } from "@wgames/shared";
 import { AppError } from "@wgames/shared";
 import { gameRepository } from "./game.repository";
 import type { GameRow, GameSessionRow } from "./game-row.type";
@@ -11,22 +11,25 @@ import { parisDateKey } from "./paris-date.function";
 export abstract class BaseGameService<TDto extends GameSessionDto = GameSessionDto> {
     public abstract readonly engine: GameEngine;
 
-    /** Resumes today's session (daily modes) or the unfinished one (free modes), otherwise starts a new one. */
-    public async startSession(game: GameRow, userId: string): Promise<TDto> {
+    /**
+     * Resumes today's session (daily modes) or the unfinished one (free modes) in this language,
+     * otherwise starts a new one.
+     */
+    public async startSession(game: GameRow, userId: string, language: Language): Promise<TDto> {
         if (game.status !== "active") throw AppError.badRequest("This game is currently unavailable.", "GAME_UNAVAILABLE");
         if (game.engine !== this.engine) throw AppError.badRequest("Game engine mismatch.", "ENGINE_MISMATCH");
 
         const dateKey = game.config["mode"] === "daily" ? parisDateKey() : null;
         const existing = dateKey
-            ? await gameRepository.findDailySession(game.id, userId, dateKey)
-            : await gameRepository.findPlayingSession(game.id, userId);
+            ? await gameRepository.findDailySession(game.id, userId, language, dateKey)
+            : await gameRepository.findPlayingSession(game.id, userId, language);
         if (existing) return this._buildSessionDto(existing, game);
 
-        const state = await this._createState(game, dateKey);
-        const created = await gameRepository.createSession({ gameId: game.id, userId, dateKey, state });
+        const state = await this._createState(game, language, dateKey);
+        const created = await gameRepository.createSession({ gameId: game.id, userId, language, dateKey, state });
 
         // null: the same daily session was created by a parallel request.
-        const session = created ?? await gameRepository.findDailySession(game.id, userId, dateKey!);
+        const session = created ?? await gameRepository.findDailySession(game.id, userId, language, dateKey!);
         return this._buildSessionDto(session!, game);
     }
 
@@ -50,7 +53,7 @@ export abstract class BaseGameService<TDto extends GameSessionDto = GameSessionD
         return this._buildSessionDto(ended, game);
     }
 
-    protected abstract _createState(game: GameRow, dateKey: string | null): Promise<Record<string, unknown>>;
+    protected abstract _createState(game: GameRow, language: Language, dateKey: string | null): Promise<Record<string, unknown>>;
 
     /** Applies a move and saves it. @returns the saved session. */
     protected abstract _executeAction(session: GameSessionRow, game: GameRow, action: unknown): Promise<GameSessionRow>;
@@ -62,6 +65,7 @@ export abstract class BaseGameService<TDto extends GameSessionDto = GameSessionD
             id: session.id,
             gameId: session.game_id,
             status: session.status,
+            language: session.language,
             dateKey: session.date_key,
             startedAt: session.started_at.toISOString(),
             endedAt: session.ended_at?.toISOString() ?? null,

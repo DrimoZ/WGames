@@ -1,4 +1,4 @@
-import type { EvaluatedGuess, GameSessionStatus, WordleConfig, WordleSessionDto } from "@wgames/shared";
+import type { EvaluatedGuess, GameSessionStatus, Language, WordleConfig, WordleSessionDto } from "@wgames/shared";
 import { AppError, isWordleConfig } from "@wgames/shared";
 import { BaseGameService } from "../base-game-service";
 import { gameRepository } from "../game.repository";
@@ -7,8 +7,6 @@ import { dailyWordRepository } from "./daily-word.repository";
 import { wordRepository } from "./word.repository";
 import { evaluateGuess, findHardModeViolation, normalizeWord, type HardModeViolation } from "./wordle-engine";
 
-// Every game is in French until the front is translated (#26).
-const LANGUAGE = "fr";
 const MAX_GUESS_INPUT_LENGTH = 32;
 
 type WordleState = {
@@ -20,16 +18,16 @@ type WordleState = {
 class WordleService extends BaseGameService<WordleSessionDto> {
     public readonly engine = "wordle";
 
-    protected async _createState(game: GameRow, dateKey: string | null): Promise<WordleState> {
+    protected async _createState(game: GameRow, language: Language, dateKey: string | null): Promise<WordleState> {
         const { wordLength } = configOf(game);
 
         if (dateKey) {
-            const daily = await dailyWordRepository.findForDate(LANGUAGE, wordLength, dateKey);
+            const daily = await dailyWordRepository.findForDate(language, wordLength, dateKey);
             if (!daily) throw AppError.unavailable("No word is scheduled for today.", "DAILY_WORD_MISSING");
             return { answer: daily.word, puzzleNumber: daily.number, guesses: [] };
         }
 
-        const answer = await wordRepository.randomAnswer(LANGUAGE, wordLength);
+        const answer = await wordRepository.randomAnswer(language, wordLength);
         if (!answer) throw AppError.unavailable("No word is available for this game.", "WORDS_MISSING");
         return { answer, puzzleNumber: null, guesses: [] };
     }
@@ -42,7 +40,7 @@ class WordleService extends BaseGameService<WordleSessionDto> {
         if (state.guesses.some(previous => previous.guess === guess)) {
             throw AppError.badRequest("This word was already tried.", "ALREADY_GUESSED");
         }
-        if (!(await wordRepository.exists(LANGUAGE, guess))) {
+        if (!(await wordRepository.exists(session.language, guess))) {
             throw AppError.badRequest("This word is not in the word list.", "UNKNOWN_WORD");
         }
         if (config.mode === "hardcore") {

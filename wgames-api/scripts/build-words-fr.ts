@@ -3,7 +3,7 @@ import { normalizeWord } from "../src/features/game/wordle/wordle-engine";
 
 /**
  * Builds the French word lists from the raw sources:
- *   npm run words:build -- <Lexique383.tsv> <lexique-grammalecte-fr.txt>
+ *   npm run words:build:fr -- <Lexique383.tsv> <lexique-grammalecte-fr.txt>
  *
  * allowed.txt: every 5 and 7 letter word accepted as a guess (Grammalecte, MPL 2.0).
  * answers.txt: the common ones that can be the word to find (Lexique 3.83, CC BY-SA 4.0).
@@ -23,7 +23,7 @@ const LETTERS = /^\p{Ll}+$/u;
 
 const [lexiquePath, grammalectePath] = process.argv.slice(2);
 if (!lexiquePath || !grammalectePath) {
-    console.error("Usage: npm run words:build -- <Lexique383.tsv> <lexique-grammalecte-fr.txt>");
+    console.error("Usage: npm run words:build:fr -- <Lexique383.tsv> <lexique-grammalecte-fr.txt>");
     process.exit(1);
 }
 

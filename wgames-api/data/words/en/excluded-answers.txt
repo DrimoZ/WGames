@@ -1,0 +1,24 @@
+# Words that stay valid guesses but are never picked as the word to find.
+# SCOWL does not tag vulgar or hurtful words, so they are listed here.
+bitch
+bitchy
+boobs
+booby
+dildo
+dyke
+faggot
+horny
+nigger
+orgasm
+penis
+porno
+pussy
+rapist
+semen
+slutty
+titty
+twats
+vagina
+wanker
+whore
+whores

@@ -1,0 +1,28 @@
+# English word lists
+
+One word per line, uppercase, 5 or 7 letters.
+
+| File | Content |
+| --- | --- |
+| `allowed.txt` | Every word accepted as a guess: SCOWL levels 10 to 70, American and common English spellings |
+| `answers.txt` | Words that can be the word to find: levels 10 to 35, without plurals, verb forms, comparatives and superlatives of a word already listed |
+| `excluded-answers.txt` | Words kept out of the answers by hand (MIT, WGames) |
+
+## Source and license
+
+Both lists are derived from [SCOWL](http://wordlist.aspell.net/) 2020.12.07 (Spell Checker Oriented Word Lists), whose license asks for this notice:
+
+> Copyright 2000-2018 by Kevin Atkinson
+>
+> Permission to use, copy, modify, distribute and sell these word lists, the associated scripts, the output created from the scripts, and its documentation for any purpose is hereby granted without fee, provided that the above copyright notice appears in all copies and that both that copyright notice and this permission notice appear in supporting documentation. Kevin Atkinson makes no representations about the suitability of this array for any purpose. It is provided "as is" without express or implied warranty.
+
+## Rebuilding
+
+Download and unpack `scowl-2020.12.07.tar.gz`, then from `wgames-api/`:
+
+```bash
+npm run words:build:en -- path/to/scowl-2020.12.07/final
+npm run words:import
+```
+
+Inflected forms are spotted with suffix rules, so a few real words go with them (CONTEST, EARNEST) and a few comparatives in "-er" stay.

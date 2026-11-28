@@ -6,7 +6,7 @@ import { gameRepository } from "./game.repository";
 import type { GameRow, GameSessionRow } from "./game-row.type";
 import type { BaseGameService } from "./base-game-service";
 import { wordleService } from "./wordle/wordle.service";
-import { AppError, AuthError } from "@wgames/shared";
+import { AppError, AuthError, isLanguage, LANGUAGES } from "@wgames/shared";
 import type { GameDto, GameEngine } from "@wgames/shared";
 
 const SERVICES: Record<GameEngine, BaseGameService> = {
@@ -36,7 +36,13 @@ class GamesController {
     public startSession = async (req: HttpRequest, res: HttpResponse, next: HttpNext): Promise<void> => {
         try {
             const game = await findGame(req);
-            const session = await SERVICES[game.engine].startSession(game, playerId(req));
+            const language = (req.body as { language?: unknown } | undefined)?.language;
+            if (!isLanguage(language)) {
+                throw AppError.badRequest(`The language must be one of: ${LANGUAGES.join(", ")}.`, "UNSUPPORTED_LANGUAGE", {
+                    supported: LANGUAGES,
+                });
+            }
+            const session = await SERVICES[game.engine].startSession(game, playerId(req), language);
             res.status(200).json(apiResponseBuilder.success(session, getRequestId(req)));
         } catch (error) { next(error); }
     };
