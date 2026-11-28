@@ -34,28 +34,30 @@ export function keyFromEvent(event: Pick<KeyboardEvent, 'key'>): KeyboardKey | n
 export function messageFor(error: unknown): string {
   const { code, details } = error instanceof GameApiError ? error : new GameApiError('UNKNOWN');
 
+  const letter = details['letter'];
+
   switch (code) {
     case 'UNKNOWN_WORD':
-      return 'Not in our word list';
+      return $localize`:@@error.unknownWord:Not in our word list`;
     case 'ALREADY_GUESSED':
-      return 'You already tried this word';
+      return $localize`:@@error.alreadyGuessed:You already tried this word`;
     case 'WRONG_LENGTH':
-      return `The word has ${details['expected']} letters`;
+      return $localize`:@@error.wrongLength:The word has ${details['expected']}:count: letters`;
     case 'HARD_MODE_VIOLATION':
       return typeof details['position'] === 'number'
-        ? `${details['letter']} must stay in position ${details['position'] + 1}`
-        : `Use the letter ${details['letter']}`;
+        ? $localize`:@@error.hardModePosition:${letter}:letter: must stay in position ${details['position'] + 1}:position:`
+        : $localize`:@@error.hardModeLetter:Use the letter ${letter}:letter:`;
     case 'SESSION_FINISHED':
-      return 'This game is over';
+      return $localize`:@@error.sessionFinished:This game is over`;
     case 'SESSION_CHANGED':
-      return 'This game moved on in another tab, here it is';
+      return $localize`:@@error.sessionChanged:This game moved on in another tab, here it is`;
     case 'RATE_LIMITED':
-      return 'Slow down a little, then try again';
+      return $localize`:@@error.rateLimited:Slow down a little, then try again`;
     case 'DAILY_WORD_MISSING':
-      return 'No word of the day yet, try again in a moment';
+      return $localize`:@@error.dailyWordMissing:No word of the day yet, try again in a moment`;
     case 'NETWORK':
-      return "Can't reach the server. Check your connection and try again";
+      return $localize`:@@error.network:Can't reach the server. Check your connection and try again`;
     default:
-      return 'Something went wrong, try again';
+      return $localize`:@@error.unknown:Something went wrong, try again`;
   }
 }

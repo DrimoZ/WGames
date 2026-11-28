@@ -1,13 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { tileStateLabel } from '../tile/tile';
 
 export type KeyState = 'unused' | 'correct' | 'present' | 'absent';
-
-const STATE_LABELS: Record<KeyState, string> = {
-  unused: '',
-  correct: ', correct',
-  present: ', in the word, wrong spot',
-  absent: ', not in the word',
-};
 
 /**
  * On-screen keyboard key, on a native button: `<button wgKey letter="a" state="present">A</button>`.
@@ -33,7 +27,10 @@ export class Key {
   readonly wide = input(false);
 
   // A static aria-label on the button would be overwritten by this binding, hence `name`.
-  protected readonly label = computed(() =>
-    this.letter() ? this.letter().toUpperCase() + STATE_LABELS[this.state()] : this.name(),
-  );
+  protected readonly label = computed(() => {
+    const letter = this.letter().toUpperCase();
+    const state = this.state();
+    if (!letter) return this.name();
+    return state === 'unused' ? letter : `${letter}, ${tileStateLabel(state)}`;
+  });
 }

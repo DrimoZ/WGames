@@ -8,15 +8,17 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import type { WordleSessionDto } from '@wgames/shared';
+import type { Language, WordleSessionDto } from '@wgames/shared';
+import { APP_LANGUAGE, chooseLanguage, LANGUAGE_NAMES } from '../core/language';
 import { Board } from '../ui/board/board';
 import { Button } from '../ui/button/button';
-import { Keyboard, KeyboardKey, keyStatesFrom } from '../ui/keyboard/keyboard';
+import { Keyboard, KeyboardKey, KeyboardLayout, keyStatesFrom } from '../ui/keyboard/keyboard';
 import { Notice } from '../ui/notice/notice';
+import { tileStateLabel } from '../ui/tile/tile';
 import { GameApi, GameApiError } from './game-api';
 import { buildRows, keyFromEvent, messageFor } from './game-view';
 
-const RESULT_LABELS = { correct: 'correct', present: 'wrong spot', absent: 'not in the word' };
+const LAYOUTS: Record<Language, KeyboardLayout> = { fr: 'azerty', en: 'qwerty' };
 
 @Component({
   selector: 'wg-game-page',
@@ -28,6 +30,11 @@ const RESULT_LABELS = { correct: 'correct', present: 'wrong spot', absent: 'not 
 })
 export class GamePage {
   private readonly api = inject(GameApi);
+  protected readonly language = inject(APP_LANGUAGE);
+  protected readonly languages = Object.keys(LANGUAGE_NAMES) as Language[];
+  protected readonly languageNames = LANGUAGE_NAMES;
+  protected readonly keyboardLayout = LAYOUTS[this.language];
+  protected readonly chooseLanguage = chooseLanguage;
 
   /** From the route, e.g. wordle-daily-5. */
   readonly slug = input.required<string>();
@@ -49,8 +56,12 @@ export class GamePage {
   protected readonly title = computed(() => {
     const session = this.session();
     if (!session) return '';
-    if (session.mode === 'daily') return `Word of the day #${session.puzzleNumber}`;
-    return session.mode === 'hardcore' ? 'Hard mode' : 'Free play';
+    if (session.mode === 'daily') {
+      return $localize`:@@game.titleDaily:Word of the day #${session.puzzleNumber}:number:`;
+    }
+    return session.mode === 'hardcore'
+      ? $localize`:@@game.titleHardcore:Hard mode`
+      : $localize`:@@game.titleFree:Free play`;
   });
 
   constructor() {
@@ -65,7 +76,7 @@ export class GamePage {
     this.notice.set(null);
     this.typed.set('');
     try {
-      this.session.set(await this.api.start(slug));
+      this.session.set(await this.api.start(slug, this.language));
     } catch (error) {
       this.session.set(null);
       this.loadError.set(messageFor(error));
@@ -100,7 +111,7 @@ export class GamePage {
   private async submit(session: WordleSessionDto): Promise<void> {
     const guess = this.typed();
     if (guess.length < session.wordLength) {
-      this.refuse('Not enough letters', session);
+      this.refuse($localize`:@@error.notEnoughLetters:Not enough letters`, session);
       return;
     }
 
@@ -131,13 +142,13 @@ export class GamePage {
   private announce(session: WordleSessionDto): void {
     const last = session.guesses.at(-1);
     const row = last
-      ? [...last.guess].map((letter, i) => `${letter} ${RESULT_LABELS[last.result[i]!]}`).join(', ')
+      ? [...last.guess].map((letter, i) => `${letter} ${tileStateLabel(last.result[i]!)}`).join(', ')
       : '';
     const end =
       session.status === 'won'
-        ? ' You found it!'
+        ? ' ' + $localize`:@@game.announceWon:You found it!`
         : session.status === 'lost'
-          ? ` The word was ${session.answer}.`
+          ? ' ' + $localize`:@@game.announceLost:The word was ${session.answer}:answer:.`
           : '';
     this.announcement.set(row + '.' + end);
   }

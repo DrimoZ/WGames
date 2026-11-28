@@ -14,7 +14,8 @@ export const routes: Routes = [
   },
   {
     path: 'credits',
-    title: 'Credits - WGames',
+    // A function, so the title is read once the translations are loaded.
+    title: () => $localize`:@@credits.pageTitle:Credits - WGames`,
     loadComponent: () => import('./credits/credits-page').then((m) => m.CreditsPage),
   },
 ];

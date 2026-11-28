@@ -19,7 +19,7 @@ The `/design` page of the front shows everything below in context, with the them
 - To change a color everywhere, change its role token in `tokens.scss`. Both themes are written with `light-dark()`, one line per token.
 - Blue means "correct". Actions use the dark ink (`--color-action`) so that meaning stays clear.
 - One primary button per screen.
-- Copy is short, friendly, and says what to do next. Source strings are English; translations come with i18n.
+- Copy is short, friendly, and says what to do next. Source strings are English and translated, see `wgames-web/README.md`.
 - Animations answer a player action. `prefers-reduced-motion` turns them off.
 - Every contrast meets WCAG AA: 4.5:1 for text, 3:1 for the large board letters and state marks.
 

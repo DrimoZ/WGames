@@ -15,7 +15,7 @@ export type BoardTile = { letter: string; state: TileState };
         <div
           class="board-row"
           role="group"
-          [attr.aria-label]="'Guess ' + (r + 1) + ' of ' + rows().length"
+          [attr.aria-label]="rowLabel(r)"
           [class.shake]="r === shakeRow()"
         >
           @for (tile of row; track $index; let i = $index) {
@@ -74,4 +74,8 @@ export class Board {
   readonly cols = input(5);
   /** Row to shake, to show a refused guess. */
   readonly shakeRow = input<number | null>(null);
+
+  protected rowLabel(index: number): string {
+    return $localize`:@@board.row:Guess ${index + 1}:index: of ${this.rows().length}:total:`;
+  }
 }
