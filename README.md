@@ -40,6 +40,7 @@ npm run start:web   # http://localhost:4200
 | `npm run test:api` | API tests |
 | `npm run typecheck` | TypeScript check of the API |
 | `npm run words:import` | Load the word lists into the database |
+| `npm run words:schedule -- 365` | Schedule the word of the day further ahead (the API keeps 30 days) |
 
 ## Documentation
 

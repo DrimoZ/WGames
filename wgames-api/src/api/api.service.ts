@@ -10,9 +10,23 @@ import { notFoundHandler } from "./middleware/not-found.middleware";
 import { globalErrorHandler } from "./middleware/global-error.middleware";
 import { heartbeatService } from "../system/heartbeat/heartbeat.service";
 import { refreshTokenRepository } from "../features/user/auth/refresh-token.repository";
+import { dailyWordRepository } from "../features/game/wordle/daily-word.repository";
+import { parisDateKey } from "../features/game/paris-date.function";
 
 const GRACEFUL_SHUTDOWN_TIMEOUT_MS = 8_000;
 const API_PREFIX = "/api/v1";
+const DAILY_WORDS_DAYS_AHEAD = 30;
+const LOW_UNUSED_ANSWERS = 60;
+
+async function scheduleDailyWords(): Promise<void> {
+    for (const series of await dailyWordRepository.scheduleAhead(parisDateKey(), DAILY_WORDS_DAYS_AHEAD)) {
+        const name = `${series.language} ${series.length} letters`;
+        if (series.added > 0) loggerService.info(`[Daily] ${name}: ${series.added} days scheduled.`, "Game");
+        if (series.unusedLeft < LOW_UNUSED_ANSWERS) {
+            loggerService.warn(`[Daily] ${name}: only ${series.unusedLeft} unused answers left.`, "Game");
+        }
+    }
+}
 
 class ApiService implements RuntimeTarget {
 
@@ -46,6 +60,9 @@ class ApiService implements RuntimeTarget {
             new Date(),
             "refresh-token-cleanup",
         );
+
+        heartbeatService.addTimeout(scheduleDailyWords, 0, "daily-word-schedule");
+        heartbeatService.addRecurringTask(scheduleDailyWords, 24, "hour", new Date(), "daily-word-schedule");
 
         await this._listen(port);
     }
