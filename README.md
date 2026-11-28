@@ -36,6 +36,7 @@ npm run start:web   # http://localhost:4200
 | `npm run start:web` | Lance le front |
 | `npm run build:web` | Build de production du front |
 | `npm run test:web` | Tests du front |
+| `npm run test:api` | Tests de l'API |
 | `npm run typecheck` | Vérification TypeScript de l'API |
 
 ## Documentation
