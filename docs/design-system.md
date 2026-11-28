@@ -1,43 +1,43 @@
 # Design system
 
-Le front s'inspire du cahier d'écolier : réglure Seyès, encre bleue, correction au stylo rouge. Une lettre bien placée est remplie à l'encre, une lettre mal placée est entourée, une lettre absente est barrée. Chaque état a donc sa forme, et la couleur n'est jamais seule à porter l'information.
+The front borrows from the French school notebook: Seyès ruling, blue ink, red pen corrections. A correct letter is filled with ink, a letter in the wrong spot is circled, a letter not in the word is struck through. Each state has its own shape, so color never carries the meaning alone.
 
-La page `/design` du front montre tout ce qui suit en situation, avec les thèmes et le contraste élevé.
+The `/design` page of the front shows everything below in context, with the themes and high contrast.
 
-## Où sont les choses
+## Where things live
 
-| Fichier | Contenu |
+| File | Content |
 | --- | --- |
-| `wgames-web/src/styles/tokens.scss` | Toutes les valeurs : couleurs, typo, espacements, tailles, durées |
-| `wgames-web/src/styles/base.scss` | Reset, typographie de base, focus, `.ruled`, `.board-area`, mouvement réduit |
-| `wgames-web/src/app/ui/` | Composants de base : `Tile`, `Key`, `Button`, `Notice` |
-| `wgames-web/src/app/core/theme.service.ts` | Thème clair, sombre ou système, contraste élevé |
+| `wgames-web/src/styles/tokens.scss` | Every value: colors, type, spacing, sizes, durations |
+| `wgames-web/src/styles/base.scss` | Reset, base typography, focus, `.ruled`, `.board-area`, reduced motion |
+| `wgames-web/src/app/ui/` | Base components: `Tile`, `Key`, `Button`, `Notice` |
+| `wgames-web/src/app/core/theme.service.ts` | Light, dark or system theme, high contrast |
 
-## Règles
+## Rules
 
-- Un composant n'utilise que les tokens de rôle (`--color-*`, `--state-*`, `--tile-*`, `--key-*`), jamais une primitive (`--ink-700`) ni une valeur en dur.
-- Pour changer une couleur partout, on change le token de rôle dans `tokens.scss`. Les deux thèmes sont écrits avec `light-dark()`, une seule ligne par token.
-- Le bleu veut dire « bien placée ». Les actions utilisent l'encre foncée (`--color-action`) pour ne pas brouiller ce sens.
-- Un seul bouton principal par écran.
-- Les textes sont au tutoiement, courts, et disent quoi faire ensuite.
-- Les animations répondent à une action du joueur. `prefers-reduced-motion` les coupe.
-- Tout contraste respecte WCAG AA : 4,5:1 pour le texte, 3:1 pour les grandes lettres de la grille et les marques d'état.
+- Components only use role tokens (`--color-*`, `--state-*`, `--tile-*`, `--key-*`), never a primitive (`--ink-700`) or a raw value.
+- To change a color everywhere, change its role token in `tokens.scss`. Both themes are written with `light-dark()`, one line per token.
+- Blue means "correct". Actions use the dark ink (`--color-action`) so that meaning stays clear.
+- One primary button per screen.
+- Copy is short, friendly, and says what to do next. Source strings are English; translations come with i18n.
+- Animations answer a player action. `prefers-reduced-motion` turns them off.
+- Every contrast meets WCAG AA: 4.5:1 for text, 3:1 for the large board letters and state marks.
 
-## Composants
+## Components
 
 ```html
 <wg-tile letter="r" state="correct" [revealOrder]="0" />
 
 <button wgKey letter="a" state="present">a</button>
-<button wgKey [wide]="true">Entrée</button>
+<button wgKey [wide]="true">Enter</button>
 
-<button wgButton variant="primary">Partager mon résultat</button>
+<button wgButton variant="primary">Share my result</button>
 
-<wg-notice tone="error">Ce mot n'est pas dans notre dictionnaire</wg-notice>
+<wg-notice tone="error">This word is not in our word list</wg-notice>
 ```
 
-La taille des cases s'adapte à la place disponible : le parent de la grille doit porter la classe `.board-area` et la grille définir `--cols` et `--rows`.
+Tile size adapts to the available space: the board's parent needs the `.board-area` class and the board sets `--cols` and `--rows`.
 
-## Typographie
+## Typography
 
-Atkinson Hyperlegible Next (licence OFL), auto-hébergée via Fontsource. Elle a été dessinée pour les personnes malvoyantes : I, l et 1, ou O et 0, ne se confondent pas. Les chiffres qui changent (compte à rebours, stats) utilisent la classe `.numbers` pour des chiffres de largeur fixe.
+Atkinson Hyperlegible Next (OFL license), self-hosted through Fontsource. It was designed for low-vision readers: I, l and 1, or O and 0, never look alike. Numbers that change (countdown, stats) use the `.numbers` class for fixed-width digits.

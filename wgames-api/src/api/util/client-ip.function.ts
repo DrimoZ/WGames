@@ -2,27 +2,19 @@ import type { TrustedProxy } from "@wgames/shared";
 import { isTrustedProxy } from "./proxy-trust.function";
 import { HttpRequest } from "./http.type";
 
-// IPs de loopback — jamais acceptées comme IP cliente réelle même si elles viennent d'un proxy de confiance
+// Never accepted as the client IP, even when forwarded by a trusted proxy.
 const LOOPBACK_IPS = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
 
 /**
- * Résout l'IP réelle du client de manière sécurisée.
+ * Resolves the real client IP. X-Forwarded-For is only read when the socket is a trusted proxy.
  *
- * Stratégie :
- * 1. Si la connexion entrante vient d'un proxy de confiance, on lit X-Forwarded-For
- *    et on remonte la chaîne jusqu'à trouver la première IP non-trustée (= le vrai client).
- * 2. Sinon, on retourne directement l'IP socket — non-spoofable.
- *
- * Pourquoi remonter la chaîne et pas juste prendre le premier X-Forwarded-For ?
- * Parce que X-Forwarded-For peut contenir plusieurs IPs : "clientIp, proxy1, proxy2".
- * Un attaquant peut injecter une fausse IP en tête de liste. On remonte donc depuis
- * la droite (IPs ajoutées par nos proxies de confiance) jusqu'à trouver l'IP cliente réelle.
+ * The chain is walked from the right because a client can prepend any IP it wants,
+ * only the entries added by our own proxies can be trusted.
  */
 export function resolveClientIp(req: HttpRequest, trustedProxies: TrustedProxy[]): string {
     const socketIp = req.socket.remoteAddress ?? "unknown";
 
     if (trustedProxies.length === 0 || !isTrustedProxy(socketIp, trustedProxies)) {
-        // Pas de proxy de confiance ou connexion directe : IP socket = IP cliente
         return sanitizeIp(req.ip ?? socketIp);
     }
 
@@ -31,7 +23,6 @@ export function resolveClientIp(req: HttpRequest, trustedProxies: TrustedProxy[]
         return sanitizeIp(req.ip ?? socketIp);
     }
 
-    // On parse toute la chaîne et on remonte depuis la droite pour trouver la première IP non-trustée
     const chain = forwarded.split(",").map(ip => ip.trim()).filter(Boolean);
 
     for (let i = chain.length - 1; i >= 0; i--) {
@@ -41,13 +32,12 @@ export function resolveClientIp(req: HttpRequest, trustedProxies: TrustedProxy[]
         }
     }
 
-    // Toute la chaîne est composée de proxies de confiance (setup interne) — on prend le socket
+    // Every hop is a trusted proxy (internal traffic), fall back to the socket.
     return sanitizeIp(socketIp);
 }
 
 /**
- * Retire le préfixe IPv6-mapped IPv4 "::ffff:" pour normaliser les IPs.
- * "::ffff:192.168.1.1" → "192.168.1.1"
+ * Strips the IPv4-mapped IPv6 prefix: "::ffff:192.168.1.1" becomes "192.168.1.1".
  */
 function sanitizeIp(ip: string): string {
     return ip.startsWith("::ffff:") ? ip.slice(7) : ip;

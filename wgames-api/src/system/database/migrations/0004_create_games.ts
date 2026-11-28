@@ -4,10 +4,8 @@ export const shorthands = undefined;
 
 export async function up(pgm: MigrationBuilder): Promise<void> {
 
-    // Type de jeu — identifie le moteur à utiliser
     pgm.createType("game_engine", ["wordle"]);
 
-    // Statut d'un jeu
     pgm.createType("game_status", ["active", "inactive", "maintenance"]);
 
     pgm.createTable("games", {
@@ -17,7 +15,7 @@ export async function up(pgm: MigrationBuilder): Promise<void> {
             default: pgm.func("gen_random_uuid()"),
             notNull: true,
         },
-        // Slug lisible utilisé dans les URLs : "wordle-daily-5"
+        // Used in URLs, e.g. "wordle-daily-5".
         slug: {
             type: "varchar(64)",
             notNull: true,
@@ -41,14 +39,12 @@ export async function up(pgm: MigrationBuilder): Promise<void> {
             notNull: true,
             default: "active",
         },
-        // Config JSONB spécifique au moteur
-        // Pour wordle : { wordLength: 5, maxAttempts: 6, mode: "daily"|"free"|"hardcore", allowReplay: bool }
+        // Engine specific, for wordle: { wordLength, maxAttempts, mode: "daily"|"free"|"hardcore", allowReplay }
         config: {
             type: "jsonb",
             notNull: true,
-            default: pgm.func("'{}'::jsonb"),  // pgm.func() insère la valeur brute sans l'entourer de quotes
+            default: pgm.func("'{}'::jsonb"),  // pgm.func() inserts the value raw, without extra quotes
         },
-        // Ordre d'affichage dans la liste des jeux
         sort_order: {
             type: "integer",
             notNull: true,

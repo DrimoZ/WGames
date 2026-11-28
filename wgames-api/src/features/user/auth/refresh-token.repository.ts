@@ -3,11 +3,7 @@ import { CreateRefreshTokenRecord, RefreshTokenRow } from "../util/refresh-token
 
 class RefreshTokenRepository {
 
-    // Life Cycle 
-
     protected constructor() {}
-
-    // Interface
 
     public async create(record: CreateRefreshTokenRecord): Promise<RefreshTokenRow> {
         const result = await databaseService.query<RefreshTokenRow>(
@@ -78,8 +74,6 @@ class RefreshTokenRepository {
         );
         return result.rowCount ?? 0;
     }
-
-    // Instance
 
     private static _instance: RefreshTokenRepository;
 

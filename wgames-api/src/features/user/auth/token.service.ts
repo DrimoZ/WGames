@@ -6,17 +6,10 @@ import { environmentConfigService } from "../../../system/config/environment.con
 
 class TokenService {
 
-    // Life Cycle 
-
     protected constructor() {}
 
-    // Interface
-
-    // ── Access Token (JWT court-lived) ────────────────────────────────────────
-
     /**
-     * Génère un access token JWT signé HS256.
-     * TTL court (défaut 15min) — ne doit pas être stocké côté serveur.
+     * Signs a short-lived HS256 access token. It is never stored server-side.
      */
     public async signAccessToken( payload: Omit<JwtPayload, "iat" | "exp">, ttlSecondsOverride?: number): Promise<string> {
         const { jwtSecret, jwtIssuer, jwtAudience, accessTokenTtlSeconds } =
@@ -34,8 +27,7 @@ class TokenService {
     }
 
     /**
-     * Vérifie et décode un access token.
-     * Lance AuthError si invalide, expiré, mauvais issuer/audience.
+     * Throws AuthError when the token is invalid, expired or has the wrong issuer/audience.
      */
     public async verifyAccessToken(token: string): Promise<JwtPayload> {
         const { jwtSecret, jwtIssuer, jwtAudience } =
@@ -52,7 +44,6 @@ class TokenService {
 
             return payload;
         } catch (error) {
-            // jose lance des erreurs typées — on les mappe vers nos AuthError
             if (error instanceof AuthError) throw error;
 
             const name = (error as { code?: string }).code ?? (error as Error).name;
@@ -63,27 +54,18 @@ class TokenService {
         }
     }
 
-    // ── Refresh Token (opaque, stocké hashé) ──────────────────────────────────
-
     /**
-     * Génère un refresh token opaque cryptographiquement sûr.
-     * Retourne le token brut (à envoyer au client UNE SEULE FOIS) et son hash (à stocker en DB).
+     * Creates an opaque refresh token. `raw` goes to the client once, only `hash` is stored.
      */
     public generateRefreshToken(): { raw: string; hash: string } {
-        const raw  = randomBytes(48).toString("base64url"); // 384 bits d'entropie
+        const raw  = randomBytes(48).toString("base64url");
         const hash = this._hashToken(raw);
         return { raw, hash };
     }
 
-    /**
-     * Hash d'un token opaque pour comparaison en DB.
-     * On ne stocke jamais le token brut.
-     */
     public hashRefreshToken(raw: string): string {
         return this._hashToken(raw);
     }
-
-    // Inner Work
 
     private _encodeSecret(secret: string): Uint8Array {
         return new TextEncoder().encode(secret);
@@ -96,8 +78,6 @@ class TokenService {
     }
 
     
-    // Instance
-
     private static _instance: TokenService;
 
     public static getInstance(): TokenService {

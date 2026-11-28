@@ -9,25 +9,12 @@ const DEFAULT_RESTART_DELAY_GROWTH_FACTOR = 1;
 
 class RuntimeService {
 
-    // Properties
-
-    /**
-     * Map to track periodic retry tasks for each runtime target, allowing for controlled restart attempts and delays.
-     */
     private _periodicRetryTaskIds: Map<string, number> = new Map();
-
-    // Life Cycle
 
     protected constructor() {}
 
-    // Interface
-
     /**
-     * Starts the given runtime target with automatic recovery and shutdown logic.
-     *
-     * @example
-     * await runtimeService.startWithRecovery(apiServer, { targetId: "api" });
-     * await runtimeService.startWithRecovery(wsServer, { targetId: "websocket", maxRestartAttempts: 5 });
+     * Starts the target and keeps retrying with a growing delay when it fails.
      */
     public async startWithRecovery(target: RuntimeTarget, config: RuntimeServiceConfiguration): Promise<void> {
         const resolvedConfig = this._resolveConfig(config);
@@ -54,8 +41,6 @@ class RuntimeService {
         }
     }
 
-    // Inner Work
-
     private _resolveConfig( config: RuntimeServiceConfiguration): Required<Omit<RuntimeServiceConfiguration, "periodicRetry">> & Pick<RuntimeServiceConfiguration, "periodicRetry"> {
         return {
             targetId: config.targetId,
@@ -66,10 +51,6 @@ class RuntimeService {
         };
     }
 
-    /**
-     * Attempts to recover a runtime target after a failure, using the provided configuration for restart attempts and delays.
-     * If all attempts fail, the target is marked as degraded and periodic retries may be scheduled if configured.
-     */
     private async _recoverOrDegrade(target: RuntimeTarget, config: Required<Omit<RuntimeServiceConfiguration, "periodicRetry">> & Pick<RuntimeServiceConfiguration, "periodicRetry">, rootError: unknown): Promise<void> {
         const { targetId, maxRestartAttempts, restartDelayMs, restartDelayGrowthFactor } = config;
 
@@ -95,10 +76,6 @@ class RuntimeService {
         this._handleExhaustedRetries(target, config, rootError);
     }
 
-    /**
-     * Handles the scenario where all restart attempts for a runtime target have been exhausted.
-     * Logs the failure, marks the target as stopped in metrics, and optionally schedules periodic retries if configured.
-     */
     private _handleExhaustedRetries( target: RuntimeTarget, config: Required<Omit<RuntimeServiceConfiguration, "periodicRetry">> & Pick<RuntimeServiceConfiguration, "periodicRetry">, rootError: unknown): void {
         const { targetId, maxRestartAttempts, periodicRetry } = config;
 
@@ -110,17 +87,11 @@ class RuntimeService {
         this._schedulePeriodicRetry(target, config, periodicRetry);
     }
 
-    /**
-     * Schedules a periodic retry for the given runtime target using heartbeatService.
-     * If the target starts successfully, further retries are canceled and metrics are reset.
-     * If the target fails to start, the next retry is scheduled after the specified interval.
-     */
     private _schedulePeriodicRetry(target: RuntimeTarget, config: Required<Omit<RuntimeServiceConfiguration, "periodicRetry">> & Pick<RuntimeServiceConfiguration, "periodicRetry">, intervalMs: number): void {
         const { targetId } = config;
 
         loggerService.info(`[${targetId.toUpperCase()}] Scheduling periodic retry every ${intervalMs}ms.`, "Runtime");
 
-        // Cancel any existing periodic retry task for this target before scheduling a new one
         this.cancelPeriodicRetry(targetId);
 
         const taskId = heartbeatService.addInterval(async () => {
@@ -133,7 +104,6 @@ class RuntimeService {
                 metricsService.markTargetStarted(targetId);
                 loggerService.info(`[${targetId.toUpperCase()}] Periodic retry succeeded. Target is back online.`, "Runtime");
 
-                // Cancel further periodic retries
                 this.cancelPeriodicRetry(targetId);
             } catch (error) {
                 metricsService.incrementTargetRestartFailure(targetId);
@@ -146,16 +116,11 @@ class RuntimeService {
         this._periodicRetryTaskIds.set(targetId, taskId);
     }
 
-    /**
-     * Returns a promise that resolves after the specified delay, using heartbeatService to schedule the delay.
-     */
     private _delay(targetId: string, ms: number): Promise<void> {
         return new Promise(resolve => {
             heartbeatService.addTimeout(resolve, ms, `restart-delay:${targetId}`);
         });
     }
-
-    // Instance
 
     private static _instance: RuntimeService;
 

@@ -6,27 +6,18 @@ import { configService } from "./config.service";
 
 class DatabaseConfigService {
 
-    // Properties
-
     private _databaseConfig: DatabaseConfig = undefined as unknown as DatabaseConfig;
-
-    // Life Cycle
 
     protected constructor() {
         this._loadConfig();
     }
 
-    // Interface
-
-    /**
-     * Reloads the database configuration by re-reading environment variables and applying validation.
-     */
     public reload(): void {
         this._loadConfig();
     }
 
     /**
-     * Checks if the database can be configured based on the presence and validity of required environment variables.
+     * True when the database environment variables are present and valid.
      */
     public canConfigureDatabase(): boolean {
         try {
@@ -36,8 +27,6 @@ class DatabaseConfigService {
             return false;
         }
     }
-
-    // Inner Work
 
     private _loadConfig(): void {
         const timerId = timerService.start("database-config-load");
@@ -200,8 +189,6 @@ class DatabaseConfigService {
         return { target, label, url };
     }
 
-    // Instance
-
     private static _instance: DatabaseConfigService;
 
     public static getInstance(): DatabaseConfigService {
@@ -212,11 +199,6 @@ class DatabaseConfigService {
         return DatabaseConfigService._instance;
     }
 
-    // Getters
-
-    /**
-     * Returns the database configuration, including connection details and pooling options. The configuration is loaded lazily on first access.
-     */
     public get databaseConfig(): DatabaseConfig {
         if (!this._databaseConfig) {
             this._loadConfig();

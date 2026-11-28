@@ -33,9 +33,9 @@ export class DesignPage {
   protected readonly themeService = inject(ThemeService);
 
   protected readonly themes: { value: ThemePreference; label: string }[] = [
-    { value: 'system', label: 'Système' },
-    { value: 'light', label: 'Clair' },
-    { value: 'dark', label: 'Sombre' },
+    { value: 'system', label: 'System' },
+    { value: 'light', label: 'Light' },
+    { value: 'dark', label: 'Dark' },
   ];
 
   protected readonly keyboardRows = [[...'azertyuiop'], [...'qsdfghjklm'], [...'wxcvbn']];
@@ -43,14 +43,14 @@ export class DesignPage {
   protected readonly keyStates = computed(() => keyStatesFrom(this.board()));
 
   protected readonly colorTokens = [
-    { name: '--color-bg', usage: 'Fond de page' },
-    { name: '--color-surface', usage: 'Cases, zones posées sur le fond' },
-    { name: '--color-text', usage: 'Texte, encre' },
-    { name: '--color-text-muted', usage: 'Texte secondaire' },
-    { name: '--color-action', usage: 'Action principale' },
-    { name: '--state-correct-bg', usage: 'Lettre bien placée' },
-    { name: '--state-present-mark', usage: 'Lettre mal placée, erreurs' },
-    { name: '--state-absent-mark', usage: 'Lettre absente' },
+    { name: '--color-bg', usage: 'Page background' },
+    { name: '--color-surface', usage: 'Tiles and areas on top of the background' },
+    { name: '--color-text', usage: 'Text, ink' },
+    { name: '--color-text-muted', usage: 'Secondary text' },
+    { name: '--color-action', usage: 'Primary action' },
+    { name: '--state-correct-bg', usage: 'Correct letter' },
+    { name: '--state-present-mark', usage: 'Letter in the wrong spot, errors' },
+    { name: '--state-absent-mark', usage: 'Letter not in the word' },
   ];
 
   protected readonly textSizes = ['--text-2xl', '--text-xl', '--text-lg', '--text-md', '--text-sm'];

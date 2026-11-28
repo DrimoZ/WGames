@@ -10,8 +10,7 @@ export async function up(pgm: MigrationBuilder): Promise<void> {
             default: pgm.func("gen_random_uuid()"),
             notNull: true,
         },
-        // Hash SHA-256 du token — on ne stocke JAMAIS le token brut
-        // Si la table est compromise, les tokens restent inutilisables
+        // Only the hash is stored, so a leaked table gives no usable tokens.
         token_hash: {
             type: "varchar(64)",
             notNull: true,
@@ -21,10 +20,9 @@ export async function up(pgm: MigrationBuilder): Promise<void> {
             type: "uuid",
             notNull: true,
             references: "users(id)",
-            onDelete: "CASCADE", // suppression user = suppression de tous ses tokens
+            onDelete: "CASCADE",
         },
-        // Famille de rotation — tous les tokens d'une même session partagent le même family_id.
-        // Si un token révoqué est réutilisé, on révoque toute la famille (détection de vol).
+        // Every token rotated from the same login shares a family. Reusing a revoked token revokes the family.
         family_id: {
             type: "uuid",
             notNull: true,
@@ -34,8 +32,7 @@ export async function up(pgm: MigrationBuilder): Promise<void> {
             type: "timestamptz",
             notNull: true,
         },
-        // Token utilisé = révoqué après rotation. On garde l'entrée pour
-        // détecter les réutilisations (refresh token reuse detection).
+        // Rotated tokens are revoked, not deleted, so reuse can be detected.
         revoked_at: {
             type: "timestamptz",
             notNull: false,
@@ -50,8 +47,6 @@ export async function up(pgm: MigrationBuilder): Promise<void> {
 
     pgm.createIndex("refresh_tokens", "user_id");
     pgm.createIndex("refresh_tokens", "family_id");
-    // Index partiel sur les tokens actifs uniquement — les requêtes de validation
-    // ne portent que sur les tokens non révoqués
     pgm.createIndex("refresh_tokens", "token_hash", {
         where: "revoked_at IS NULL",
         name: "refresh_tokens_active_token_hash_idx",

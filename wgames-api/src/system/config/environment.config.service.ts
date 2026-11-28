@@ -10,17 +10,11 @@ const JWT_SECRET_PLACEHOLDER = "replace-with-at-least-32-random-characters";
 
 class EnvironmentConfigService {
 
-    // Properties
-
     private _envConfig: EnvironmentConfig = undefined as unknown as EnvironmentConfig;
-
-    // Life Cycle
 
     protected constructor() {
         configService.ensureStarted();
     }
-
-    // Interface
 
     public ensureHasValidConfiguration(): void {
         const config = this.environmentConfig;
@@ -53,8 +47,6 @@ class EnvironmentConfigService {
         loggerService.info('[ENV CONFIG] All required environment configurations are valid.', "CONFIG");
     }
 
-    // Inner Work
-
     private _ensureProductionApiConfig(apiConfig: ApiConfig): void {
         if (apiConfig.cors.allowedOrigins.length === 0) {
             throw new Error(
@@ -64,7 +56,7 @@ class EnvironmentConfigService {
         }
 
         if (apiConfig.rateLimit.trustedProxies.length === 0) {
-            // Warning seulement — certaines architectures exposent l'API directement
+            // Only a warning: the API may legitimately be exposed directly.
             loggerService.warn(
                 "[ENV CONFIG] PRODUCTION: HTTP_TRUSTED_PROXIES is not set. " +
                 "If running behind a load balancer, client IP resolution will be incorrect " +
@@ -108,8 +100,6 @@ class EnvironmentConfigService {
         return config;
     }
 
-    // Instance
-
     private static _instance: EnvironmentConfigService;
 
     public static getInstance(): EnvironmentConfigService {
@@ -119,8 +109,6 @@ class EnvironmentConfigService {
         
         return EnvironmentConfigService._instance;
     }
-
-    // Getters
 
     public get environmentConfig(): EnvironmentConfig {
         if (!this._envConfig) {

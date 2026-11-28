@@ -16,7 +16,7 @@ export type GameRow = {
 export type GameSessionRow = {
     id: string;
     game_id: string;
-    user_id: string;        // NOT NULL — toujours un user (réel ou GUEST)
+    user_id: string;        // guests are users too
     status: GameSessionStatus;
     date_key: string | null;
     started_at: Date;
@@ -26,6 +26,6 @@ export type GameSessionRow = {
 
 export type CreateGameSessionRecord = {
     gameId: string;
-    userId: string;         // string simple — plus de PlayerIdentity
+    userId: string;
     dateKey: string | null;
 };

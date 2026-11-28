@@ -3,7 +3,7 @@ import { MigrationBuilder } from "node-pg-migrate";
 export const shorthands = undefined;
 
 export async function up(pgm: MigrationBuilder): Promise<void> {
-    // Extension pour les UUIDs v4
+    // gen_random_uuid()
     pgm.createExtension("pgcrypto", { ifNotExists: true });
 
     pgm.createType("user_role", ["GUEST", "USER", "ADMIN"]);
@@ -33,8 +33,7 @@ export async function up(pgm: MigrationBuilder): Promise<void> {
             notNull: true,
             default: "USER",
         },
-        // Timestamp utilisé pour invalider tous les tokens émis AVANT cette date.
-        // Mis à jour lors d'un changement de mot de passe, email, ou suppression de compte.
+        // Tokens issued before this date are rejected.
         tokens_valid_after: {
             type: "timestamptz",
             notNull: true,

@@ -18,8 +18,7 @@ export async function up(pgm: MigrationBuilder): Promise<void> {
             references: "games(id)",
             onDelete: "RESTRICT",
         },
-        // Toujours un user — authentifié réel (USER/ADMIN) ou guest (GUEST)
-        // Un guest est simplement un user avec role=GUEST créé automatiquement
+        // Guests are users too, with role GUEST.
         user_id: {
             type: "uuid",
             notNull: true,
@@ -31,7 +30,7 @@ export async function up(pgm: MigrationBuilder): Promise<void> {
             notNull: true,
             default: "playing",
         },
-        // Pour les modes daily uniquement : "2026-06-20"
+        // Daily modes only, e.g. "2026-06-20".
         date_key: {
             type: "varchar(10)",
             notNull: false,
@@ -54,8 +53,7 @@ export async function up(pgm: MigrationBuilder): Promise<void> {
         },
     });
 
-    // Un user ne peut avoir qu'une session par jeu+date (daily)
-    // NULLS NOT DISTINCT : deux NULL sont considérés égaux → pas de double session free non plus par défaut
+    // One session per user, game and date. NULLS NOT DISTINCT treats two NULL dates as equal (replaced in 0008).
     pgm.addConstraint(
         "game_sessions",
         "uq_game_sessions_user_daily",

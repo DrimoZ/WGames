@@ -20,11 +20,7 @@ export type ListUsersResult = {
 
 class UsersService {
 
-    // Life Cycle
-
     protected constructor() {}
-
-    // Interface
 
     public async getById(id: string): Promise<UserDto | null> {
         const row = await userRepository.findPublicById(id);
@@ -72,7 +68,6 @@ class UsersService {
         const update: { email?: string; displayName?: string } = {};
 
         if (params.email !== undefined) {
-            // Changer l'email requiert une confirmation de mot de passe
             await this._assertCurrentPassword(params.userId, params.currentPassword);
             update.email = this.normalizeEmail(params.email);
         }
@@ -85,7 +80,6 @@ class UsersService {
         if (!row) throw AppError.notFound("User not found.", "USER_NOT_FOUND");
 
         if (update.email !== undefined) {
-            // Révocation des sessions après changement d'email
             await userRepository.invalidateTokensForUser(params.userId);
         }
 
@@ -101,8 +95,6 @@ class UsersService {
 
         const passwordHash = await passwordService.hashPassword(params.newPassword);
 
-        // Transaction implicite : update + invalidation dans le bon ordre
-        // Si l'update échoue, les tokens ne sont pas révoqués
         const row = await userRepository.update(params.userId, { passwordHash });
         if (!row) throw AppError.notFound("User not found.", "USER_NOT_FOUND");
 
@@ -115,12 +107,10 @@ class UsersService {
     }): Promise<void> {
         await this._assertCurrentPassword(params.userId, params.currentPassword);
 
-        // Suppression en premier — si elle échoue, les tokens ne sont pas révoqués
         const deleted = await userRepository.delete(params.userId);
         if (!deleted) throw AppError.notFound("User not found.", "USER_NOT_FOUND");
 
-        // Invalidation des tokens après suppression réussie
-        // (best-effort — l'utilisateur n'existe plus de toute façon)
+        // Best effort: the user row is already gone.
         await userRepository.invalidateTokensForUser(params.userId).catch(() => {});
     }
 
@@ -143,7 +133,6 @@ class UsersService {
         const row = await userRepository.update(params.id, update);
         if (!row) throw AppError.notFound("User not found.", "USER_NOT_FOUND");
 
-        // Si l'email ou le rôle changent, on invalide les sessions existantes
         if (update.email !== undefined || update.role !== undefined) {
             await userRepository.invalidateTokensForUser(params.id);
         }
@@ -163,12 +152,10 @@ class UsersService {
     }
 
     public async deleteUser(id: string): Promise<void> {
-        // Suppression en premier — si elle échoue, on ne révoque rien
         const deleted = await userRepository.delete(id);
         if (!deleted) throw AppError.notFound("User not found.", "USER_NOT_FOUND");
 
-        // Best-effort — l'utilisateur n'existe plus, mais on invalide au cas où
-        // des tokens en cache seraient encore valides côté JWT
+        // Best effort: the user row is already gone.
         await userRepository.invalidateTokensForUser(id).catch(() => {});
     }
 
@@ -179,8 +166,6 @@ class UsersService {
     public toUserDto(row: UserRow | PublicUserRow): UserDto {
         return this._toDto(row);
     }
-
-    // Inner work
 
     private async _assertCurrentPassword(userId: string, currentPassword?: string): Promise<void> {
         if (!currentPassword) {
@@ -223,8 +208,6 @@ class UsersService {
             updatedAt:   row.updated_at.toISOString(),
         });
     }
-
-    // Instance
 
     private static _instance: UsersService;
 

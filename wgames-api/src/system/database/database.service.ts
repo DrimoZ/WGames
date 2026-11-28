@@ -8,16 +8,10 @@ import { DatabaseConnectionError, DatabaseQueryError, DatabaseTransactionError, 
 
 class DatabaseService implements RuntimeTarget {
 
-    // Properties
-
     private pool: Pool | null = null;
     private status: DatabaseStatus = { connected: false, attempted: false };
 
-    // Lifecycle
-
     protected constructor() {}
-
-    // Interface — RuntimeTarget
 
     public async start(): Promise<void> {
         if (this.status.connected) return;
@@ -128,8 +122,6 @@ class DatabaseService implements RuntimeTarget {
         }
     }
 
-    // Interface — Monitoring
-
     public isConnected(): boolean {
         return this.status.connected;
     }
@@ -142,8 +134,6 @@ class DatabaseService implements RuntimeTarget {
             poolWaitingCount: this.pool?.waitingCount ?? null,
         };
     }
-
-    // Interface — Queries
 
     public async query<T extends QueryResultRow = QueryResultRow>(
         sql: string,
@@ -196,8 +186,6 @@ class DatabaseService implements RuntimeTarget {
         }
     }
 
-    // Inner Work
-
     private _assertConnected(): void {
         if (!this.pool || !this.status.connected) {
             const detail = !this.status.attempted
@@ -234,8 +222,6 @@ class DatabaseService implements RuntimeTarget {
         const compact = sql.replace(/\s+/g, ' ').trim();
         return compact.length > 500 ? `${compact.slice(0, 497)}...` : compact;
     }
-
-    // Instance
 
     private static _instance: DatabaseService;
 

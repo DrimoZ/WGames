@@ -12,8 +12,6 @@ const DEFAULT_CONFIG: MetricsConfig = {
 
 class MetricsService {
 
-    // Properties
-
     private _config: MetricsConfig = DEFAULT_CONFIG;
 
     private readonly _appStartedAtMs: number;
@@ -23,23 +21,12 @@ class MetricsService {
     private _snapshotHistory: MetricsSnapshot[] = [];
     private _heartbeatTaskId: number | null = null;
 
-    // Life Cycle
-
     protected constructor() {
         this._appStartedAtMs = Date.now();
     }
 
-    // Interface — Setup
-
     /**
-     * Configures the service and starts periodic snapshots.
-     * Should be called once at startup, after env config is loaded.
-     * 
-     * @example
-     * metricsService.configure({
-     *   snapshotIntervalMs: 3_600_000,
-     *   onSnapshot: async (snapshot) => await db.metrics.insert(snapshot),
-     * });
+     * Starts periodic snapshots. Call it once at startup, after the env config is loaded.
      */
     public configure(config: Partial<MetricsConfig> = {}): void {
         this._config = { ...DEFAULT_CONFIG, ...config };
@@ -51,15 +38,8 @@ class MetricsService {
         );
     }
 
-    // Interface — Target Lifecycle
-
     /**
-     * Registers a runtime target to be tracked.
-     * Must be called before any other target-related methods.
-     *
-     * @example
-     * metricsService.registerTarget("api");
-     * metricsService.registerTarget("websocket");
+     * Must be called before any other target method.
      */
     public registerTarget(targetId: RuntimeTargetId): void {
         if (this._targets.has(targetId)) return;
@@ -106,10 +86,7 @@ class MetricsService {
         this._pushLifecycleEvent("restart_failure", Date.now(), undefined, targetId);
     }
 
-    /**
-     * Returns metrics for a specific registered target.
-     * Returns null if the target is not registered.
-     */
+    /** @returns null if the target is not registered. */
     public getTargetMetrics(targetId: RuntimeTargetId): RuntimeMetrics | null {
         const target = this._targets.get(targetId);
         if (!target) return null;
@@ -127,11 +104,6 @@ class MetricsService {
         };
     }
 
-    // Interface — Snapshots
-
-    /**
-     * Returns an instant snapshot of all current metrics.
-     */
     public getSnapshot(): MetricsSnapshot {
         const now = Date.now();
 
@@ -150,21 +122,18 @@ class MetricsService {
     }
 
     /**
-     * Returns the history of captured snapshots, ordered from oldest to newest.
-     * @param limit Nombre de snapshots à retourner (défaut: tous).
+     * Oldest first. Returns every snapshot when `limit` is omitted.
      */
     public getSnapshotHistory(limit?: number): MetricsSnapshot[] {
         return limit ? this._snapshotHistory.slice(-limit) : [...this._snapshotHistory];
     }
 
     /**
-     * Forcefully captures and emits a snapshot immediately, regardless of the configured interval.
+     * Captures and emits a snapshot now, outside the configured interval.
      */
     public async flushSnapshot(): Promise<void> {
         await this._captureAndEmitSnapshot();
     }
-
-    // Inner Work
 
     private async _captureAndEmitSnapshot(): Promise<void> {
         const snapshot = this.getSnapshot();
@@ -252,8 +221,6 @@ class MetricsService {
         return target;
     }
 
-    // Instance
-
     private static _instance: MetricsService;
 
     public static getInstance(): MetricsService {
@@ -262,8 +229,6 @@ class MetricsService {
         }
         return MetricsService._instance;
     }
-
-    // Getters
 
     public get appUptimeSeconds(): number {
         return this._elapsedSeconds(this._appStartedAtMs);

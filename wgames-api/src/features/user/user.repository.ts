@@ -10,11 +10,7 @@ import type {
 
 class UserRepository {
 
-    // Life Cycle 
-
     protected constructor() {}
-
-    // Interface
 
     public async createGuest(record: { email: string; displayName: string; role: UserRoleEnum; }): Promise<PublicUserRow> {
         const result = await databaseService.query<PublicUserRow>(
@@ -51,7 +47,6 @@ class UserRepository {
             [record.email, record.displayName, record.passwordHash, record.role],
         );
 
-        // Garanti non-null par le RETURNING — si INSERT échoue, pg throw
         return result.rows[0]!;
     }
 
@@ -92,7 +87,6 @@ class UserRepository {
     }
 
     public async list(limit: number, offset: number): Promise<{ rows: PublicUserRow[]; total: number }> {
-        // On fait les deux requêtes en parallèle pour minimiser la latence
         const [dataResult, countResult] = await Promise.all([
             databaseService.query<PublicUserRow>(
                 `SELECT id, email, display_name, role, created_at, updated_at
@@ -164,8 +158,6 @@ class UserRepository {
         );
         return (result.rowCount ?? 0) > 0;
     }
-
-    // Instance
 
     private static _instance: UserRepository;
 

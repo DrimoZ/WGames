@@ -12,20 +12,14 @@ import { apiResponseBuilder } from "../util/response-builder.class";
 
 class SecurityMiddlewareFactory {
     
-    // Properties
-    
     private readonly _rateLimitStore = new InMemoryRateLimitStore();
     private readonly _rateLimiter: RateLimiter;
-
-    // Life Cycle
 
     private constructor() {
         const { windowMs, maxRequests } = environmentConfigService.apiConfig.rateLimit;
         const rules = this._buildRateLimitRules(windowMs, maxRequests);
         this._rateLimiter = new RateLimiter(this._rateLimitStore, rules);
     }
-
-    // Interface
 
     public requestId() {
         return (req: HttpRequest, res: HttpResponse, next: HttpNext): void => {
@@ -34,7 +28,7 @@ class SecurityMiddlewareFactory {
             req.headers["x-request-id"] = id;
             res.setHeader("x-request-id", id);
 
-            // Permet au client de savoir si son ID a été accepté ou régénéré (utile pour le tracing)
+            // Tells the client the id was generated server-side, useful when tracing.
             if (source === "generated") {
                 res.setHeader("x-request-id-source", "generated");
             }
@@ -47,7 +41,7 @@ class SecurityMiddlewareFactory {
         return helmet({
             hidePoweredBy: true,
             crossOriginResourcePolicy: { policy: "cross-origin" },
-            // API REST pure : pas de HTML rendu, CSP désactivé explicitement
+            // JSON-only API, no HTML is ever served.
             contentSecurityPolicy: false,
         });
     }
@@ -57,8 +51,8 @@ class SecurityMiddlewareFactory {
 
         return cors({
             origin: (origin, callback) => {
-                // Pas d'Origin = requête same-origin, outil CLI, healthcheck
-                // Accepté intentionnellement — à restreindre si l'API devient publique
+                // No Origin means same-origin, a CLI tool or a healthcheck. Allowed on purpose,
+                // tighten this if the API ever becomes public.
                 if (!origin) {
                     callback(null, true);
                     return;
@@ -123,18 +117,15 @@ class SecurityMiddlewareFactory {
     }
 
     /**
-     * À appeler dans wGamesServer._shutdown() pour libérer le timer de cleanup.
+     * Releases the rate limiter cleanup timer. Call it on shutdown.
      */
     public destroy(): void {
         this._rateLimiter.destroy();
     }
 
-    // Inner Work
-
     private _buildRateLimitRules(windowMs: number, maxRequests: number): RateLimitRule[] {
         const { trustedProxies, authPathPrefix } = environmentConfigService.apiConfig.rateLimit;
 
-        // Résolution de l'IP extraite ici pour éviter de recréer la closure dans chaque keyResolver
         const getIp = (req: HttpRequest): string => resolveClientIp(req, trustedProxies);
 
         // Express routing ignores case and trailing slashes, so the limiter must too.
@@ -143,23 +134,20 @@ class SecurityMiddlewareFactory {
 
         return [
             {
-                // Règle 1 — Anti brute-force : très strict sur les endpoints d'auth en POST
+                // Brute-force protection on auth POSTs.
                 windowMs,
                 limit: Math.max(5, Math.floor(maxRequests / 3)),
                 keyResolver: req => `auth:${getIp(req)}:${path(req)}`,
                 applyIf: req => path(req).startsWith(prefix) && req.method === "POST",
             },
             {
-                // Règle 2 — Mutations : modéré sur tous les POST/PUT/PATCH hors auth
-                // (la règle 1 court-circuite déjà les routes auth, pas besoin de les exclure ici
-                //  car les règles sont évaluées dans l'ordre et la règle 1 bloque en premier)
+                // Auth POSTs count here too, the rule above is stricter so it trips first.
                 windowMs,
                 limit: Math.max(10, Math.floor(maxRequests / 2)),
                 keyResolver: req => `mutation:${getIp(req)}:${path(req)}`,
                 applyIf: req => ["POST", "PUT", "PATCH"].includes(req.method),
             },
             {
-                // Règle 3 — Globale par IP, healthcheck exclu
                 windowMs,
                 limit: maxRequests,
                 keyResolver: req => `global:${getIp(req)}`,
@@ -167,8 +155,6 @@ class SecurityMiddlewareFactory {
             },
         ];
     }
-
-    // Instance
 
     private static _instance: SecurityMiddlewareFactory;
 

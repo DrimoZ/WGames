@@ -16,17 +16,11 @@ const API_PREFIX = "/api/v1";
 
 class ApiService implements RuntimeTarget {
 
-    // Properties
-
     private _app: Express | null = null;
     private _server: Server | null = null;
     private _isShuttingDown = false;
 
-    // Life Cycle
-
     protected constructor() {}
-
-    // Interface
 
     public async start(): Promise<void> {
         if (this._server) {
@@ -43,7 +37,6 @@ class ApiService implements RuntimeTarget {
         this._app = this._createApp(rateLimit.trustedProxies);
         this._applyMiddlewares();
 
-        // Nettoyage des tokens expirés toutes les 24h
         heartbeatService.addRecurringTask(
             async () => {
                 const deleted = await refreshTokenRepository.cleanup();
@@ -71,13 +64,9 @@ class ApiService implements RuntimeTarget {
         this._isShuttingDown = true;
         loggerService.info("[ApiService] Graceful shutdown started.", "HTTP");
 
-        // 1. Arrêt des timers de sécurité (rate limiter cleanup interval)
-        //    Fait en premier pour ne plus accepter de nouvelles évaluations
         securityMiddlewareFactory.destroy();
 
-        // 2. Fermeture du serveur HTTP :
-        //    - Stop d'accepter de nouvelles connexions immédiatement
-        //    - Laisse les requêtes en cours se terminer dans le délai imparti
+        // Stops accepting connections right away, in-flight requests get until the timeout to finish.
         await this._closeServer();
 
         this._server = null;
@@ -87,12 +76,10 @@ class ApiService implements RuntimeTarget {
         loggerService.info("[ApiService] Graceful shutdown completed.", "HTTP");
     }
 
-    // Inner Work
-
     private _createApp(trustedProxies: TrustedProxy[]): Express {
         const app = express();
 
-        app.disable("x-powered-by"); // redondant avec helmet hidePoweredBy mais défense en profondeur
+        app.disable("x-powered-by"); // helmet already hides it, kept as defense in depth
 
         const trustProxySetting = this._resolveTrustProxySetting(trustedProxies);
         app.set("trust proxy", trustProxySetting);
@@ -186,8 +173,6 @@ class ApiService implements RuntimeTarget {
             });
         });
     }
-
-    // Instance
 
     private static _instance: ApiService;
 

@@ -4,11 +4,7 @@ import { metricsService } from '../../system/metrics/metrics.service'
 const API_VERSION = "0.0.1";
 class ApiResponseBuilder {
 
-    // Life Cycle
-
     private constructor() {}
-
-    // Interface
 
     public success<TData>(data: TData, requestId?: string): ReturnDto<TData> {
         return {
@@ -37,8 +33,6 @@ class ApiResponseBuilder {
         };
     }
 
-    // Inner work
-
     private _meta(requestId?: string): ApiMetaDto {
         return {
             timestamp: new Date().toISOString(),
@@ -47,8 +41,6 @@ class ApiResponseBuilder {
             uptimeSeconds: metricsService.appUptimeSeconds,
         };
     }
-
-    // Instance
 
     private static _instance: ApiResponseBuilder;
 

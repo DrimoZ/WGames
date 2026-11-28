@@ -2,20 +2,15 @@ import { HttpRequest } from "./http.type";
 import { RateLimitDecision, RateLimitRule } from "./rate-limit-rule.type";
 import { RateLimitStore } from "./rate-limit-store.class";
 
-// Cap absolu : jamais plus de N timestamps stockés par clé, même en cas de flood intense
+// Hard cap per key so a flood cannot grow memory without bound.
 const MAX_TIMESTAMPS_PER_KEY = 10_000;
 
-// Taille max des batches de cleanup pour ne pas saturer la boucle événementielle
 const CLEANUP_BATCH_SIZE = 500;
 
 export class RateLimiter {
 
-    // Properties
-
     private readonly _cleanupHandle: NodeJS.Timeout;
     private readonly _maxWindowMs: number;
-
-    // Life Cycle
 
     constructor(
         private readonly _store: RateLimitStore,
@@ -26,22 +21,15 @@ export class RateLimiter {
             throw new Error("[RateLimiter] At least one rule must be provided.");
         }
 
-        // Précalculé une fois — utilisé comme TTL dans le cleanup
         this._maxWindowMs = Math.max(..._rules.map(r => r.windowMs));
 
         this._cleanupHandle = setInterval(() => this._cleanupAsync(), cleanupIntervalMs);
         this._cleanupHandle.unref();
     }
 
-    // Interface
-
     /**
-     * Évalue toutes les règles applicables à la requête.
-     *
-     * - Si une règle bloque : retourne immédiatement la décision de blocage.
-     * - Si plusieurs règles autorisent : retourne la plus contraignante (remaining le plus bas),
-     *   pour que les headers X-RateLimit reflètent la limite la plus proche.
-     * - Si aucune règle ne s'applique : retourne null (pas de rate limiting sur cette requête).
+     * Returns the first blocking decision, otherwise the one with the lowest `remaining`
+     * so the X-RateLimit headers show the closest limit. Null when no rule applies.
      */
     public evaluate(req: HttpRequest): RateLimitDecision | null {
         const now = Date.now();
@@ -53,7 +41,7 @@ export class RateLimiter {
             const decision = this._evaluateRule(rule, req, now);
 
             if (!decision.allowed) {
-                return decision; // Court-circuit : première règle bloquante gagne
+                return decision;
             }
 
             if (mostRestrictive === null || decision.remaining < mostRestrictive.remaining) {
@@ -65,13 +53,11 @@ export class RateLimiter {
     }
 
     /**
-     * Libère le timer de cleanup. Doit être appelé au shutdown de l'application.
+     * Releases the cleanup timer. Call it on shutdown.
      */
     public destroy(): void {
         clearInterval(this._cleanupHandle);
     }
-
-    // Inner Work
 
     private _evaluateRule(rule: RateLimitRule, req: HttpRequest, now: number): RateLimitDecision {
         const windowStart = now - rule.windowMs;
@@ -79,16 +65,13 @@ export class RateLimiter {
 
         const existing = this._store.get(key) ?? [];
 
-        // 1. Purge les timestamps hors fenêtre
-        // 2. Cap anti-flood : si un client a spammé au-delà du cap, on tronque par la droite
-        //    (on garde les plus récents, qui sont les plus contraignants)
+        // Past the cap, keep only the most recent timestamps: they are the ones that still count.
         const inWindow = existing.length > MAX_TIMESTAMPS_PER_KEY
             ? existing.slice(-MAX_TIMESTAMPS_PER_KEY).filter(ts => ts > windowStart)
             : existing.filter(ts => ts > windowStart);
 
         if (inWindow.length >= rule.limit) {
-            // Fenêtre pleine — on persiste l'état nettoyé SANS push du timestamp actuel
-            // (la requête est bloquée, elle ne doit pas consommer un slot)
+            // A blocked request does not consume a slot.
             this._store.set(key, inWindow);
 
             const oldest = inWindow[0]!;
@@ -117,11 +100,8 @@ export class RateLimiter {
     }
 
     /**
-     * Nettoyage par batch asynchrone (via setImmediate entre chaque batch).
-     * Évite de bloquer la boucle événementielle sur un store de grande taille.
-     *
-     * TTL = maxWindowMs des règles : une clé inactive depuis plus longtemps que
-     * la plus grande fenêtre configurée est garantie d'être expirée dans toutes les règles.
+     * Cleans the store in batches split by setImmediate so a large store does not block the event loop.
+     * A key idle for longer than the largest window is expired for every rule.
      */
     private _cleanupAsync(): void {
         const now = Date.now();

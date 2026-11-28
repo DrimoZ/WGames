@@ -7,11 +7,7 @@ import { getRequestId } from "../../api/util/request.id.util";
 
 class UsersController {
 
-    // Life Cycle
-
     protected constructor() {}
-
-    // ── Self ─────────────────────────────────────────────────────────────────
 
     public getMe = async (req: HttpRequest, res: HttpResponse, next: HttpNext): Promise<void> => {
         try {
@@ -53,8 +49,6 @@ class UsersController {
             this._ok(req, res, { deleted: true });
         } catch (error) { next(error); }
     };
-
-    // ── Admin ─────────────────────────────────────────────────────────────────
 
     public createUser = async (req: HttpRequest, res: HttpResponse, next: HttpNext): Promise<void> => {
         try {
@@ -114,8 +108,6 @@ class UsersController {
             this._ok(req, res, { deleted: true });
         } catch (error) { next(error); }
     };
-
-    // ── Helpers ───────────────────────────────────────────────────────────────
 
     private _ok<TData>(req: HttpRequest, res: HttpResponse, data: TData): void {
         res.status(200).json(apiResponseBuilder.success(data, getRequestId(req)));
@@ -177,8 +169,6 @@ class UsersController {
             offset: typeof rawOffset === "string" ? parseInt(rawOffset, 10) || undefined : undefined,
         };
     }
-
-    // Instance
 
     private static _instance: UsersController;
 

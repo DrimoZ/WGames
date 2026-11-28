@@ -4,7 +4,7 @@ export type WordleConfig = {
     wordLength: number;
     maxAttempts: number;
     mode: WordleMode;
-    allowReplay: boolean;  // false pour daily, true pour free/hardcore
+    allowReplay: boolean;
 };
 
 export function isWordleConfig(value: unknown): value is WordleConfig {

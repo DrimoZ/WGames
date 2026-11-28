@@ -1,19 +1,19 @@
-# Architecture Plateforme Mini-Jeux — API-First & Modulaire
+# Mini-Games Platform Architecture: API-First and Modular
 
-> Analyse Senior Dev · Contrainte principale : toute la logique métier côté API, le front n'est qu'une coquille d'affichage. Prévu pour accueillir plusieurs mini-jeux à terme.
+> Main constraint: all business logic lives in the API, the front end only displays state. The platform is meant to host several mini-games over time.
 
 ---
 
-## 1. Vision macro — Ce qu'on construit vraiment
+## 1. What we are building
 
-Ce n'est pas juste "un clone de Wordle". C'est une **plateforme de mini-jeux** dont Wordle est le premier locataire. L'architecture doit le refléter dès le départ.
+This is not just "a Wordle clone". It is a **mini-games platform** and Wordle is its first game. The architecture should reflect that from the start.
 
 ```
 ┌─────────────────────────────────────────────────────────┐
-│                    PLATEFORME MINI-JEUX                  │
+│                  MINI-GAMES PLATFORM                    │
 │                                                         │
 │  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌────────┐  │
-│  │  Wordle  │  │ Futur #2 │  │ Futur #3 │  │  ...   │  │
+│  │  Wordle  │  │ Future #2│  │ Future #3│  │  ...   │  │
 │  └──────────┘  └──────────┘  └──────────┘  └────────┘  │
 │                                                         │
 │  ┌─────────────────────────────────────────────────────┐ │
@@ -23,91 +23,91 @@ Ce n'est pas juste "un clone de Wordle". C'est une **plateforme de mini-jeux** d
 │                                                         │
 │  ┌────────────┐  ┌──────────────┐  ┌─────────────────┐  │
 │  │  Core API  │  │  Games API   │  │  Players API    │  │
-│  │  (shared)  │  │  (par jeu)   │  │  (shared)       │  │
+│  │  (shared)  │  │  (per game)  │  │  (shared)       │  │
 │  └────────────┘  └──────────────┘  └─────────────────┘  │
 └─────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## 2. Principe fondamental — Séparation des responsabilités
+## 2. Separation of responsibilities
 
-### Ce que l'API fait (TOUT le métier)
-- Valider qu'un mot existe dans le dictionnaire
-- Calculer le feedback (vert/jaune/gris) sur une tentative
-- Déterminer le mot du jour
-- Vérifier si la partie est gagnée ou perdue
-- Persister et retourner l'état de session d'un joueur
-- Calculer et retourner les statistiques
-- Générer le texte de partage
+### What the API does (all the business logic)
+- Check that a word exists in the dictionary
+- Compute the feedback (green/yellow/grey) for a guess
+- Pick the word of the day
+- Decide whether the game is won or lost
+- Persist and return a player's session state
+- Compute and return statistics
+- Generate the share text
 
-### Ce que le Front fait (SEULEMENT)
-- Afficher l'état reçu de l'API
-- Capturer les inputs utilisateur (frappe, clic)
-- Envoyer les actions à l'API
-- Jouer les animations sur les réponses reçues
-- Gérer les états de chargement et d'erreur
+### What the front end does (and nothing more)
+- Display the state received from the API
+- Capture user input (key presses, clicks)
+- Send actions to the API
+- Play animations on the responses
+- Handle loading and error states
 
-**Règle d'or : si le front peut tricher en manipulant le JS, c'est que la logique est au mauvais endroit.**
+**Rule of thumb: if the front end can cheat by tampering with the JS, the logic is in the wrong place.**
 
 ---
 
-## 3. Architecture API
+## 3. API architecture
 
-### 3.1 Stack recommandée
+### 3.1 Recommended stack
 
 ```
 Runtime     : Node.js 20+ (LTS)
-Framework   : Hono  ← léger, TypeScript natif, Edge-compatible, parfait pour du gaming
-              (alternative : Fastify si besoin d'un écosystème plus large)
-Validation  : Zod (schemas partagés front/back via un package commun)
-ORM         : Prisma (migrations versionnées, DX excellente)
-Base        : PostgreSQL (état des parties, stats, dictionnaire)
-Cache       : Redis (session de partie en cours, rate limiting, mot du jour)
-Auth        : JWT access token (15min) + refresh token (7j) rotatif
-              OU sessions cookie HttpOnly selon le contexte plateforme
-Deploy      : Docker · Railway / Render / VPS selon le budget
+Framework   : Hono  ← lightweight, native TypeScript, edge-compatible, a good fit for games
+              (alternative: Fastify if a larger ecosystem is needed)
+Validation  : Zod (schemas shared between front and back through a common package)
+ORM         : Prisma (versioned migrations, good DX)
+Database    : PostgreSQL (game state, stats, dictionary)
+Cache       : Redis (in-progress game session, rate limiting, word of the day)
+Auth        : JWT access token (15min) + rotating refresh token (7d)
+              OR HttpOnly cookie sessions depending on the platform context
+Deploy      : Docker · Railway / Render / VPS depending on budget
 ```
 
-### 3.2 Structure du monorepo
+### 3.2 Monorepo structure
 
 ```
 /
 ├── packages/
-│   └── shared/                    # Partagé front + back
+│   └── shared/                    # Shared by front + back
 │       ├── types/
-│       │   ├── api.ts             # Types des requêtes/réponses API
-│       │   ├── game.ts            # Types métier (GameState, LetterState...)
-│       │   └── player.ts          # Types joueur et stats
+│       │   ├── api.ts             # API request/response types
+│       │   ├── game.ts            # Domain types (GameState, LetterState...)
+│       │   └── player.ts          # Player and stats types
 │       └── schemas/
-│           └── wordle.ts          # Zod schemas (validés des 2 côtés)
+│           └── wordle.ts          # Zod schemas (validated on both sides)
 │
 ├── apps/
 │   ├── api/                       # Backend
 │   │   ├── src/
-│   │   │   ├── core/              # Infrastructure partagée
-│   │   │   │   ├── auth/          # Middleware JWT
-│   │   │   │   ├── cache/         # Wrapper Redis
-│   │   │   │   ├── db/            # Client Prisma
-│   │   │   │   ├── errors/        # Classes d'erreurs + handler global
+│   │   │   ├── core/              # Shared infrastructure
+│   │   │   │   ├── auth/          # JWT middleware
+│   │   │   │   ├── cache/         # Redis wrapper
+│   │   │   │   ├── db/            # Prisma client
+│   │   │   │   ├── errors/        # Error classes + global handler
 │   │   │   │   ├── logger/        # Pino logger
-│   │   │   │   └── rateLimit/     # Rate limiter par route
+│   │   │   │   └── rateLimit/     # Per-route rate limiter
 │   │   │   │
-│   │   │   ├── games/             # Module générique "jeu"
-│   │   │   │   ├── game.interface.ts   # Contrat que chaque jeu doit implémenter
-│   │   │   │   ├── game.router.ts      # Routes communes /games/:gameId/...
-│   │   │   │   └── game.registry.ts    # Enregistrement des jeux disponibles
+│   │   │   ├── games/             # Generic "game" module
+│   │   │   │   ├── game.interface.ts   # Contract every game must implement
+│   │   │   │   ├── game.router.ts      # Common routes /games/:gameId/...
+│   │   │   │   └── game.registry.ts    # Registers the available games
 │   │   │   │
-│   │   │   ├── wordle/            # Module Wordle (1er jeu)
-│   │   │   │   ├── wordle.engine.ts    # Algorithme pur (évaluateGuess, etc.)
-│   │   │   │   ├── wordle.service.ts   # Logique métier (startGame, submitGuess...)
-│   │   │   │   ├── wordle.router.ts    # Routes spécifiques Wordle
-│   │   │   │   ├── wordle.repository.ts # Accès DB (sessions, stats)
+│   │   │   ├── wordle/            # Wordle module (first game)
+│   │   │   │   ├── wordle.engine.ts    # Pure algorithm (evaluateGuess, etc.)
+│   │   │   │   ├── wordle.service.ts   # Business logic (startGame, submitGuess...)
+│   │   │   │   ├── wordle.router.ts    # Wordle-specific routes
+│   │   │   │   ├── wordle.repository.ts # DB access (sessions, stats)
 │   │   │   │   └── words/
-│   │   │   │       ├── playable.ts     # ~2000 mots jouables
-│   │   │   │       └── accepted.ts     # ~10000 mots acceptés
+│   │   │   │       ├── playable.ts     # ~2000 playable words
+│   │   │   │       └── accepted.ts     # ~10000 accepted words
 │   │   │   │
-│   │   │   └── players/           # Module joueur (shared)
+│   │   │   └── players/           # Player module (shared)
 │   │   │       ├── player.service.ts
 │   │   │       └── player.repository.ts
 │   │   │
@@ -116,18 +116,18 @@ Deploy      : Docker · Railway / Render / VPS selon le budget
 │   │
 │   └── web/                       # Frontend (React)
 │       └── src/
-│           ├── api/               # Couche d'appels API (une fonction par endpoint)
+│           ├── api/               # API call layer (one function per endpoint)
 │           ├── games/
-│           │   └── wordle/        # UI Wordle uniquement
-│           └── shared/            # Composants UI partagés entre jeux
+│           │   └── wordle/        # Wordle UI only
+│           └── shared/            # UI components shared between games
 │
 └── docs/
     └── adr/                       # Architecture Decision Records
 ```
 
-### 3.3 Le contrat IGame — clé de la modularité
+### 3.3 The IGame contract
 
-Chaque futur mini-jeu doit implémenter cette interface. C'est le contrat qui rend la plateforme extensible.
+Every future mini-game must implement this interface. This contract is what makes the platform extensible.
 
 ```typescript
 // apps/api/src/games/game.interface.ts
@@ -139,13 +139,13 @@ export interface IGameSession {
   status: 'playing' | 'won' | 'lost' | 'abandoned';
   startedAt: Date;
   endedAt?: Date;
-  metadata: Record<string, unknown>; // données spécifiques au jeu
+  metadata: Record<string, unknown>; // game-specific data
 }
 
 export interface IGameResult {
   session: IGameSession;
   score?: number;
-  shareText?: string;     // texte emojis pour partager
+  shareText?: string;     // emoji text for sharing
 }
 
 export interface IGame {
@@ -153,28 +153,28 @@ export interface IGame {
   readonly displayName: string;
   readonly version: string;
 
-  // Démarrer ou reprendre une session
+  // Start or resume a session
   startSession(playerId: string, options?: Record<string, unknown>): Promise<IGameSession>;
 
-  // Jouer un coup (générique : pour Wordle c'est soumettre un mot)
+  // Play a move (generic: for Wordle it means submitting a word)
   submitAction(sessionId: string, action: unknown): Promise<IGameSession>;
 
-  // Récupérer l'état courant (sans tricher : pas le mot cible exposé)
+  // Get the current state (no cheating: the target word is not exposed)
   getSession(sessionId: string, playerId: string): Promise<IGameSession>;
 
-  // Terminer proprement
+  // End cleanly
   abandonSession(sessionId: string): Promise<void>;
 
-  // Stats du joueur pour ce jeu
+  // Player stats for this game
   getPlayerStats(playerId: string): Promise<Record<string, unknown>>;
 }
 ```
 
 ---
 
-## 4. API Endpoints — Contrat REST
+## 4. API endpoints: REST contract
 
-### 4.1 Endpoints partagés (tous les jeux)
+### 4.1 Shared endpoints (all games)
 
 ```
 POST   /api/v1/auth/register
@@ -182,39 +182,39 @@ POST   /api/v1/auth/login
 POST   /api/v1/auth/refresh
 DELETE /api/v1/auth/logout
 
-GET    /api/v1/games                          # Liste des jeux disponibles
-GET    /api/v1/games/:gameId                  # Infos d'un jeu
+GET    /api/v1/games                          # List of available games
+GET    /api/v1/games/:gameId                  # Details of a game
 
-GET    /api/v1/players/me                     # Profil du joueur connecté
-GET    /api/v1/players/me/stats               # Stats globales (tous jeux)
-GET    /api/v1/players/me/stats/:gameId       # Stats pour un jeu précis
-GET    /api/v1/players/me/sessions?gameId=... # Historique des parties
+GET    /api/v1/players/me                     # Logged-in player's profile
+GET    /api/v1/players/me/stats               # Overall stats (all games)
+GET    /api/v1/players/me/stats/:gameId       # Stats for one game
+GET    /api/v1/players/me/sessions?gameId=... # Game history
 ```
 
-### 4.2 Endpoints Wordle
+### 4.2 Wordle endpoints
 
 ```
-# Démarrer ou récupérer la partie du jour
+# Start or get today's game
 POST   /api/v1/games/wordle/sessions/today
-→ Idempotent : si une session existe déjà pour ce joueur aujourd'hui, la retourne
+→ Idempotent: if a session already exists for this player today, it is returned
 
-# Récupérer une session en cours
+# Get an in-progress session
 GET    /api/v1/games/wordle/sessions/:sessionId
 
-# Soumettre un mot
+# Submit a word
 POST   /api/v1/games/wordle/sessions/:sessionId/guesses
 body : { guess: "CRANE" }
 
-# Partager le résultat (génère le texte emojis)
+# Share the result (generates the emoji text)
 GET    /api/v1/games/wordle/sessions/:sessionId/share
 
-# Leaderboard du jour
+# Today's leaderboard
 GET    /api/v1/games/wordle/leaderboard/today
 ```
 
-### 4.3 Schéma des réponses API
+### 4.3 API response shape
 
-**Convention stricte : toutes les réponses suivent la même enveloppe.**
+**Strict convention: every response uses the same envelope.**
 
 ```typescript
 // packages/shared/types/api.ts
@@ -225,24 +225,24 @@ type ApiResponse<T> =
 
 interface ApiError {
   code: string;           // 'WORD_NOT_IN_DICTIONARY', 'SESSION_EXPIRED', etc.
-  message: string;        // message lisible (pour le dev)
-  userMessage?: string;   // message à afficher à l'utilisateur (optionnel)
+  message: string;        // readable message (for developers)
+  userMessage?: string;   // message to show to the user (optional)
 }
 ```
 
-**Exemple : réponse à un submit de guess**
+**Example: response to a guess submission**
 
 ```typescript
-// Ce que l'API retourne après POST /guesses
+// What the API returns after POST /guesses
 interface WordleGuessResponse {
   guess: string;
-  feedback: LetterFeedback[];   // tableau de 5 éléments
-  board: WordleRow[];           // état complet de la grille (sans le mot cible)
+  feedback: LetterFeedback[];   // array of 5 items
+  board: WordleRow[];           // full grid state (without the target word)
   attemptsLeft: number;
   gameStatus: 'playing' | 'won' | 'lost';
-  // Si terminé :
-  solution?: string;            // révélé uniquement quand la partie est finie
-  stats?: WordlePlayerStats;    // retournées immédiatement à la fin
+  // When the game is over:
+  solution?: string;            // only revealed once the game is over
+  stats?: WordlePlayerStats;    // returned right away at the end
 }
 
 type LetterFeedback = {
@@ -253,7 +253,7 @@ type LetterFeedback = {
 
 ---
 
-## 5. Schéma de base de données
+## 5. Database schema
 
 ```prisma
 // prisma/schema.prisma
@@ -278,25 +278,25 @@ model Game {
   stats       PlayerGameStats[]
 }
 
-// Session générique — les données spécifiques au jeu sont dans `state` (JSON)
+// Generic session: game-specific data lives in `state` (JSON)
 model GameSession {
   id         String    @id @default(cuid())
   gameId     String
   playerId   String
   status     String    @default("playing") // playing | won | lost | abandoned
-  state      Json      // état complet spécifique au jeu (board Wordle, etc.)
+  state      Json      // full game-specific state (Wordle board, etc.)
   startedAt  DateTime  @default(now())
   endedAt    DateTime?
-  dateKey    String?   // pour les jeux "daily" : "2024-03-15"
+  dateKey    String?   // for daily games: "2024-03-15"
 
   game       Game      @relation(fields: [gameId], references: [id])
   player     Player    @relation(fields: [playerId], references: [id])
 
-  @@unique([gameId, playerId, dateKey])  // 1 partie par joueur par jour par jeu
+  @@unique([gameId, playerId, dateKey])  // 1 game per player per day per game type
   @@index([playerId, gameId])
 }
 
-// Stats agrégées par joueur et par jeu
+// Aggregated stats per player and per game
 model PlayerGameStats {
   id                  String  @id @default(cuid())
   playerId            String
@@ -306,9 +306,9 @@ model PlayerGameStats {
   currentStreak       Int     @default(0)
   maxStreak           Int     @default(0)
   lastPlayedDate      String?
-  // données spécifiques au jeu stockées en JSON
+  // game-specific data stored as JSON
   extraStats          Json    @default("{}")
-  // Pour Wordle : { guessDistribution: { "1": 0, "2": 5, ... } }
+  // For Wordle: { guessDistribution: { "1": 0, "2": 5, ... } }
 
   player              Player  @relation(fields: [playerId], references: [id])
   game                Game    @relation(fields: [gameId], references: [id])
@@ -327,14 +327,14 @@ model RefreshToken {
 
 ---
 
-## 6. Logique Wordle côté API — détail
+## 6. Wordle logic in the API
 
-### 6.1 State stocké en DB (champ `state` JSON)
+### 6.1 State stored in the DB (`state` JSON field)
 
 ```typescript
-// Ce qui est stocké dans GameSession.state pour Wordle
+// What is stored in GameSession.state for Wordle
 interface WordleSessionState {
-  targetWord: string;         // stocké côté serveur, JAMAIS envoyé au front pendant la partie
+  targetWord: string;         // kept on the server, never sent to the front end during the game
   guesses: {
     word: string;
     feedback: LetterFeedback[];
@@ -344,7 +344,7 @@ interface WordleSessionState {
 }
 ```
 
-### 6.2 Flow complet d'un submit
+### 6.2 Full submit flow
 
 ```
 Client                        API
@@ -352,43 +352,43 @@ Client                        API
   │  POST /guesses {guess:"CRANE"}
   │──────────────────────────────►│
   │                             │
-  │                         1. Vérifier auth (JWT middleware)
-  │                         2. Charger la session depuis Redis (cache)
-  │                            → sinon depuis PostgreSQL
-  │                         3. Valider : session existe + status === 'playing'
-  │                         4. Valider : guess est dans la liste acceptée
-  │                            → 422 si non : { code: 'WORD_NOT_IN_DICTIONARY' }
-  │                         5. Valider : ce mot n'a pas déjà été joué
-  │                            → 422 si oui : { code: 'ALREADY_GUESSED' }
+  │                         1. Check auth (JWT middleware)
+  │                         2. Load the session from Redis (cache)
+  │                            → otherwise from PostgreSQL
+  │                         3. Validate: session exists + status === 'playing'
+  │                         4. Validate: guess is in the accepted list
+  │                            → 422 if not: { code: 'WORD_NOT_IN_DICTIONARY' }
+  │                         5. Validate: this word has not been played already
+  │                            → 422 if it has: { code: 'ALREADY_GUESSED' }
   │                         6. evaluateGuess(guess, targetWord) → feedback[]
-  │                         7. Mettre à jour state (board, keyboardState, attemptsLeft)
-  │                         8. Déterminer gameStatus (won/lost/playing)
-  │                         9. Persister en DB + invalider cache Redis
-  │                        10. Si terminé : mettre à jour PlayerGameStats
-  │                        11. Construire et retourner WordleGuessResponse
-  │                            (sans targetWord si playing, avec si terminé)
+  │                         7. Update state (board, keyboardState, attemptsLeft)
+  │                         8. Work out gameStatus (won/lost/playing)
+  │                         9. Persist to the DB + invalidate the Redis cache
+  │                        10. If the game is over: update PlayerGameStats
+  │                        11. Build and return WordleGuessResponse
+  │                            (without targetWord while playing, with it once over)
   │◄──────────────────────────────│
   │  200 { feedback, board, ... }
 ```
 
-### 6.3 Gestion du mot du jour — côté serveur
+### 6.3 Word of the day on the server
 
 ```typescript
 // wordle.service.ts
 
 class WordleService {
   async getDailyWord(dateKey: string): Promise<string> {
-    // 1. Vérifier le cache Redis (TTL jusqu'à minuit)
+    // 1. Check the Redis cache (TTL until midnight)
     const cached = await redis.get(`wordle:daily:${dateKey}`);
     if (cached) return cached;
 
-    // 2. Calculer depuis l'index déterministe
+    // 2. Compute from the deterministic index
     const epoch = new Date('2024-01-01').getTime();
     const today = new Date(dateKey).getTime();
     const index = Math.floor((today - epoch) / 86_400_000) % PLAYABLE_WORDS.length;
     const word = PLAYABLE_WORDS[index];
 
-    // 3. Cacher jusqu'à minuit
+    // 3. Cache until midnight
     const secondsUntilMidnight = this.getSecondsUntilMidnight();
     await redis.setEx(`wordle:daily:${dateKey}`, secondsUntilMidnight, word);
 
@@ -399,21 +399,21 @@ class WordleService {
 
 ---
 
-## 7. Frontend — La coquille d'affichage
+## 7. Front end: a display layer
 
-### 7.1 Principe : le front ne sait jamais le mot cible
+### 7.1 The front end never knows the target word
 
-Le front reçoit uniquement :
-- Le board (les mots joués + leur feedback)
-- Le statut de la partie
-- Les stats (quand la partie est terminée)
-- Le mot cible (uniquement quand `status === 'lost'` ou `'won'`)
+The front end only receives:
+- The board (the words played and their feedback)
+- The game status
+- The stats (once the game is over)
+- The target word (only when `status === 'lost'` or `'won'`)
 
-### 7.2 Couche API côté front — centralisée
+### 7.2 Front-end API layer, in one place
 
 ```typescript
 // apps/web/src/api/wordle.api.ts
-// Toute la communication avec l'API passe par ces fonctions
+// All communication with the API goes through these functions
 
 import type { ApiResponse, WordleGuessResponse, WordleSession } from '@platform/shared';
 
@@ -434,98 +434,98 @@ export const wordleApi = {
 };
 ```
 
-### 7.3 État local du front — minimal
+### 7.3 Minimal front-end state
 
 ```typescript
 // apps/web/src/games/wordle/store/wordle.store.ts
-// Le store ne fait que refléter ce que l'API retourne
+// The store only mirrors what the API returns
 
 interface WordleFrontState {
   sessionId: string | null;
-  board: WordleRow[];           // reçu de l'API
-  keyboardState: Record<string, LetterState>; // reçu de l'API
+  board: WordleRow[];           // from the API
+  keyboardState: Record<string, LetterState>; // from the API
   gameStatus: 'idle' | 'loading' | 'playing' | 'won' | 'lost';
   attemptsLeft: number;
-  solution?: string;            // reçu de l'API seulement si partie terminée
-  currentInput: string;         // SEUL état vraiment local : ce que le joueur est en train de taper
-  isSubmitting: boolean;        // état de chargement du submit
-  error: string | null;         // message d'erreur à afficher
+  solution?: string;            // from the API, only once the game is over
+  currentInput: string;         // the only truly local state: what the player is typing
+  isSubmitting: boolean;        // submit loading state
+  error: string | null;         // error message to display
 }
 ```
 
 ---
 
-## 8. Sécurité
+## 8. Security
 
-| Menace | Mitigation |
+| Threat | Mitigation |
 |---|---|
-| Mot cible exposé | Jamais envoyé tant que `status === 'playing'` |
-| Triche par rejeu de requêtes | Validation côté API : mot déjà essayé → 422 |
-| Spam de soumissions | Rate limit : 10 req/min par joueur par session |
-| JWT volé | Access token court (15min), refresh rotatif |
-| Injection dans le guess | Validation Zod : `/^[A-Z]{5}$/` (ou avec accents selon la langue) |
-| Brute force auth | Rate limit sur `/auth/login` : 5 tentatives/15min par IP |
+| Target word exposed | Never sent while `status === 'playing'` |
+| Cheating by replaying requests | API-side validation: word already tried → 422 |
+| Submission spam | Rate limit: 10 req/min per player per session |
+| Stolen JWT | Short access token (15min), rotating refresh token |
+| Injection through the guess | Zod validation: `/^[A-Z]{5}$/` (or with accents depending on the language) |
+| Auth brute force | Rate limit on `/auth/login`: 5 attempts/15min per IP |
 
 ---
 
-## 9. Ajouter un nouveau jeu — Ce que ça demande
+## 9. Adding a new game
 
-Quand on voudra ajouter le mini-jeu #2, voilà exactement ce qu'il faudra faire :
+When we add mini-game #2, this is what it takes:
 
-**Backend :**
-1. Créer `apps/api/src/[game-name]/` avec engine + service + router + repository
-2. Implémenter `IGame`
-3. Enregistrer dans `game.registry.ts`
-4. Ajouter une migration Prisma si le jeu a des tables spécifiques (sinon le champ `state` JSON suffit)
+**Backend:**
+1. Create `apps/api/src/[game-name]/` with engine + service + router + repository
+2. Implement `IGame`
+3. Register it in `game.registry.ts`
+4. Add a Prisma migration if the game needs its own tables (otherwise the `state` JSON field is enough)
 
-**Frontend :**
-1. Créer `apps/web/src/games/[game-name]/` avec les composants UI
-2. Créer le fichier `[game-name].api.ts`
-3. Brancher sur les routes partagées `/api/v1/games/[game-id]/...`
+**Frontend:**
+1. Create `apps/web/src/games/[game-name]/` with the UI components
+2. Create the `[game-name].api.ts` file
+3. Wire it to the shared routes `/api/v1/games/[game-id]/...`
 
-**Zéro modification** du code existant des autres jeux ou du core. C'est le principe Open/Closed.
+No changes to the existing code of other games or of the core. This is the Open/Closed principle.
 
 ---
 
-## 10. Plan d'implémentation
+## 10. Implementation plan
 
-### Phase 0 — Fondations plateforme (2–3 jours)
-- [ ] Monorepo (Turborepo ou pnpm workspaces)
-- [ ] Package `shared` avec types et schemas Zod
-- [ ] API core : auth, middleware, error handler, logger
-- [ ] Prisma schema + migration initiale
+### Phase 0: platform foundations (2–3 days)
+- [ ] Monorepo (Turborepo or pnpm workspaces)
+- [ ] `shared` package with types and Zod schemas
+- [ ] Core API: auth, middleware, error handler, logger
+- [ ] Prisma schema + initial migration
 - [ ] Redis setup
-- [ ] Structure `IGame` + registry
+- [ ] `IGame` structure + registry
 
-### Phase 1 — Wordle MVP (3–4 jours)
-- [ ] `wordle.engine.ts` avec tests unitaires (l'algo pur)
+### Phase 1: Wordle MVP (3–4 days)
+- [ ] `wordle.engine.ts` with unit tests (the pure algorithm)
 - [ ] `wordle.service.ts` (startSession, submitGuess, getSession)
-- [ ] `wordle.repository.ts` (CRUD sessions + stats)
-- [ ] Endpoints REST Wordle
-- [ ] Front : grille + clavier + appels API
+- [ ] `wordle.repository.ts` (sessions + stats CRUD)
+- [ ] Wordle REST endpoints
+- [ ] Front end: grid + keyboard + API calls
 
-### Phase 2 — Polish (2–3 jours)
-- [ ] Animations front
-- [ ] Endpoint share
-- [ ] Stats et modal résultat
-- [ ] Leaderboard quotidien
-- [ ] Rate limiting complet
+### Phase 2: polish (2–3 days)
+- [ ] Front-end animations
+- [ ] Share endpoint
+- [ ] Stats and result modal
+- [ ] Daily leaderboard
+- [ ] Full rate limiting
 
-### Phase 3 — Prêt pour le jeu #2
-- [ ] Documentation `IGame` + guide "ajouter un jeu"
-- [ ] Composants UI partagés entre jeux (layout, modal, toast, nav)
+### Phase 3: ready for game #2
+- [ ] `IGame` documentation + "add a game" guide
+- [ ] UI components shared between games (layout, modal, toast, nav)
 - [ ] CI/CD pipeline
 
 ---
 
-## Résumé des décisions clés (ADR)
+## Key decisions (ADR)
 
-| Décision | Choix | Raison |
+| Decision | Choice | Reason |
 |---|---|---|
-| Framework API | Hono | Léger, TypeScript natif, 0 overhead, edge-compatible |
-| Modularité jeux | Interface `IGame` + registry | Open/Closed : ajouter sans modifier |
-| État jeu en DB | JSON dans `GameSession.state` | Flexible pour N jeux différents sans N tables |
-| Cache | Redis | Mot du jour + sessions actives = lecture très fréquente |
-| Mot cible | Jamais exposé côté client | Sécurité de base, anti-triche |
-| Monorepo | pnpm workspaces | Package `shared` entre front et back sans duplication |
-| Validation | Zod (shared) | Même schema validé des deux côtés, zéro désync |
+| API framework | Hono | Lightweight, native TypeScript, no overhead, edge-compatible |
+| Game modularity | `IGame` interface + registry | Open/Closed: add games without modifying existing code |
+| Game state in the DB | JSON in `GameSession.state` | Flexible for N different games without N tables |
+| Cache | Redis | Word of the day + active sessions are read very often |
+| Target word | Never exposed to the client | Basic security, anti-cheat |
+| Monorepo | pnpm workspaces | `shared` package between front and back without duplication |
+| Validation | Zod (shared) | Same schema validated on both sides, no drift |

@@ -1,12 +1,8 @@
-// api-server.config.service.ts
 import { ApiConfig, TrustedProxy, parseInteger } from "@wgames/shared";
 import { loggerService } from "../logger/logger.service";
 import { timerService } from "../timer/timer.service";
 import { configService } from "./config.service";
 
-// Variable d'env attendue pour les proxies de confiance.
-// Format : liste CSV d'IPs ou CIDRs séparés par des virgules.
-// Exemple : HTTP_TRUSTED_PROXIES=10.0.0.1,10.0.0.0/8,172.16.0.0/12
 const ENV = {
     PORT:                    "API_PORT",
     PORT_FALLBACK:           "PORT",
@@ -19,33 +15,22 @@ const ENV = {
     AUTH_PATH_PREFIX:        "HTTP_AUTH_PATH_PREFIX",
 } as const;
 
-// Regex IPv4 stricte
 const IPV4_PATTERN = /^(\d{1,3}\.){3}\d{1,3}$/;
-// Regex CIDR IPv4 stricte
 const CIDR_PATTERN = /^(\d{1,3}\.){3}\d{1,3}\/\d{1,2}$/;
 
 class ApiServerConfigService {
 
-    // Properties
-
     private _apiConfig: ApiConfig | undefined = undefined;
-
-    // Life Cycle
 
     protected constructor() {}
 
-    // Interface
-
     /**
-     * Force le rechargement de la configuration depuis les variables d'environnement.
-     * Utile uniquement en dev ou lors de tests. En prod, la config est immuable au démarrage.
+     * Drops the cached config so the next read uses the current environment. Meant for dev and tests.
      */
     public reload(): void {
         this._apiConfig = undefined;
         loggerService.warn("[API] Configuration reloaded.", "CONFIG");
     }
-
-    // Inner Work
 
     private _loadConfig(): ApiConfig {
         const timerId = timerService.start("api-config-load");
@@ -88,7 +73,7 @@ class ApiServerConfigService {
             return { allowedOrigins: [], allowCredentials };
         }
 
-        // Wildcard explicitement rejeté : dangereux en combinaison avec allowCredentials
+        // A wildcard combined with credentials would let any site make authenticated calls.
         if (raw === "*") {
             loggerService.warn(
                 `[API] ${ENV.CORS_ORIGINS}=* is not allowed and will be ignored. ` +
@@ -112,7 +97,6 @@ class ApiServerConfigService {
                     return false;
                 }
 
-                // Validation basique de format origin (scheme + host)
                 try {
                     const url = new URL(o);
                     const isValid = url.origin === o;
@@ -189,7 +173,6 @@ class ApiServerConfigService {
 
         for (const entry of raw.split(",").map(e => e.trim()).filter(Boolean)) {
             if (CIDR_PATTERN.test(entry)) {
-                // Validation supplémentaire : le préfixe CIDR doit être entre 0 et 32
                 const prefix = parseInt(entry.split("/")[1]!, 10);
                 if (prefix < 0 || prefix > 32) {
                     loggerService.warn(
@@ -200,7 +183,6 @@ class ApiServerConfigService {
                 }
                 proxies.push({ type: "cidr", value: entry });
             } else if (IPV4_PATTERN.test(entry)) {
-                // Validation que chaque octet est entre 0 et 255
                 const valid = entry.split(".").every(part => {
                     const n = parseInt(part, 10);
                     return n >= 0 && n <= 255;
@@ -245,7 +227,6 @@ class ApiServerConfigService {
             return DEFAULT;
         }
 
-        // Le prefix doit commencer par "/" et ne pas finir par "/"
         const normalized = raw.startsWith("/") ? raw : `/${raw}`;
         const cleaned = normalized.endsWith("/") ? normalized.slice(0, -1) : normalized;
 
@@ -259,8 +240,6 @@ class ApiServerConfigService {
         return cleaned;
     }
 
-    // Instance
-
     private static _instance: ApiServerConfigService;
 
     public static getInstance(): ApiServerConfigService {
@@ -270,11 +249,6 @@ class ApiServerConfigService {
         return ApiServerConfigService._instance;
     }
 
-    // Getters
-
-    /**
-     * Retourne la configuration API. Chargement lazy au premier accès.
-     */
     public get apiConfig(): ApiConfig {
         if (!this._apiConfig) {
             this._apiConfig = this._loadConfig();
