@@ -6,24 +6,18 @@ import { getRequestId } from "../../../api/util/request.id.util";
 import { getAuthUser } from "../../../api/util/authenticated-request.type";
 import { GUEST_COOKIE_NAME, readGuestCookie, setGuestCookie } from "../../../api/middleware/resolve-player.middleware";
 
-// Cookie sécurisé pour le refresh token
-// HttpOnly + Secure + SameSite=Strict = inaccessible depuis JS, HTTPS only, pas de CSRF
 const REFRESH_TOKEN_COOKIE = "rt";
 const REFRESH_COOKIE_OPTIONS = {
     httpOnly: true,
-    secure:   true,         // HTTPS uniquement — mettre false en dev si besoin
+    secure:   true,
     sameSite: "strict" as const,
     path:     "/api/v1/auth",   // logout needs it too, not only refresh
-    maxAge:   0,            // défini dynamiquement selon le TTL configuré
+    maxAge:   0,            // set per response from the configured TTL
 } as const;
 
 class AuthController {
 
-    // Life Cycke
-
     private constructor() {}
-
-    // Interface
 
     public guest = async (req: HttpRequest, res: HttpResponse, next: HttpNext): Promise<void> => {
         try {
@@ -77,7 +71,6 @@ class AuthController {
 
     public refresh = async (req: HttpRequest, res: HttpResponse, next: HttpNext): Promise<void> => {
         try {
-            // Le refresh token vient du cookie HttpOnly — jamais du body
             const rawToken = req.cookies?.[REFRESH_TOKEN_COOKIE] as string | undefined;
             if (!rawToken) throw AppError.badRequest("Refresh token is missing.", "MISSING_REFRESH_TOKEN");
 
@@ -131,14 +124,12 @@ class AuthController {
         } catch (error) { next(error); }
     };
 
-    // Inner Work
-
     private _setRefreshCookie(res: HttpResponse, token: string): void {
         const { refreshTokenTtlSeconds } = environmentConfigService.authenticationConfig;
 
         res.cookie(REFRESH_TOKEN_COOKIE, token, {
             ...REFRESH_COOKIE_OPTIONS,
-            maxAge: refreshTokenTtlSeconds * 1000, // maxAge en ms pour Express
+            maxAge: refreshTokenTtlSeconds * 1000,
         });
     }
 
@@ -164,8 +155,6 @@ class AuthController {
         }
         return result;
     }
-
-    // Instance
 
     private static _instance: AuthController;
 

@@ -3,19 +3,13 @@ import { config as dotEnvConfig } from 'dotenv';
 
 class ConfigService {
 
-    // Properties
-
     private _dotenvLoaded = false;
     private _nodeEnv = NodeEnvEnum.DEV;
     private _initialized = false;
 
-    // Life Cycle
-
     protected constructor() {
         this._initialize();
     }
-
-    // Interface
 
     public ensureStarted(): void {
         if (!this._initialized) {
@@ -35,13 +29,10 @@ class ConfigService {
         return process.env.FORCE_LOCAL === "true";
     }
 
-    // Inner Work
-
     private _initialize(): void {
         if (this._initialized) return;
 
-        // Tentative de chargement du .env
-        // En prod Docker/K8s, l'échec est normal — les vars sont injectées par l'orchestrateur
+        // A missing .env is expected in containers, variables are injected by the orchestrator.
         const dotenvResult = dotEnvConfig();
 
         if (dotenvResult.error) {
@@ -55,8 +46,6 @@ class ConfigService {
             this._dotenvLoaded = true;
         }
 
-        // NODE_ENV est lu depuis process.env quelle que soit la source
-        // (fichier .env OU variable système — les deux sont valides)
         this._nodeEnv = this._parseNodeEnv(process.env.NODE_ENV);
         this._initialized = true;
     }
@@ -79,8 +68,6 @@ class ConfigService {
         return rawNodeEnv as NodeEnvEnum;
     }
 
-    // Instance
-
     private static _instance: ConfigService;
 
     public static getInstance(): ConfigService {
@@ -91,11 +78,6 @@ class ConfigService {
         return ConfigService._instance;
     }
 
-    // Getters
-
-    /**
-     * Returns true if the .env file was loaded successfully, false otherwise.
-     */
     public get dotenvLoaded(): boolean {
         return this._dotenvLoaded;
     }

@@ -75,8 +75,6 @@ export abstract class BaseGameService implements GameService {
         await gameRepository.updateSessionStatus(sessionId, "abandoned");
     }
 
-    // ── Abstraites ────────────────────────────────────────────────────────────
-
     protected abstract _initSession(
         sessionId: string,
         game: GameRow,
@@ -93,8 +91,6 @@ export abstract class BaseGameService implements GameService {
     protected abstract _buildSessionDto(
         session: GameSessionRow,
     ): Promise<GameSessionDto>;
-
-    // ── Helpers ───────────────────────────────────────────────────────────────
 
     /** Daily key (YYYY-MM-DD). Days roll over at midnight Paris time for every player. */
     protected _todayKey(): string {

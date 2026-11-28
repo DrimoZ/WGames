@@ -47,7 +47,7 @@ export function requireAuth() {
 }
 
 /**
- * Guard de rôle — à utiliser APRÈS requireAuth().
+ * Role guard. Use after requireAuth().
  */
 export function requireRole(...roles: UserRoleEnum[]) {
     return (req: HttpRequest, res: HttpResponse, next: HttpNext): void => {

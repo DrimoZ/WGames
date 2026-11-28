@@ -1,12 +1,9 @@
-// 0007_seed_games.ts
-// Seed des jeux Wordle de base — fait partie des migrations pour garantir
-// que les données de référence sont toujours présentes au démarrage
+// Reference data lives in a migration so it is always there at startup.
 import { MigrationBuilder } from "node-pg-migrate";
 
 export const shorthands = undefined;
 
-// Config typée pour le moteur Wordle — partagée avec le service
-// (dupliquée ici pour que la migration soit autonome)
+// Copied from the Wordle engine on purpose: a migration must not depend on code that can change.
 type WordleConfig = {
     wordLength: number;
     maxAttempts: number;

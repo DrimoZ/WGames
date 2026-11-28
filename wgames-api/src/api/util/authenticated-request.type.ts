@@ -16,8 +16,7 @@ export type AuthenticatedRequest = Request & {
 };
 
 /**
- * Type guard runtime — vérifie qu'un payload JWT décodé correspond bien à JwtPayload.
- * Utilisé dans tokenService.verifyAccessToken() après le decode jose.
+ * Runtime check that a decoded JWT payload has the JwtPayload shape.
  */
 export function isJwtPayload(payload: unknown): payload is JwtPayload {
     if (typeof payload !== "object" || payload === null) return false;
@@ -29,15 +28,13 @@ export function isJwtPayload(payload: unknown): payload is JwtPayload {
         typeof p["role"] === "string" && p["role"].length > 0 &&
         typeof p["iat"] === "number" &&
         typeof p["exp"] === "number" &&
-        // On ne vérifie pas iss/aud ici — jose le fait déjà dans jwtVerify()
-        // avec les options issuer/audience. Double vérification inutile.
-        p["exp"] > p["iat"] // sanity check basique
+        // iss/aud are already checked by jose's jwtVerify().
+        p["exp"] > p["iat"]
     );
 }
 
 /**
- * Extrait req.user après passage par requireAuth().
- * Lance AuthError si user n'est pas présent.
+ * Returns `req.user` set by requireAuth(), or throws AuthError when it is missing.
  */
 export function getAuthUser(req: Request): JwtPayload {
     const user = (req as AuthenticatedRequest).user;

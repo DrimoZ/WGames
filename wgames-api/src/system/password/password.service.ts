@@ -1,8 +1,8 @@
 import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { environmentConfigService } from "../config/environment.config.service";
 
-// Format stocké : scrypt$N$r$p$keylen$salt$hash
-// Tous les paramètres sont embarqués dans le hash pour permettre la migration des paramètres sans invalider les anciens hashs
+// Stored as scrypt$N$r$p$keylen$salt$hash. Parameters live in the hash so they can change
+// without breaking existing passwords.
 const HASH_PREFIX = "scrypt";
 const HASH_PARTS_COUNT = 7;
 
@@ -11,11 +11,7 @@ const PASSWORD_MAX_LENGTH = 128;
 
 class PasswordService {
 
-    // Life Cycle
-
     protected constructor() {}
-
-    // Interface
 
     public async hashPassword(password: string): Promise<string> {
         this._assertPasswordPolicy(password);
@@ -69,25 +65,19 @@ class PasswordService {
             p: parallelization,
         });
 
-        // timingSafeEqual protège contre les timing attacks
         return expected.length === actual.length && timingSafeEqual(expected, actual);
     }
 
     /**
-     * Vérifie un mot de passe contre un hash fictif.
-     * Utilisé pour égaliser le temps de réponse quand le user n'existe pas,
-     * pour éviter les timing attacks sur l'existence des comptes.
+     * Runs a full verify against a fake hash so unknown accounts take as long as real ones.
      */
     public async dummyVerify(): Promise<false> {
-        // Hash fictif au bon format — génère une comparaison de durée identique
         await this.verifyPassword(
             "dummy-password-timing-equalization",
             "scrypt$16384$8$1$64$dummysaltdummysalt$dummyhashvaluefortimingprotection",
         );
         return false;
     }
-
-    // Inner Work
 
     private _assertPasswordPolicy(password: string): void {
         if (password.length < PASSWORD_MIN_LENGTH || password.length > PASSWORD_MAX_LENGTH) {
@@ -119,8 +109,6 @@ class PasswordService {
         });
     }
 
-    // Instance
-
     private static _instance: PasswordService;
 
     public static getInstance(): PasswordService {
@@ -134,6 +122,4 @@ class PasswordService {
 
 export const passwordService = PasswordService.getInstance();
 
-// Import en bas pour éviter la dépendance circulaire
-// passwordService → AppError → (rien) — pas de circulaire ici en réalité
 import { AppError } from "@wgames/shared";

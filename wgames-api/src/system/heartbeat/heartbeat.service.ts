@@ -3,22 +3,13 @@ import { loggerService } from "../logger/logger.service";
 
 class HeartbeatService {
 
-    // Properties
-
     private _taskMap: Map<number, HeartbeatTask> = new Map();
     private _currentTaskId = 0;
-
-    // Life Cycle
 
     protected constructor() {
         loggerService.info("[HeartbeatService] Initialized.", "HEARTBEAT");
     }
 
-    // Interface
-
-    /**
-     * Schedules a one-time task after a delay.
-     */
     public addTimeout(callback: () => void, delayMs: number, label?: string): number {
         const id = this._nextId();
 
@@ -31,9 +22,6 @@ class HeartbeatService {
         return id;
     }
 
-    /**
-     * Schedules a recurring task using setInterval.
-     */
     public addInterval(callback: () => void, intervalMs: number, label?: string): number {
         const id = this._nextId();
         const handle = setInterval(() => this._runSafe(callback, label), intervalMs);
@@ -43,8 +31,7 @@ class HeartbeatService {
     }
 
     /**
-     * Schedules a one-time task at a specific date/timestamp.
-     * Executes immediately if the target time is in the past.
+     * Runs immediately when the target time is already past.
      */
     public scheduleAt(callback: () => void, targetTime: Date | number, label?: string): number | null {
         const targetMs = targetTime instanceof Date ? targetTime.getTime() : targetTime;
@@ -59,8 +46,8 @@ class HeartbeatService {
     }
 
     /**
-     * Schedules a recurring task aligned on calendar intervals (minute, hour, day…).
-     * Unlike setInterval, the task stays aligned even if execution drifts.
+     * Recurring task aligned on calendar boundaries (minute, hour, day...).
+     * Unlike setInterval, it does not drift over time.
      */
     public addRecurringTask(callback: () => void, amount: number, unit: IntervalUnit, startTime: Date | number = new Date(), label?: string): number {
         const id = this._nextId();
@@ -89,9 +76,6 @@ class HeartbeatService {
         return id;
     }
 
-    /**
-     * Cancels and removes a task by its ID.
-     */
     public removeTask(id: number): void {
         const entry = this._taskMap.get(id);
         if (!entry) return;
@@ -106,9 +90,6 @@ class HeartbeatService {
         loggerService.info(`[HeartbeatService] Task removed — id=${id} label=${entry.label ?? "—"}`, "HEARTBEAT");
     }
 
-    /**
-     * Cancels and removes all registered tasks.
-     */
     public clearAllTasks(): Promise<void> {
         const promises: Promise<void>[] = [];
 
@@ -125,8 +106,6 @@ class HeartbeatService {
     }
 
     
-
-    // Inner Work
 
     private _runSafe(callback: () => void, label?: string): void {
         const log = (error: unknown): void => loggerService.error(
@@ -166,8 +145,6 @@ class HeartbeatService {
         return next;
     }
 
-    // Instance
-
     private static _instance: HeartbeatService;
 
     public static getInstance(): HeartbeatService {
@@ -177,11 +154,6 @@ class HeartbeatService {
         return HeartbeatService._instance;
     }
 
-    // Getters
-
-    /**
-     * Returns the number of currently registered tasks.
-     */
     public get taskCount(): number {
         return this._taskMap.size;
     }

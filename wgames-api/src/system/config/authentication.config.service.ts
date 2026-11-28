@@ -5,26 +5,15 @@ import { configService } from "./config.service";
 
 class AuthenticationServiceConfig {
 
-    // Properties
-
     private _authConfig: AuthenticationConfig = undefined as unknown as AuthenticationConfig;
-
-    // Life Cycle
 
     protected constructor() {
         this._loadConfig();
     }
 
-    // Interface
-
-    /**
-     * Reloads the authentication configuration by re-reading environment variables and applying validation.
-     */
     public reload(): void {
         this._loadConfig();
     }
-
-    // Inner Work
 
     private _loadConfig(): void {
         const timerId = timerService.start("authentication-config-load");
@@ -90,8 +79,6 @@ class AuthenticationServiceConfig {
         loggerService.info(`[AUTHENTICATION] Successfully loaded in ${result?.formatted}`, "CONFIG");
     }
 
-    // Instance
-
     private static _instance: AuthenticationServiceConfig;
 
     public static getInstance(): AuthenticationServiceConfig {
@@ -102,11 +89,6 @@ class AuthenticationServiceConfig {
         return AuthenticationServiceConfig._instance;
     }
 
-    // Getters
-
-    /**
-     * Returns the authentication configuration, including JWT settings and user management options. The configuration is loaded lazily on first access.
-     */
     public get authenticationConfig(): AuthenticationConfig {
         if (!this._authConfig) {
             this._loadConfig();

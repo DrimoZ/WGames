@@ -8,7 +8,6 @@ export class AuthError extends HttpError {
         this.name = "AuthError";
     }
 
-    // 401 — pas de token, token malformé, token expiré
     public static missingToken(): AuthError {
         return new AuthError(401, "MISSING_TOKEN", "Authentication token is required.");
     }
@@ -21,7 +20,6 @@ export class AuthError extends HttpError {
         return new AuthError(401, "EXPIRED_TOKEN", "Authentication token has expired.");
     }
 
-    // 403 — token valide mais rôle insuffisant
     public static insufficientRole(required: string): AuthError {
         return new AuthError(
             403,

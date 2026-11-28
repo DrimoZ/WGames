@@ -1,4 +1,3 @@
-// features/games/games.controller.ts
 import type { HttpNext, HttpRequest, HttpResponse } from "../../api/util/http.type";
 import { getRequestId } from "../../api/util/request.id.util";
 import { apiResponseBuilder } from "../../api/util/response-builder.class";
@@ -8,11 +7,7 @@ import type { GameDto } from "@wgames/shared";
 
 class GamesController {
 
-    // Life Cycle
-
     private constructor() {}
-
-    // Interface
 
     public listGames = async (req: HttpRequest, res: HttpResponse, next: HttpNext): Promise<void> => {
         try {
@@ -56,8 +51,6 @@ class GamesController {
             res.status(200).json(apiResponseBuilder.success(game, getRequestId(req)));
         } catch (error) { next(error); }
     };
-
-    // Instance
 
     private static _instance: GamesController;
 

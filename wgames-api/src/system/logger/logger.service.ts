@@ -3,11 +3,7 @@ import { configService } from "../config/config.service";
 
 class LoggerService {
     
-    // Life Cycle
-
     protected constructor() {}
-
-    // Interface
 
     public info(message: string, context?: string): void {
         console.log(
@@ -43,8 +39,6 @@ class LoggerService {
         }
     }
 
-    // Inner work
-
     private _formatMessage(
         level: LogLevelEnum,
         message: string,
@@ -54,8 +48,6 @@ class LoggerService {
 
         return `[${timestamp}] [${level}]${context ? ` [${context}]` : ""} ${message}`;
     }
-
-    // Instance
 
     private static _instance: LoggerService;
 

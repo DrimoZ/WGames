@@ -5,14 +5,11 @@ import { usersController } from "../../features/user/user.controller";
 
 const usersRouter = Router();
 
-// ── Self (utilisateur authentifié) ───────────────────────────────────────────
-
 usersRouter.get(    "/me",          requireAuth(), usersController.getMe);
 usersRouter.patch(  "/me",          requireAuth(), usersController.updateMe);
 usersRouter.patch(  "/me/password", requireAuth(), usersController.changeMyPassword);
 usersRouter.delete( "/me",          requireAuth(), usersController.deleteMe);
 
-// ── Admin ─────────────────────────────────────────────────────────────────────
 const requireAdmin = [requireAuth(), requireRole(UserRoleEnum.ADMIN)];
 
 usersRouter.post(   "/",          ...requireAdmin, usersController.createUser);

@@ -1,8 +1,7 @@
 import type { TrustedProxy } from "@wgames/shared";
 
 /**
- * Parse un CIDR "a.b.c.d/prefix" en base numérique pour comparaison bit à bit.
- * Supporte uniquement IPv4 pour l'instant.
+ * Parses an "a.b.c.d/prefix" CIDR. IPv4 only.
  */
 function parseCidr(cidr: string): { base: number; mask: number } | null {
     const [ipPart, prefixPart] = cidr.split("/");
@@ -31,9 +30,6 @@ function ipToInt(ip: string): number | null {
     return result >>> 0;
 }
 
-/**
- * Détermine si une IP appartient à un range CIDR.
- */
 function isIpInCidr(ip: string, cidr: string): boolean {
     const parsed = parseCidr(cidr);
     const ipInt = ipToInt(ip);
@@ -41,9 +37,6 @@ function isIpInCidr(ip: string, cidr: string): boolean {
     return ((ipInt & parsed.mask) >>> 0) === parsed.base;
 }
 
-/**
- * Vérifie si une IP est dans la liste des proxies de confiance.
- */
 export function isTrustedProxy(ip: string, trustedProxies: TrustedProxy[]): boolean {
     for (const proxy of trustedProxies) {
         if (proxy.type === "ip" && proxy.value === ip) return true;

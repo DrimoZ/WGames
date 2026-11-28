@@ -9,7 +9,6 @@ export class HttpError extends Error {
         this.code = code;
     }
 
-    // Factories pour les cas les plus courants
     public static badRequest(message: string, code = "BAD_REQUEST"): HttpError {
         return new HttpError(400, code, message);
     }

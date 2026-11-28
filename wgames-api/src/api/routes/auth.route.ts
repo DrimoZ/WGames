@@ -4,19 +4,17 @@ import { requireAuth } from "../middleware/auth.middleware";
 
 const authRouter = Router();
 
-// ── Public ────────────────────────────────────────────────────────────────────
 authRouter.post("/guest", authController.guest);
 authRouter.post("/register", authController.register);
 authRouter.post("/login",    authController.login);
 
-// Cookie HttpOnly — le refresh token ne transite pas dans le body
+// The refresh token travels in an HttpOnly cookie, never in the body.
 authRouter.post("/refresh",  authController.refresh);
 
-// Logout ne requiert pas de requireAuth() — on accepte même un token expiré
-// Le cookie suffit pour identifier la session à révoquer
+// No requireAuth() on purpose: logout must work with an expired access token,
+// the refresh cookie is enough to find the session to revoke.
 authRouter.post("/logout",   authController.logout);
 
-// ── Authentifié ───────────────────────────────────────────────────────────────
 authRouter.post("/logout-all", requireAuth(), authController.logoutAll);
 authRouter.get( "/me",         requireAuth(), authController.me);
 

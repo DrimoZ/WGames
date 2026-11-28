@@ -12,11 +12,7 @@ export class MigrationError extends Error {
 
 class MigrationService {
 
-    // Life Cycle
-
     protected constructor() {}
-
-    // Interface
 
     public async migrateUp(): Promise<void> {
         const dbConfig = environmentConfigService.databaseConfig;
@@ -48,8 +44,6 @@ class MigrationService {
                 },
             });
         } catch (error) {
-            // On wrappe dans un MigrationError typé pour que databaseService
-            // puisse mettre à jour son status avec la bonne raison
             throw new MigrationError(
                 `Migration failed on profile "${dbConfig.profile.label}": ${error instanceof Error ? error.message : String(error)}`,
                 error,
@@ -59,8 +53,6 @@ class MigrationService {
         loggerService.info(`Migrations applied on profile: ${dbConfig.profile.label}`, 'Migration');
     }
 
-
-    // Instance
 
     private static _instance: MigrationService;
 

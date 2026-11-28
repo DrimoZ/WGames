@@ -13,12 +13,8 @@ export type ResolvedRequestId = {
 
 class IdService {
     
-    // Life Cycle
-
     protected constructor() {}
 
-    // Interface
-    
     public resolve(rawRequestId?: string): ResolvedRequestId {
         if (rawRequestId !== undefined) {
             const trimmed = rawRequestId.trim();
@@ -30,8 +26,6 @@ class IdService {
         return { id: randomUUID(), source: "generated" };
     }
 
-    // Inner Work
-
     private _isValidId(id: string): boolean {
         return (
             id.length >= MIN_REQUEST_ID_LENGTH &&
@@ -39,8 +33,6 @@ class IdService {
             REQUEST_ID_PATTERN.test(id)
         );
     }
-
-    // Instance
 
     private static _instance: IdService;
 

@@ -17,8 +17,6 @@ const SHUTDOWN_TIMEOUT_MS = 10_000;
 
 class WGamesServer {
 
-    // Properties
-
     public readonly version: string = "1.0.0";
 
     private _hasStarted = false;
@@ -26,16 +24,10 @@ class WGamesServer {
 
     private readonly _startTime: Date = new Date();
     
-    // Life Cycle
-
     private constructor() {}
 
-    // Interface
-
     /**
-     * Starts the WGames API server by initializing necessary configurations and services.
-     * This method should be called once during the application startup process.
-     * It ensures that all required environment variables are set and valid before proceeding.
+     * Validates the environment, then starts every service. Call it once at startup.
      */
     public async start(): Promise<void> {
         if (this._hasStarted) {
@@ -44,21 +36,17 @@ class WGamesServer {
         }
 
         try {
-            // Start Configuration
             environmentConfigService.ensureHasValidConfiguration();
 
-            // Metrics
             metricsService.configure({
-                snapshotIntervalMs: 3_600_000, // 1 hour
-                maxSnapshotsInMemory: 720, // 30 days worth of hourly snapshots
+                snapshotIntervalMs: 3_600_000,
+                maxSnapshotsInMemory: 720, // 30 days of hourly snapshots
                 maxLifecycleEvents: 1000,
                 // onSnapshot: async (snapshot) => await db.metrics.insert(snapshot),
             });
 
-            // Log System Information
             this.logSystemInformation();
 
-            // Register Process Handlers
             this._registerProcessHandlers({
                 onShutdownSignal: async signal => {
                     await this._shutdown(`Received ${signal}`);
@@ -105,8 +93,6 @@ class WGamesServer {
         loggerService.info(`Memory Usage: ${(process.memoryUsage().rss / 1024 / 1024).toFixed(2)} MB`, "System");
         loggerService.info("========================================", "System");
     }
-
-    // Inner Work
 
     private _registerProcessHandlers ({ onShutdownSignal, onFatalError }: ProcessHandlersOptions): void {
         loggerService.info("Registering process handlers...", "Process");
@@ -168,8 +154,6 @@ class WGamesServer {
 
         loggerService.info(`Graceful shutdown completed. Uptime: ${metricsService.appUptimeSeconds}s`, "Main");
     }
-
-    // Instance
 
     private static _instance: WGamesServer;
 

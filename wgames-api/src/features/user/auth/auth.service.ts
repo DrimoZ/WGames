@@ -20,22 +20,15 @@ export type LoginResult = {
 
 export type RegisterResult = LoginResult;
 
-// TTL du guest — access token long pour éviter les refreshs fréquents
-// Le guest n'a pas de vraie identité à protéger
-const GUEST_ACCESS_TOKEN_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 jours
+// Guests get a long-lived access token and no refresh token: there is no real identity to protect.
+const GUEST_ACCESS_TOKEN_TTL_SECONDS = 60 * 60 * 24 * 7;
 
 class AuthService {
 
-    // Life Cycke
-
     private constructor() {}
 
-    // ── Guest ─────────────────────────────────────────────────────────────────
-
     /**
-     * Crée un user GUEST anonyme et émet ses tokens.
-     * Appelé automatiquement par le middleware quand aucun token valide n'est présent.
-     * Le displayName est généré automatiquement — le guest ne choisit pas.
+     * Creates an anonymous GUEST user with a generated display name and signs its access token.
      */
     public async createGuestSession(): Promise<{ user: UserDto; accessToken: string; expiresIn: number }> {
         const guestTag = crypto.randomUUID().replace(/-/g, "").toUpperCase();
@@ -57,9 +50,7 @@ class AuthService {
     }
 
     /**
-     * Upgrade un guest vers un vrai compte USER.
-     * Appelé lors du register() si le user avait une session guest.
-     * Réutilise le même user_id — toutes les game_sessions restent liées.
+     * Turns a guest into a USER account. The user id is kept so its game sessions stay attached.
      */
     public async upgradeGuest(params: {
         guestUserId: string;
@@ -90,8 +81,6 @@ class AuthService {
         return { user, tokens };
     }
 
-    // ── Register ──────────────────────────────────────────────────────────────
-
     public async register(params: { email: string; displayName: string; password: string; guestUserId?: string; }): Promise<RegisterResult> {
         if (params.guestUserId) {
             return this.upgradeGuest({
@@ -114,19 +103,15 @@ class AuthService {
         return { user, tokens };
     }
 
-    // ── Login ─────────────────────────────────────────────────────────────────
-
     public async login(params: {
         email: string;
         password: string;
     }): Promise<LoginResult> {
-        // On récupère le user avec le hash — on vérifie toujours le mot de passe
-        // même si le user n'existe pas (timing attack mitigation)
         const row = await userRepository.findByEmailWithPassword(
             params.email.trim().toLowerCase(),
         );
 
-        // Dummy verify si le user n'existe pas — même durée que le vrai verify
+        // Unknown emails still pay for a hash so response time does not reveal which accounts exist.
         const passwordValid = row
             ? await passwordService.verifyPassword(params.password, row.password_hash)
             : await passwordService.dummyVerify();
@@ -144,32 +129,23 @@ class AuthService {
         return { user, tokens };
     }
 
-    // ── Refresh ───────────────────────────────────────────────────────────────
-
     /**
-     * Rotation de refresh token :
-     * 1. Vérifie que le token existe et est actif
-     * 2. Révoque l'ancien token
-     * 3. Détecte la réutilisation (token déjà révoqué = vol potentiel → révoque toute la famille)
-     * 4. Vérifie que le user est toujours valide
-     * 5. Émet un nouveau couple access/refresh token dans la même famille
+     * Rotates a refresh token within its family. Reusing a revoked token revokes the whole family,
+     * since it means the token was probably stolen.
      */
     public async refresh(rawRefreshToken: string): Promise<AuthTokens> {
         const hash = tokenService.hashRefreshToken(rawRefreshToken);
 
-        // On cherche d'abord sans filtre pour détecter la réutilisation
+        // Revoked tokens are looked up too, to detect reuse.
         const tokenRow = await refreshTokenRepository.findByHash(hash);
 
         if (!tokenRow) throw AuthError.invalidToken();
 
-        // Token révoqué = réutilisation détectée → vol potentiel
-        // On révoque toute la famille pour invalider toutes les sessions dérivées
         if (tokenRow.revoked_at !== null) {
             await refreshTokenRepository.revokeFamilyById(tokenRow.family_id);
             throw AuthError.invalidToken();
         }
 
-        // Token expiré
         if (tokenRow.expires_at < new Date()) {
             await refreshTokenRepository.revokeById(tokenRow.id);
             throw AuthError.expiredToken();
@@ -180,45 +156,34 @@ class AuthService {
             throw AuthError.invalidToken();
         }
 
-        // Vérifie que le user existe encore et que ses tokens sont valides
         const authState = await userRepository.findAuthStateById(tokenRow.user_id);
 
         if (!authState) throw AuthError.invalidToken();
 
-        // tokens_valid_after — si le token a été émis avant cette date, il est invalide
         if (tokenRow.created_at < authState.tokens_valid_after) {
             throw AuthError.invalidToken();
         }
 
-        // Émet un nouveau couple dans la même famille (rotation)
         return this._issueTokens(authState.id, authState.role, tokenRow.family_id);
     }
 
-    // ── Logout ────────────────────────────────────────────────────────────────
-
-    /**
-     * Logout simple — révoque le refresh token fourni.
-     */
     public async logout(rawRefreshToken: string): Promise<void> {
         const hash = tokenService.hashRefreshToken(rawRefreshToken);
         const tokenRow = await refreshTokenRepository.findActiveByHash(hash);
 
-        // Silencieux si le token n'existe pas — logout idempotent
+        // Unknown tokens are ignored so logout stays idempotent.
         if (tokenRow) {
             await refreshTokenRepository.revokeById(tokenRow.id);
         }
     }
 
     /**
-     * Logout global — révoque TOUS les refresh tokens de l'utilisateur.
-     * Appelé lors d'un changement de mot de passe ou à la demande de l'utilisateur.
+     * Revokes every refresh token of the user and invalidates the access tokens already issued.
      */
     public async logoutAll(userId: string): Promise<void> {
         await refreshTokenRepository.revokeAllForUser(userId);
         await userRepository.invalidateTokensForUser(userId);
     }
-
-    // Inner Work
 
     private async _issueTokens(
         userId: string,
@@ -246,8 +211,6 @@ class AuthService {
             accessTokenExpiresIn: accessTokenTtlSeconds,
         };
     }
-
-    // Instance
 
     private static _instance: AuthService;
 
