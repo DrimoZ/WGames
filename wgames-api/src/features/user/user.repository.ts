@@ -1,0 +1,181 @@
+import { UserRoleEnum } from "@wgames/shared";
+import { databaseService } from "../../system/database/database.service";
+import type {
+    CreateUserRecord,
+    PublicUserRow,
+    UpdateUserRecord,
+    UserAuthStateRow,
+    UserRow,
+} from "./util/user-row.type";
+
+class UserRepository {
+
+    // Life Cycle 
+
+    protected constructor() {}
+
+    // Interface
+
+    public async createGuest(record: { email: string; displayName: string; role: UserRoleEnum; }): Promise<PublicUserRow> {
+        const result = await databaseService.query<PublicUserRow>(
+            `INSERT INTO users (email, display_name, password_hash, role)
+            VALUES ($1, $2, '', $3)
+            RETURNING id, email, display_name, role, created_at, updated_at`,
+            [record.email, record.displayName, record.role],
+        );
+        return result.rows[0]!;
+    }
+
+    /** @returns null if the user is not a guest. */
+    public async upgradeGuest(record: { id: string; email: string; displayName: string; passwordHash: string; role: UserRoleEnum; }): Promise<PublicUserRow | null> {
+        const result = await databaseService.query<PublicUserRow>(
+            `UPDATE users
+            SET email              = $2,
+                display_name       = $3,
+                password_hash      = $4,
+                role               = $5,
+                tokens_valid_after = NOW(),
+                updated_at         = NOW()
+            WHERE id = $1 AND role = 'GUEST'
+            RETURNING id, email, display_name, role, created_at, updated_at`,
+            [record.id, record.email, record.displayName, record.passwordHash, record.role],
+        );
+        return result.rows[0] ?? null;
+    }
+
+    public async create(record: CreateUserRecord): Promise<PublicUserRow> {
+        const result = await databaseService.query<PublicUserRow>(
+            `INSERT INTO users (email, display_name, password_hash, role)
+             VALUES ($1, $2, $3, $4)
+             RETURNING id, email, display_name, role, created_at, updated_at`,
+            [record.email, record.displayName, record.passwordHash, record.role],
+        );
+
+        // Garanti non-null par le RETURNING — si INSERT échoue, pg throw
+        return result.rows[0]!;
+    }
+
+    public async findPublicById(id: string): Promise<PublicUserRow | null> {
+        const result = await databaseService.query<PublicUserRow>(
+            `SELECT id, email, display_name, role, created_at, updated_at
+             FROM users WHERE id = $1 LIMIT 1`,
+            [id],
+        );
+        return result.rows[0] ?? null;
+    }
+
+    public async findByEmailWithPassword(email: string): Promise<UserRow | null> {
+        const result = await databaseService.query<UserRow>(
+            `SELECT id, email, display_name, password_hash, role, tokens_valid_after, created_at, updated_at
+             FROM users WHERE email = $1 LIMIT 1`,
+            [email],
+        );
+        return result.rows[0] ?? null;
+    }
+
+    public async findByIdWithPassword(id: string): Promise<UserRow | null> {
+        const result = await databaseService.query<UserRow>(
+            `SELECT id, email, display_name, password_hash, role, tokens_valid_after, created_at, updated_at
+             FROM users WHERE id = $1 LIMIT 1`,
+            [id],
+        );
+        return result.rows[0] ?? null;
+    }
+
+    public async findAuthStateById(id: string): Promise<UserAuthStateRow | null> {
+        const result = await databaseService.query<UserAuthStateRow>(
+            `SELECT id, email, role, tokens_valid_after
+             FROM users WHERE id = $1 LIMIT 1`,
+            [id],
+        );
+        return result.rows[0] ?? null;
+    }
+
+    public async list(limit: number, offset: number): Promise<{ rows: PublicUserRow[]; total: number }> {
+        // On fait les deux requêtes en parallèle pour minimiser la latence
+        const [dataResult, countResult] = await Promise.all([
+            databaseService.query<PublicUserRow>(
+                `SELECT id, email, display_name, role, created_at, updated_at
+                 FROM users ORDER BY created_at DESC LIMIT $1 OFFSET $2`,
+                [limit, offset],
+            ),
+            databaseService.query<{ count: string }>(
+                `SELECT COUNT(*) AS count FROM users`,
+            ),
+        ]);
+
+        return {
+            rows: dataResult.rows,
+            total: parseInt(countResult.rows[0]?.count ?? "0", 10),
+        };
+    }
+
+    public async update(id: string, record: UpdateUserRecord): Promise<PublicUserRow | null> {
+        if (Object.keys(record).length === 0) {
+            return this.findPublicById(id);
+        }
+
+        const updates: string[] = [];
+        const values: unknown[] = [id];
+
+        if (record.email !== undefined) {
+            values.push(record.email);
+            updates.push(`email = $${values.length}`);
+        }
+        if (record.displayName !== undefined) {
+            values.push(record.displayName);
+            updates.push(`display_name = $${values.length}`);
+        }
+        if (record.passwordHash !== undefined) {
+            values.push(record.passwordHash);
+            updates.push(`password_hash = $${values.length}`);
+        }
+        if (record.role !== undefined) {
+            values.push(record.role);
+            updates.push(`role = $${values.length}`);
+        }
+
+        const result = await databaseService.query<PublicUserRow>(
+            `UPDATE users
+             SET ${updates.join(", ")}, updated_at = NOW()
+             WHERE id = $1
+             RETURNING id, email, display_name, role, created_at, updated_at`,
+            values,
+        );
+
+        return result.rows[0] ?? null;
+    }
+
+    public async invalidateTokensForUser(id: string): Promise<void> {
+        await databaseService.query(
+            `UPDATE users SET tokens_valid_after = NOW(), updated_at = NOW() WHERE id = $1`,
+            [id],
+        );
+    }
+
+    public async updateRole(id: string, role: UserRoleEnum): Promise<PublicUserRow | null> {
+        return this.update(id, { role });
+    }
+
+    public async delete(id: string): Promise<boolean> {
+        const result = await databaseService.query(
+            `DELETE FROM users WHERE id = $1`,
+            [id],
+        );
+        return (result.rowCount ?? 0) > 0;
+    }
+
+    // Instance
+
+    private static _instance: UserRepository;
+
+    public static getInstance(): UserRepository {
+        if (!UserRepository._instance) {
+            UserRepository._instance = new UserRepository();
+        }
+        
+        return UserRepository._instance;
+    }
+}
+
+export const userRepository = UserRepository.getInstance();

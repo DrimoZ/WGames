@@ -1,0 +1,17 @@
+{
+  "name": "wgames",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "wgames-shared",
+    "wgames-api",
+    "wgames-web"
+  ],
+  "scripts": {
+    "start:api": "npm --workspace wgames-api run start",
+    "start:web": "npm --workspace wgames-web run start",
+    "build:web": "npm --workspace wgames-web run build",
+    "test:web": "npm --workspace wgames-web run test",
+    "typecheck": "npm --workspace wgames-api run typecheck"
+  }
+}

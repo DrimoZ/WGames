@@ -1,0 +1,20 @@
+$kind: http-request
+name: Create Daily Wordle Game
+method: POST
+url: '{{baseUrl}}/api/v1/games'
+order: 1100
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{accessToken}}'
+headers:
+  X-Anonymous-Session-Id: '{{anonymousSessionId}}'
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+        "mode": "DAILY",
+        "locale": "en"
+    }

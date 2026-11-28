@@ -1,0 +1,10 @@
+$kind: http-request
+name: Admin List Users
+method: GET
+url: '{{baseUrl}}/api/v1/users'
+order: 2000
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{accessToken}}'

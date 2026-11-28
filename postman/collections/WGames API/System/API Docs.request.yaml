@@ -1,0 +1,5 @@
+$kind: http-request
+name: API Docs
+method: GET
+url: '{{baseUrl}}/api/v1/docs'
+order: 3000

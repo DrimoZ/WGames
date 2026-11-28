@@ -1,0 +1,41 @@
+$kind: collection
+name: WGames API
+description: 'WGames API — daily mini-game platform. Express/TypeScript backend with JWT auth and PostgreSQL.'
+variables:
+  - key: accessToken
+    value: ''
+  - key: refreshToken
+    value: ''
+  - key: userId
+    value: ''
+scripts:
+  - type: http:afterResponse
+    language: text/javascript
+    code: |-
+      const json = pm.response.json();
+
+      if (json?.data?.loggedOut || json?.errors?.some(error => error.code === 'TOKEN_EXPIRED' || error.code === 'INVALID_TOKEN' || error.code === 'AUTH_REQUIRED')) {
+          pm.collectionVariables.set('userId', '');
+          pm.collectionVariables.set('accessToken', '');
+          pm.collectionVariables.set('refreshToken', '');
+      }
+      else if (json?.data?.tokens || json?.data?.loggedOut) {
+          const shouldReset = !json?.data?.user?.id || !json?.data?.tokens?.accessToken || !json?.data?.tokens?.refreshToken;
+
+          if (!shouldReset && json.data.user.id) {
+              pm.collectionVariables.set('userId', json.data.user.id);
+          }
+          if (!shouldReset && json.data.tokens.accessToken) {
+              pm.collectionVariables.set('accessToken', json.data.tokens.accessToken);
+          }
+          if (!shouldReset && json.data.tokens.refreshToken) {
+              pm.collectionVariables.set('refreshToken', json.data.tokens.refreshToken);
+          }
+          if (shouldReset) {
+              pm.collectionVariables.set('userId', '');
+              pm.collectionVariables.set('accessToken', '');
+              pm.collectionVariables.set('refreshToken', '');
+          }
+      }
+
+      

@@ -1,0 +1,12 @@
+$kind: http-request
+name: Get My Game
+method: GET
+url: '{{baseUrl}}/api/v1/games/{{gameId}}'
+order: 1300
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{accessToken}}'
+headers:
+  X-Anonymous-Session-Id: '{{anonymousSessionId}}'

@@ -1,0 +1,18 @@
+name: Localhost
+values:
+  - key: baseUrl
+    value: 'http://localhost:8080'
+    type: default
+    enabled: true
+  - key: nodeEnv
+    value: development
+    type: default
+    enabled: true
+  - key: gameId
+    value: ''
+    type: default
+    enabled: true
+  - key: anonymousSessionId
+    value: ''
+    type: default
+    enabled: true

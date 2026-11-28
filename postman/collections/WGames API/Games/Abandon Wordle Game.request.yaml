@@ -1,0 +1,12 @@
+$kind: http-request
+name: Abandon Wordle Game
+method: POST
+url: '{{baseUrl}}/api/v1/games/{{gameId}}/abandon'
+order: 1500
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{accessToken}}'
+headers:
+  X-Anonymous-Session-Id: '{{anonymousSessionId}}'

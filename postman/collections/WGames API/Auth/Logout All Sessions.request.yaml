@@ -1,0 +1,10 @@
+$kind: http-request
+name: Logout All Sessions
+method: POST
+url: '{{baseUrl}}/api/v1/auth/logout-all'
+order: 5000
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{accessToken}}'

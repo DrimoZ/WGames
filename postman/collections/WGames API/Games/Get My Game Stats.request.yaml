@@ -1,0 +1,10 @@
+$kind: http-request
+name: Get My Game Stats
+method: GET
+url: '{{baseUrl}}/api/v1/games/stats'
+order: 1600
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{accessToken}}'
