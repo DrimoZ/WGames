@@ -4,8 +4,15 @@
   <meta charset="utf-8">
   <title>WGames</title>
   <base href="/">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <script>
+    try {
+      var theme = localStorage.getItem('wgames.theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      if (localStorage.getItem('wgames.contrast') === 'true') document.documentElement.dataset.contrast = 'more';
+    } catch (e) {}
+  </script>
 </head>
 <body>
   <app-root></app-root>

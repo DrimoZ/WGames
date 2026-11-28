@@ -1,0 +1,83 @@
+:host {
+  --reveal-delay: calc(var(--reveal-order, 0) * var(--reveal-stagger));
+
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: var(--tile-size);
+  aspect-ratio: 1;
+  border: var(--tile-border-width) solid var(--tile-border);
+  border-radius: var(--radius-tile);
+  background: var(--tile-bg);
+  color: var(--tile-text);
+  font-family: var(--font-letter);
+  font-size: calc(var(--tile-size) * 0.56);
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.letter {
+  position: relative;
+  z-index: 1;
+}
+
+:host([data-state='typed']) {
+  border-color: var(--tile-border-typed);
+  animation: press var(--duration-fast) var(--ease-out);
+}
+
+:host([data-state='correct']) {
+  border-color: var(--state-correct-bg);
+  background: var(--state-correct-bg);
+  color: var(--state-correct-text);
+  animation: ink var(--duration-reveal) var(--ease-out) var(--reveal-delay) both;
+}
+
+:host([data-state='absent']) {
+  border-color: var(--state-absent-border);
+  color: var(--state-absent-text);
+}
+
+.mark {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw var(--duration-reveal) var(--ease-out) var(--reveal-delay) forwards;
+}
+
+:host([data-state='present']) .mark {
+  stroke: var(--state-present-mark);
+  stroke-width: var(--mark-width);
+}
+
+:host([data-state='absent']) .mark {
+  stroke: var(--state-absent-mark);
+  stroke-width: calc(var(--mark-width) * 0.8);
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ink {
+  from {
+    border-color: var(--tile-border-typed);
+    background: var(--tile-bg);
+    color: var(--tile-text);
+  }
+}
+
+@keyframes press {
+  50% {
+    transform: scale(1.06);
+  }
+}

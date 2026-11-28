@@ -1,0 +1,22 @@
+:host {
+  display: inline-block;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--notice-bg);
+  color: var(--notice-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  animation: appear var(--duration-fast) var(--ease-out);
+}
+
+:host([data-tone='error']) {
+  background: var(--color-danger);
+  color: var(--color-on-danger);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
