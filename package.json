@@ -13,6 +13,7 @@
     "build:web": "npm --workspace wgames-web run build",
     "test:web": "npm --workspace wgames-web run test",
     "test:api": "npm --workspace wgames-api run test",
+    "test:e2e": "npm --workspace wgames-api run test:e2e",
     "typecheck": "npm --workspace wgames-api run typecheck",
     "words:import": "npm --workspace wgames-api run words:import",
     "words:schedule": "npm --workspace wgames-api run words:schedule"
