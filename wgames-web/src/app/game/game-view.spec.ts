@@ -25,24 +25,45 @@ function session(overrides: Partial<WordleSessionDto>): WordleSessionDto {
 describe('buildRows', () => {
   it('shows played rows, the typed row, then empty rows', () => {
     const rows = buildRows(
-      session({ attempts: 1, guesses: [{ guess: 'GIFLE', result: ['correct', 'absent', 'absent', 'absent', 'present'] }] }),
+      session({
+        attempts: 1,
+        guesses: [{ guess: 'GIFLE', result: ['correct', 'absent', 'absent', 'absent', 'present'] }],
+      }),
       'GE',
     );
 
     expect(rows.length).toBe(6);
     expect(rows[0]![4]).toEqual({ letter: 'E', state: 'present' });
-    expect(rows[1]!.map(tile => tile.state)).toEqual(['typed', 'typed', 'empty', 'empty', 'empty']);
-    expect(rows[2]!.every(tile => tile.state === 'empty')).toBe(true);
+    expect(rows[1]!.map((tile) => tile.state)).toEqual([
+      'typed',
+      'typed',
+      'empty',
+      'empty',
+      'empty',
+    ]);
+    expect(rows[2]!.every((tile) => tile.state === 'empty')).toBe(true);
   });
 
   it('has no typing row once the game is over', () => {
-    const won = session({ status: 'won', attempts: 1, guesses: [{ guess: 'GERER', result: Array(5).fill('correct') }] });
-    expect(buildRows(won, 'XX').flat().some(tile => tile.state === 'typed')).toBe(false);
+    const won = session({
+      status: 'won',
+      attempts: 1,
+      guesses: [{ guess: 'GERER', result: Array(5).fill('correct') }],
+    });
+    expect(
+      buildRows(won, 'XX')
+        .flat()
+        .some((tile) => tile.state === 'typed'),
+    ).toBe(false);
   });
 
   it('keeps blank rows for the guesses hardcore mode hides', () => {
     const rows = buildRows(
-      session({ mode: 'hardcore', attempts: 3, guesses: [{ guess: 'GIFLE', result: Array(5).fill('absent') }] }),
+      session({
+        mode: 'hardcore',
+        attempts: 3,
+        guesses: [{ guess: 'GIFLE', result: Array(5).fill('absent') }],
+      }),
       '',
     );
     expect(rows[2]![0]).toEqual({ letter: 'G', state: 'absent' });
@@ -72,12 +93,18 @@ describe('keyFromEvent', () => {
 describe('messageFor', () => {
   it('turns API codes into short messages', () => {
     expect(messageFor(new GameApiError('UNKNOWN_WORD'))).toBe('Not in our word list');
-    expect(messageFor(new GameApiError('WRONG_LENGTH', { expected: 7 }))).toBe('The word has 7 letters');
+    expect(messageFor(new GameApiError('WRONG_LENGTH', { expected: 7 }))).toBe(
+      'The word has 7 letters',
+    );
   });
 
   it('says which hint hard mode is missing', () => {
-    expect(messageFor(new GameApiError('HARD_MODE_VIOLATION', { letter: 'E', position: 4 }))).toBe('E must stay in position 5');
-    expect(messageFor(new GameApiError('HARD_MODE_VIOLATION', { letter: 'V' }))).toBe('Use the letter V');
+    expect(messageFor(new GameApiError('HARD_MODE_VIOLATION', { letter: 'E', position: 4 }))).toBe(
+      'E must stay in position 5',
+    );
+    expect(messageFor(new GameApiError('HARD_MODE_VIOLATION', { letter: 'V' }))).toBe(
+      'Use the letter V',
+    );
   });
 
   it('falls back on a generic message', () => {

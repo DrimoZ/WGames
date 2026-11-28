@@ -5,7 +5,8 @@ import { GameApiError } from './game-api';
 
 /** Played rows, then the row being typed, then empty rows up to the last attempt. */
 export function buildRows(session: WordleSessionDto, typed: string): BoardTile[][] {
-  const empty = (): BoardTile[] => Array.from({ length: session.wordLength }, () => ({ letter: '', state: 'empty' }));
+  const empty = (): BoardTile[] =>
+    Array.from({ length: session.wordLength }, () => ({ letter: '', state: 'empty' }));
   // Hardcore mode only sends the last guess: the earlier ones stay blank.
   const hidden = session.attempts - session.guesses.length;
 

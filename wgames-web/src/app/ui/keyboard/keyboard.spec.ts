@@ -5,13 +5,13 @@ describe('Keyboard', () => {
   it('emits the key that was clicked', () => {
     const fixture = TestBed.createComponent(Keyboard);
     const pressed: KeyboardKey[] = [];
-    fixture.componentInstance.pressed.subscribe(key => pressed.push(key));
+    fixture.componentInstance.pressed.subscribe((key) => pressed.push(key));
     fixture.detectChanges();
 
     const buttons = [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')];
-    buttons.find(button => button.textContent?.trim() === 'G')!.click();
-    buttons.find(button => button.textContent?.trim() === 'Enter')!.click();
-    buttons.find(button => button.getAttribute('aria-label') === 'Delete')!.click();
+    buttons.find((button) => button.textContent?.trim() === 'G')!.click();
+    buttons.find((button) => button.textContent?.trim() === 'Enter')!.click();
+    buttons.find((button) => button.getAttribute('aria-label') === 'Delete')!.click();
 
     expect(pressed).toEqual(['G', 'enter', 'backspace']);
   });

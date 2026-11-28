@@ -14,7 +14,9 @@ const GUESSES: EvaluatedGuess[] = [
 ];
 
 const BOARD: BoardTile[][] = [
-  ...GUESSES.map(({ guess, result }) => [...guess].map((letter, i) => ({ letter, state: result[i]! }))),
+  ...GUESSES.map(({ guess, result }) =>
+    [...guess].map((letter, i) => ({ letter, state: result[i]! })),
+  ),
   row('LI'),
   row(''),
   row(''),
@@ -55,7 +57,15 @@ export class DesignPage {
   ];
 
   protected readonly textSizes = ['--text-2xl', '--text-xl', '--text-lg', '--text-md', '--text-sm'];
-  protected readonly spaces = ['--space-1', '--space-2', '--space-3', '--space-4', '--space-5', '--space-6', '--space-8'];
+  protected readonly spaces = [
+    '--space-1',
+    '--space-2',
+    '--space-3',
+    '--space-4',
+    '--space-5',
+    '--space-6',
+    '--space-8',
+  ];
 
   /** Re-creates the board so the reveal animation plays again. */
   protected replay(): void {
@@ -65,5 +75,7 @@ export class DesignPage {
 }
 
 function row(typed: string): BoardTile[] {
-  return Array.from({ length: 5 }, (_, i) => (typed[i] ? { letter: typed[i], state: 'typed' } : { letter: '', state: 'empty' }));
+  return Array.from({ length: 5 }, (_, i) =>
+    typed[i] ? { letter: typed[i], state: 'typed' } : { letter: '', state: 'empty' },
+  );
 }

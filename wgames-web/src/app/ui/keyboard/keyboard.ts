@@ -31,7 +31,9 @@ export function keyStatesFrom(guesses: EvaluatedGuess[]): KeyStates {
     @for (keys of rows; track $index; let last = $last) {
       <div class="row">
         @if (last) {
-          <button wgKey [wide]="true" [disabled]="disabled()" (click)="pressed.emit('enter')">Enter</button>
+          <button wgKey [wide]="true" [disabled]="disabled()" (click)="pressed.emit('enter')">
+            Enter
+          </button>
         }
         @for (letter of keys; track letter) {
           <button
@@ -45,7 +47,13 @@ export function keyStatesFrom(guesses: EvaluatedGuess[]): KeyStates {
           </button>
         }
         @if (last) {
-          <button wgKey [wide]="true" name="Delete" [disabled]="disabled()" (click)="pressed.emit('backspace')">
+          <button
+            wgKey
+            [wide]="true"
+            name="Delete"
+            [disabled]="disabled()"
+            (click)="pressed.emit('backspace')"
+          >
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
               <path
                 d="M9 5h11v14H9l-6-7z M12 9l5 6 M17 9l-5 6"

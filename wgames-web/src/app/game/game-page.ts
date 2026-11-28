@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import type { WordleSessionDto } from '@wgames/shared';
 import { Board } from '../ui/board/board';
 import { Button } from '../ui/button/button';
@@ -71,9 +80,9 @@ export class GamePage {
     if (key === 'enter') {
       void this.submit(session);
     } else if (key === 'backspace') {
-      this.typed.update(typed => typed.slice(0, -1));
+      this.typed.update((typed) => typed.slice(0, -1));
     } else if (this.typed().length < session.wordLength) {
-      this.typed.update(typed => typed + key);
+      this.typed.update((typed) => typed + key);
     }
   }
 
@@ -121,9 +130,15 @@ export class GamePage {
 
   private announce(session: WordleSessionDto): void {
     const last = session.guesses.at(-1);
-    const row = last ? [...last.guess].map((letter, i) => `${letter} ${RESULT_LABELS[last.result[i]!]}`).join(', ') : '';
+    const row = last
+      ? [...last.guess].map((letter, i) => `${letter} ${RESULT_LABELS[last.result[i]!]}`).join(', ')
+      : '';
     const end =
-      session.status === 'won' ? ' You found it!' : session.status === 'lost' ? ` The word was ${session.answer}.` : '';
+      session.status === 'won'
+        ? ' You found it!'
+        : session.status === 'lost'
+          ? ` The word was ${session.answer}.`
+          : '';
     this.announcement.set(row + '.' + end);
   }
 }

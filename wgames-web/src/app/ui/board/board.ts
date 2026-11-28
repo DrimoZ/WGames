@@ -36,7 +36,10 @@ export type BoardTile = { letter: string; state: TileState };
       --tile-size: min(
         62px,
         calc((100cqi - (var(--cols) - 1) * var(--tile-gap)) / var(--cols)),
-        calc((100dvh - var(--board-reserved-height, 290px) - (var(--rows) - 1) * var(--tile-gap)) / var(--rows))
+        calc(
+          (100dvh - var(--board-reserved-height, 290px) - (var(--rows) - 1) * var(--tile-gap)) /
+            var(--rows)
+        )
       );
 
       display: grid;

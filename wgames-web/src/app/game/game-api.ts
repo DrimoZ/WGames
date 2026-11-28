@@ -21,16 +21,30 @@ export class GameApi {
 
   /** Starts a game, or resumes today's or the unfinished one. */
   start(slug: string): Promise<WordleSessionDto> {
-    return this.send(this.http.post<ReturnDto<WordleSessionDto>>(this.url(`/games/${slug}/sessions`), {}, { withCredentials: true }));
+    return this.send(
+      this.http.post<ReturnDto<WordleSessionDto>>(
+        this.url(`/games/${slug}/sessions`),
+        {},
+        { withCredentials: true },
+      ),
+    );
   }
 
   get(sessionId: string): Promise<WordleSessionDto> {
-    return this.send(this.http.get<ReturnDto<WordleSessionDto>>(this.url(`/sessions/${sessionId}`), { withCredentials: true }));
+    return this.send(
+      this.http.get<ReturnDto<WordleSessionDto>>(this.url(`/sessions/${sessionId}`), {
+        withCredentials: true,
+      }),
+    );
   }
 
   guess(sessionId: string, guess: string): Promise<WordleSessionDto> {
     return this.send(
-      this.http.post<ReturnDto<WordleSessionDto>>(this.url(`/sessions/${sessionId}/guesses`), { guess }, { withCredentials: true }),
+      this.http.post<ReturnDto<WordleSessionDto>>(
+        this.url(`/sessions/${sessionId}/guesses`),
+        { guess },
+        { withCredentials: true },
+      ),
     );
   }
 
@@ -53,5 +67,8 @@ function toGameApiError(error: unknown): GameApiError {
   if (error.status === 429) return new GameApiError('RATE_LIMITED');
 
   const item = (error.error as ReturnDto<null> | null)?.errors?.[0];
-  return new GameApiError(item?.code ?? 'UNKNOWN', (item?.details as Record<string, unknown>) ?? {});
+  return new GameApiError(
+    item?.code ?? 'UNKNOWN',
+    (item?.details as Record<string, unknown>) ?? {},
+  );
 }
