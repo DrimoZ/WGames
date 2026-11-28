@@ -1,0 +1,167 @@
+<main class="page">
+  <header class="intro">
+    <h1>Design system</h1>
+    <p>
+      Les briques du front de WGames. Tout part des tokens définis dans
+      <code>src/styles/tokens.scss</code> : change une valeur là-bas, elle change partout.
+    </p>
+
+    <div class="settings">
+      <fieldset class="choice">
+        <legend>Thème</legend>
+        @for (theme of themes; track theme.value) {
+          <label>
+            <input
+              type="radio"
+              name="theme"
+              [value]="theme.value"
+              [checked]="themeService.theme() === theme.value"
+              (change)="themeService.theme.set(theme.value)"
+            />
+            {{ theme.label }}
+          </label>
+        }
+      </fieldset>
+
+      <label class="toggle">
+        <input
+          type="checkbox"
+          [checked]="themeService.highContrast()"
+          (change)="themeService.highContrast.set(!themeService.highContrast())"
+        />
+        Contraste élevé
+      </label>
+    </div>
+  </header>
+
+  <section aria-labelledby="board-title">
+    <h2 id="board-title">La grille</h2>
+    <p>Mot à trouver : LIVRE. Le deuxième essai montre qu'une lettre en double n'est marquée qu'une fois.</p>
+
+    <div class="ruled board-sheet">
+      <div class="board-area">
+        <div class="board" style="--cols: 5; --rows: 6">
+          @for (guess of board(); track $index; let rowIndex = $index) {
+            <div class="board-row" role="group" [attr.aria-label]="'Essai ' + (rowIndex + 1) + ' sur 6'">
+              @for (tile of guess; track $index; let i = $index) {
+                <wg-tile [letter]="tile.letter" [state]="tile.state" [revealOrder]="i" />
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <button wgButton variant="quiet" type="button" (click)="replay()">Rejouer l'animation</button>
+  </section>
+
+  <section aria-labelledby="states-title">
+    <h2 id="states-title">États d'une lettre</h2>
+    <p>Chaque état a sa propre marque, comme une copie corrigée : la couleur n'est jamais seule à porter l'information.</p>
+
+    <dl class="legend">
+      <div>
+        <dt><wg-tile letter="r" state="correct" /></dt>
+        <dd><strong>Bien placée.</strong> La case est remplie à l'encre.</dd>
+      </div>
+      <div>
+        <dt><wg-tile letter="a" state="present" /></dt>
+        <dd><strong>Mal placée.</strong> La lettre est entourée.</dd>
+      </div>
+      <div>
+        <dt><wg-tile letter="u" state="absent" /></dt>
+        <dd><strong>Absente.</strong> La lettre est barrée.</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section aria-labelledby="keyboard-title">
+    <h2 id="keyboard-title">Clavier</h2>
+    <p>Entrée et Effacer sont aux deux bouts de la dernière rangée, pour ne pas valider en voulant corriger.</p>
+
+    <div class="keyboard">
+      @for (keys of keyboardRows; track $index; let last = $last) {
+        <div class="keyboard-row">
+          @if (last) {
+            <button wgKey [wide]="true">Entrée</button>
+          }
+          @for (letter of keys; track letter) {
+            <button wgKey [letter]="letter" [state]="keyStates()[letter] ?? 'unused'">{{ letter }}</button>
+          }
+          @if (last) {
+            <button wgKey [wide]="true" aria-label="Effacer">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                <path d="M9 5h11v14H9l-6-7z M12 9l5 6 M17 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+              </svg>
+            </button>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  <section aria-labelledby="buttons-title">
+    <h2 id="buttons-title">Boutons</h2>
+    <p>Un seul bouton principal par écran. Le texte dit ce qui va se passer.</p>
+
+    <div class="row">
+      <button wgButton variant="primary" type="button">Partager mon résultat</button>
+      <button wgButton type="button">Voir mes stats</button>
+      <button wgButton variant="quiet" type="button">Comment jouer</button>
+    </div>
+  </section>
+
+  <section aria-labelledby="notices-title">
+    <h2 id="notices-title">Messages</h2>
+    <p>Courts, au tutoiement, et toujours avec ce qu'il faut faire ensuite.</p>
+
+    <div class="row">
+      <wg-notice>Résultat copié</wg-notice>
+      <wg-notice tone="error">Ce mot n'est pas dans notre dictionnaire</wg-notice>
+      <wg-notice tone="error">Il manque 2 lettres</wg-notice>
+    </div>
+  </section>
+
+  <section aria-labelledby="colors-title">
+    <h2 id="colors-title">Couleurs</h2>
+    <p>Les composants n'utilisent que ces couleurs de rôle, jamais une valeur en dur.</p>
+
+    <ul class="swatches">
+      @for (token of colorTokens; track token.name) {
+        <li>
+          <span class="swatch" [style.background]="'var(' + token.name + ')'"></span>
+          <code>{{ token.name }}</code>
+          <span class="muted">{{ token.usage }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="type-title">
+    <h2 id="type-title">Typographie</h2>
+    <p>Atkinson Hyperlegible Next, dessinée pour les personnes malvoyantes : un I, un l et un 1 ne se confondent pas.</p>
+
+    <ul class="type-scale">
+      @for (size of textSizes; track size) {
+        <li [style.font-size]="'var(' + size + ')'">
+          <code>{{ size }}</code> Trouve le mot du jour
+        </li>
+      }
+    </ul>
+    <p class="numbers">Prochain mot dans 07:12:45</p>
+  </section>
+
+  <section aria-labelledby="space-title">
+    <h2 id="space-title">Espacements</h2>
+    <p>Une échelle de 4 en 4 pixels.</p>
+
+    <ul class="spaces">
+      @for (space of spaces; track space) {
+        <li>
+          <span class="space-bar" [style.inline-size]="'var(' + space + ')'"></span>
+          <code>{{ space }}</code>
+        </li>
+      }
+    </ul>
+  </section>
+</main>
