@@ -1,0 +1,191 @@
+// Primitives hold raw values. Components never use them directly, only the role tokens below.
+:root {
+  --white: #ffffff;
+  --black: #000000;
+
+  --paper-50: #f6f7f9;
+  --paper-100: #eceff4;
+  --paper-200: #dde1ea;
+  --paper-300: #c7ccd8;
+
+  --night-950: #11151f;
+  --night-900: #151a2b;
+  --night-800: #1d2338;
+  --night-700: #2a3150;
+  --night-600: #3a4266;
+
+  --ink-950: #141a2e;
+  --ink-700: #1d4e9e;
+  --ink-800: #163c7a;
+  --ink-500: #2f64c4;
+  --ink-400: #5b86d6;
+  --ink-200: #b8c9ee;
+
+  --red-700: #b3261e;
+  --red-600: #c4302b;
+  --red-300: #ff8a80;
+  --red-200: #f2b8b5;
+
+  --graphite-700: #4a4f5c;
+  --graphite-600: #5d6372;
+  --graphite-500: #737a8a;
+  --graphite-400: #8a91a2;
+  --graphite-300: #a9afbd;
+}
+
+:root {
+  color-scheme: light dark;
+
+  // Surfaces and text
+  --color-bg: light-dark(var(--paper-50), var(--night-900));
+  --color-surface: light-dark(var(--white), var(--night-800));
+  --color-surface-hover: light-dark(var(--paper-100), var(--night-700));
+  --color-text: light-dark(var(--ink-950), #e9ecf4);
+  --color-text-muted: light-dark(var(--graphite-600), var(--graphite-300));
+  --color-border: light-dark(var(--paper-300), var(--night-600));
+  --color-border-strong: light-dark(var(--graphite-500), var(--graphite-400));
+  --color-link: light-dark(var(--ink-700), var(--ink-200));
+  --color-focus: light-dark(var(--ink-700), var(--ink-200));
+  --color-selection: light-dark(var(--ink-200), var(--night-600));
+
+  // Actions use the dark ink, not the result blue, so "blue" keeps meaning "right place"
+  --color-action: light-dark(var(--ink-950), #e9ecf4);
+  --color-action-hover: light-dark(var(--night-700), var(--white));
+  --color-on-action: light-dark(var(--white), var(--night-900));
+
+  --color-danger: light-dark(var(--red-600), var(--red-300));
+  --color-on-danger: light-dark(var(--white), var(--night-900));
+
+  // Notebook ruling, used by .ruled
+  --color-rule: light-dark(#dbe2f3, #232a42);
+  --color-margin: light-dark(#f0b9b6, #4a2b35);
+
+  // Letter results
+  --state-correct-bg: light-dark(var(--ink-700), var(--ink-500));
+  --state-correct-edge: light-dark(var(--ink-800), var(--ink-700));
+  --state-correct-text: var(--white);
+  --state-present-mark: light-dark(var(--red-600), var(--red-300));
+  --state-absent-mark: light-dark(var(--graphite-400), var(--graphite-500));
+  --state-absent-text: light-dark(var(--graphite-600), var(--graphite-400));
+  --state-absent-border: light-dark(var(--paper-200), var(--night-700));
+
+  // Tiles
+  --tile-bg: var(--color-surface);
+  --tile-text: var(--color-text);
+  --tile-border: var(--color-border);
+  --tile-border-typed: light-dark(var(--graphite-600), var(--graphite-300));
+  --tile-border-width: 2px;
+  --mark-width: 6;
+
+  // Keys
+  --key-bg: light-dark(var(--paper-200), var(--night-700));
+  --key-edge: light-dark(var(--paper-300), var(--night-950));
+  --key-text: var(--color-text);
+  --key-absent-bg: light-dark(var(--paper-50), var(--night-800));
+  --key-absent-text: var(--state-absent-text);
+  --mark-ring: 3px;
+
+  // Notices
+  --notice-bg: var(--color-action);
+  --notice-text: var(--color-on-action);
+
+  // Typography
+  --font-text: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --font-title: var(--font-text);
+  --font-letter: var(--font-text);
+
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.5rem;
+
+  --leading-tight: 1.15;
+  --leading-normal: 1.5;
+
+  // Spacing, 4px scale
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  // Shapes: tiles stay nearly square, controls a bit softer
+  --radius-tile: 4px;
+  --radius-key: 6px;
+  --radius-control: 8px;
+  --radius-dialog: 12px;
+  --border-width: 2px;
+  --focus-width: 3px;
+
+  // Sizes
+  --page-gutter: var(--space-4);
+  --game-max-width: 500px;
+  --control-height: 48px;
+  --key-height: 54px;
+  --key-max-width: 48px;
+  --key-gap: 6px;
+  --key-depth: 2px;
+  --tile-gap: 6px;
+  // The board's parent must be an inline-size container (cqi), see .board-area.
+  --tile-size: min(
+    62px,
+    calc((100cqi - (var(--cols, 5) - 1) * var(--tile-gap)) / var(--cols, 5)),
+    calc((100dvh - 290px - (var(--rows, 6) - 1) * var(--tile-gap)) / var(--rows, 6))
+  );
+
+  // Motion
+  --duration-instant: 60ms;
+  --duration-fast: 120ms;
+  --duration-reveal: 300ms;
+  --reveal-stagger: 250ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+@mixin high-contrast {
+  --color-bg: light-dark(var(--white), var(--black));
+  --color-surface: light-dark(var(--white), var(--black));
+  --color-text: light-dark(var(--black), var(--white));
+  --color-text-muted: light-dark(var(--graphite-700), var(--paper-200));
+  --color-border: light-dark(var(--black), var(--white));
+  --color-border-strong: var(--color-border);
+  --color-rule: transparent;
+  --color-margin: transparent;
+
+  --state-correct-bg: light-dark(#003d99, #8fb3ff);
+  --state-correct-edge: var(--state-correct-bg);
+  --state-correct-text: light-dark(var(--white), var(--black));
+  --state-present-mark: light-dark(#a00000, #ff9b94);
+  --color-danger: var(--state-present-mark);
+  --state-absent-mark: var(--color-text);
+  --state-absent-text: light-dark(var(--graphite-700), var(--paper-300));
+  --state-absent-border: var(--color-border);
+
+  --tile-border-typed: var(--color-text);
+  --key-bg: var(--color-surface);
+  --key-edge: var(--color-border);
+  --key-absent-bg: var(--color-surface);
+  --mark-width: 8;
+  --mark-ring: 4px;
+}
+
+:root[data-contrast='more'] {
+  @include high-contrast;
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    @include high-contrast;
+  }
+}
