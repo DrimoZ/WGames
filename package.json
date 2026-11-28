@@ -14,6 +14,7 @@
     "test:web": "npm --workspace wgames-web run test",
     "test:api": "npm --workspace wgames-api run test",
     "typecheck": "npm --workspace wgames-api run typecheck",
-    "words:import": "npm --workspace wgames-api run words:import"
+    "words:import": "npm --workspace wgames-api run words:import",
+    "words:schedule": "npm --workspace wgames-api run words:schedule"
   }
 }

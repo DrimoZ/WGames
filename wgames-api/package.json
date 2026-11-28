@@ -9,7 +9,8 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "tsx --test \"src/**/*.test.ts\"",
     "words:build": "tsx scripts/build-words.ts",
-    "words:import": "tsx scripts/import-words.ts"
+    "words:import": "tsx scripts/import-words.ts",
+    "words:schedule": "tsx scripts/schedule-words.ts"
   },
   "dependencies": {
     "@wgames/shared": "file:../wgames-shared",

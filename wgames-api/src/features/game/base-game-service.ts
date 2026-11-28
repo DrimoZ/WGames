@@ -3,6 +3,7 @@ import { AppError } from "@wgames/shared";
 import type { GameService } from "./game-service.type";
 import { gameRepository } from "./game.repository";
 import type { GameRow, GameSessionRow } from "./game-row.type";
+import { parisDateKey } from "./paris-date.function";
 
 export abstract class BaseGameService implements GameService {
     public abstract readonly engine: string;
@@ -18,7 +19,7 @@ export abstract class BaseGameService implements GameService {
         if (game.engine !== this.engine) throw AppError.badRequest("Game engine mismatch.", "ENGINE_MISMATCH");
 
         const config  = game.config as Record<string, unknown>;
-        const dateKey = config["mode"] === "daily" ? this._todayKey() : null;
+        const dateKey = config["mode"] === "daily" ? parisDateKey() : null;
 
         const session = await gameRepository.createSession({ gameId, userId, dateKey });
 
@@ -91,11 +92,6 @@ export abstract class BaseGameService implements GameService {
     protected abstract _buildSessionDto(
         session: GameSessionRow,
     ): Promise<GameSessionDto>;
-
-    /** Daily key (YYYY-MM-DD). Days roll over at midnight Paris time for every player. */
-    protected _todayKey(): string {
-        return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
-    }
 
     protected _assertSessionOwner(session: GameSessionRow, userId: string): void {
         if (session.user_id !== userId) {
