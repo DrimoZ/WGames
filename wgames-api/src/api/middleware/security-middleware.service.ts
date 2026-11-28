@@ -141,6 +141,14 @@ class SecurityMiddlewareFactory {
                 applyIf: req => path(req).startsWith(prefix) && req.method === "POST",
             },
             {
+                // A person types a guess every few seconds at most. Keyed per IP, not per session,
+                // so starting new free games does not reset the count.
+                windowMs,
+                limit: Math.max(10, Math.floor(maxRequests / 4)),
+                keyResolver: req => `guess:${getIp(req)}`,
+                applyIf: req => req.method === "POST" && /\/sessions\/[^/]+\/guesses$/.test(path(req)),
+            },
+            {
                 // Auth POSTs count here too, the rule above is stricter so it trips first.
                 windowMs,
                 limit: Math.max(10, Math.floor(maxRequests / 2)),

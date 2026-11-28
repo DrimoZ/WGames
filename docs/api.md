@@ -49,11 +49,12 @@ If `x-request-id` is missing or invalid, the server generates one and returns it
 
 ### Rate limiting
 
-Three levels, applied in order (the first one that blocks wins):
+Four levels, applied in order (the first one that blocks wins):
 
 | Rule | Limit | Target |
 |---|---|---|
 | Brute-force protection | `maxRequests / 3` (min 5) | `POST /api/v1/auth/*` per IP+route |
+| Guesses | `maxRequests / 4` (min 10) | `POST /api/v1/sessions/:id/guesses` per IP, all sessions together |
 | Mutations | `maxRequests / 2` (min 10) | `POST / PUT / PATCH` per IP+route |
 | Global | `maxRequests` (default 100) | All routes per IP |
 
@@ -569,7 +570,122 @@ Permanently deletes a user.
 
 ---
 
+## Games routes: `/api/v1/games`
+
+### GET `/api/v1/games`
+
+Lists the games that are not under maintenance, sorted by `sortOrder`.
+
+**Access** Public
+
+**Response** `200`, an array of `GameDto`.
+
+---
+
+### GET `/api/v1/games/:slug`
+
+**Access** Public
+
+**Response** `200`, a `GameDto`. `404 GAME_NOT_FOUND` for an unknown slug.
+
+---
+
+### POST `/api/v1/games/:slug/sessions`
+
+Starts a game, or resumes it:
+
+- daily modes: today's session if there is one, finished or not. A daily game is played once per day, the day rolls over at midnight Paris time;
+- free modes: the unfinished session if there is one, otherwise a new word.
+
+**Access** Public. A player without a Bearer token or a `gid` cookie gets a guest account and its `gid` cookie. This is the only route that creates guests.
+
+**Response** `200`, a `WordleSessionDto`.
+
+| Code | Error | Case |
+|---|---|---|
+| `404` | `GAME_NOT_FOUND` | Unknown slug |
+| `400` | `GAME_UNAVAILABLE` | Game not active |
+| `503` | `DAILY_WORD_MISSING` | No word scheduled for today (see `npm run words:schedule`) |
+
+---
+
+## Sessions routes: `/api/v1/sessions`
+
+**Access** Player: Bearer token or `gid` cookie. Without one: `401`. A session that belongs to someone else: `403 SESSION_ACCESS_DENIED`. Unknown or malformed id: `404 SESSION_NOT_FOUND`.
+
+### GET `/api/v1/sessions/:id`
+
+**Response** `200`, a `WordleSessionDto`.
+
+---
+
+### POST `/api/v1/sessions/:id/guesses`
+
+**Body**
+
+```json
+{ "guess": "livre" }
+```
+
+Case and accents do not matter: `"Élève"` is read as `ELEVE`.
+
+**Response** `200`, the updated `WordleSessionDto`. The session ends as `won` (score = number of guesses) or `lost` after the last attempt.
+
+| Code | Error | Case |
+|---|---|---|
+| `400` | `INVALID_GUESS` | Missing, longer than 32 characters, or not only letters |
+| `400` | `WRONG_LENGTH` | `details: { expected }` |
+| `400` | `ALREADY_GUESSED` | Same word already tried in this session |
+| `400` | `UNKNOWN_WORD` | Not in the word list |
+| `400` | `HARD_MODE_VIOLATION` | Hardcore mode. `details: { letter, position? }`: `letter` was revealed and is missing, or was found at `position` (0-based) and moved |
+| `400` | `SESSION_FINISHED` | The session is over |
+| `409` | `SESSION_CHANGED` | Another guess was saved in between, reload the session |
+
+---
+
+### POST `/api/v1/sessions/:id/abandon`
+
+Gives up. **Response** `200`, the final `WordleSessionDto` with the answer. `400 SESSION_FINISHED` if it was already over.
+
+---
+
 ## Data types
+
+### GameDto
+
+```typescript
+{
+  id: string;
+  slug: string;              // "wordle-daily-5"
+  displayName: string;
+  description: string | null;
+  engine: "wordle";
+  status: "active" | "inactive" | "maintenance";
+  config: { wordLength: number; maxAttempts: number; mode: "daily" | "free" | "hardcore"; allowReplay: boolean };
+  sortOrder: number;
+}
+```
+
+### WordleSessionDto
+
+```typescript
+{
+  id: string;
+  gameId: string;
+  status: "playing" | "won" | "lost" | "abandoned";
+  dateKey: string | null;       // "2026-11-28" in daily modes
+  startedAt: string;            // ISO 8601
+  endedAt: string | null;
+  score: number | null;         // guesses used, when won
+  mode: "daily" | "free" | "hardcore";
+  wordLength: number;
+  maxAttempts: number;
+  attempts: number;
+  guesses: { guess: string; result: ("correct" | "present" | "absent")[] }[];  // hardcore: last one only while playing
+  puzzleNumber: number | null;  // grid number in daily modes, for sharing
+  answer: string | null;        // only once the session is over
+}
+```
 
 ### UserDto
 
