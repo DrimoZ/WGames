@@ -1,30 +1,34 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import type { EvaluatedGuess } from '@wgames/shared';
 import { ThemePreference, ThemeService } from '../core/theme.service';
+import { Board, BoardTile } from '../ui/board/board';
 import { Button } from '../ui/button/button';
-import { Key, KeyState } from '../ui/key/key';
+import { Keyboard, keyStatesFrom } from '../ui/keyboard/keyboard';
 import { Notice } from '../ui/notice/notice';
-import { Tile, TileState } from '../ui/tile/tile';
-
-type DemoTile = { letter: string; state: TileState };
+import { Tile } from '../ui/tile/tile';
 
 // Target word: LIVRE. The second guess shows how a repeated letter is scored.
-const BOARD: DemoTile[][] = [
-  row('voile', 'present', 'absent', 'present', 'present', 'correct'),
-  row('levre', 'correct', 'absent', 'correct', 'correct', 'correct'),
-  row('li', 'typed', 'typed'),
+const GUESSES: EvaluatedGuess[] = [
+  { guess: 'VOILE', result: ['present', 'absent', 'present', 'present', 'correct'] },
+  { guess: 'LEVRE', result: ['correct', 'absent', 'correct', 'correct', 'correct'] },
+];
+
+const BOARD: BoardTile[][] = [
+  ...GUESSES.map(({ guess, result }) =>
+    [...guess].map((letter, i) => ({ letter, state: result[i]! })),
+  ),
+  row('LI'),
   row(''),
   row(''),
   row(''),
 ];
-
-const STATE_RANK: Record<KeyState, number> = { unused: 0, absent: 1, present: 2, correct: 3 };
 
 /**
  * Living reference of the design system, served at /design.
  */
 @Component({
   selector: 'wg-design-page',
-  imports: [Button, Key, Notice, Tile],
+  imports: [Board, Button, Keyboard, Notice, Tile],
   templateUrl: './design-page.html',
   styleUrl: './design-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,9 +42,8 @@ export class DesignPage {
     { value: 'dark', label: 'Dark' },
   ];
 
-  protected readonly keyboardRows = [[...'azertyuiop'], [...'qsdfghjklm'], [...'wxcvbn']];
   protected readonly board = signal(BOARD);
-  protected readonly keyStates = computed(() => keyStatesFrom(this.board()));
+  protected readonly keyStates = keyStatesFrom(GUESSES);
 
   protected readonly colorTokens = [
     { name: '--color-bg', usage: 'Page background' },
@@ -71,19 +74,8 @@ export class DesignPage {
   }
 }
 
-function row(word: string, ...states: TileState[]): DemoTile[] {
-  return Array.from({ length: 5 }, (_, i) => ({
-    letter: word[i] ?? '',
-    state: states[i] ?? 'empty',
-  }));
-}
-
-function keyStatesFrom(board: DemoTile[][]): Partial<Record<string, KeyState>> {
-  const states: Partial<Record<string, KeyState>> = {};
-  for (const tile of board.flat()) {
-    if (tile.state === 'empty' || tile.state === 'typed') continue;
-    const current = states[tile.letter] ?? 'unused';
-    if (STATE_RANK[tile.state] > STATE_RANK[current]) states[tile.letter] = tile.state;
-  }
-  return states;
+function row(typed: string): BoardTile[] {
+  return Array.from({ length: 5 }, (_, i) =>
+    typed[i] ? { letter: typed[i], state: 'typed' } : { letter: '', state: 'empty' },
+  );
 }

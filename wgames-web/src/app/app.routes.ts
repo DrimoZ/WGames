@@ -1,6 +1,12 @@
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: 'play/wordle-daily-5' },
+  {
+    path: 'play/:slug',
+    title: 'WGames',
+    loadComponent: () => import('./game/game-page').then((m) => m.GamePage),
+  },
   {
     path: 'design',
     title: 'Design system - WGames',

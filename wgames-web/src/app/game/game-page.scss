@@ -1,0 +1,68 @@
+// Header, board and keyboard share one screen height on a phone: the board takes what is left.
+:host {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--space-3);
+  min-block-size: 100dvh;
+  max-inline-size: var(--game-max-width);
+  margin-inline: auto;
+  padding: var(--space-3) var(--page-gutter) var(--space-4);
+}
+
+.top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.brand {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.play {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-3);
+}
+
+wg-board {
+  inline-size: 100%;
+}
+
+.status {
+  display: grid;
+  place-items: center;
+  min-block-size: var(--control-height);
+}
+
+.problem {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+}
+
+.bottom {
+  display: grid;
+  justify-items: center;
+}
+
+.result {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-4);
+  text-align: center;
+
+  h2 {
+    font-size: var(--text-xl);
+  }
+}

@@ -1,0 +1,47 @@
+<header class="top">
+  <a class="brand" href="/">WGames</a>
+  <span class="muted">{{ title() }}</span>
+</header>
+
+<main class="play">
+  <div class="status">
+    @if (notice(); as message) {
+      <wg-notice tone="error">{{ message }}</wg-notice>
+    }
+  </div>
+
+  @if (session(); as current) {
+    <wg-board [rows]="rows()" [cols]="current.wordLength" [shakeRow]="shakeRow()" />
+  } @else if (loadError(); as error) {
+    <div class="problem">
+      <wg-notice tone="error">{{ error }}</wg-notice>
+      <button wgButton type="button" (click)="load()">Try again</button>
+    </div>
+  } @else {
+    <p class="muted">Loading the game…</p>
+  }
+
+  <p class="visually-hidden" role="status">{{ announcement() }}</p>
+</main>
+
+<footer class="bottom">
+  @if (session(); as current) {
+    @if (playing()) {
+      <wg-keyboard [states]="keyStates()" [disabled]="busy()" (pressed)="press($event)" />
+    } @else {
+      <section class="result" aria-live="polite">
+        @if (current.status === 'won') {
+          <h2>Found in {{ current.score }} {{ current.score === 1 ? 'guess' : 'guesses' }}</h2>
+        } @else {
+          <h2>The word was {{ current.answer }}</h2>
+        }
+
+        @if (current.mode === 'daily') {
+          <p class="muted">A new word comes at midnight.</p>
+        } @else {
+          <button wgButton variant="primary" type="button" (click)="load()">Play again</button>
+        }
+      </section>
+    }
+  }
+</footer>

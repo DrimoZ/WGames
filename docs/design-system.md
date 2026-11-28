@@ -9,8 +9,8 @@ The `/design` page of the front shows everything below in context, with the them
 | File | Content |
 | --- | --- |
 | `wgames-web/src/styles/tokens.scss` | Every value: colors, type, spacing, sizes, durations |
-| `wgames-web/src/styles/base.scss` | Reset, base typography, focus, `.ruled`, `.board-area`, reduced motion |
-| `wgames-web/src/app/ui/` | Base components: `Tile`, `Key`, `Button`, `Notice` |
+| `wgames-web/src/styles/base.scss` | Reset, base typography, focus, `.ruled`, reduced motion |
+| `wgames-web/src/app/ui/` | Components: `Tile`, `Key`, `Board`, `Keyboard`, `Button`, `Notice` |
 | `wgames-web/src/app/core/theme.service.ts` | Light, dark or system theme, high contrast |
 
 ## Rules
@@ -26,17 +26,18 @@ The `/design` page of the front shows everything below in context, with the them
 ## Components
 
 ```html
-<wg-tile letter="r" state="correct" [revealOrder]="0" />
+<wg-board [rows]="rows" [cols]="5" [shakeRow]="refusedRow" />
+<wg-keyboard [states]="keyStates" (pressed)="press($event)" />
 
+<wg-tile letter="r" state="correct" [revealOrder]="0" />
 <button wgKey letter="a" state="present">a</button>
-<button wgKey [wide]="true">Enter</button>
 
 <button wgButton variant="primary">Share my result</button>
 
 <wg-notice tone="error">This word is not in our word list</wg-notice>
 ```
 
-Tile size adapts to the available space: the board's parent needs the `.board-area` class and the board sets `--cols` and `--rows`.
+`wg-board` sizes its tiles to fit its own width and the screen height, for any number of letters and rows. A page with more than the keyboard under the board can give it `--board-reserved-height` (290px by default). Outside a board, a tile is `--tile-size` (52px).
 
 ## Typography
 
