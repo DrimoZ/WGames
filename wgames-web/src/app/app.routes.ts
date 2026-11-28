@@ -6,4 +6,9 @@ export const routes: Routes = [
     title: 'Design system - WGames',
     loadComponent: () => import('./design/design-page').then((m) => m.DesignPage),
   },
+  {
+    path: 'credits',
+    title: 'Credits - WGames',
+    loadComponent: () => import('./credits/credits-page').then((m) => m.CreditsPage),
+  },
 ];

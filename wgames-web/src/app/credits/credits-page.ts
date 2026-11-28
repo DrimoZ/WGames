@@ -1,0 +1,78 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+
+type Credit = { name: string; url: string; authors: string; use: string; license: string; licenseUrl: string };
+
+@Component({
+  selector: 'wg-credits-page',
+  template: `
+    <main class="page">
+      <h1>Credits</h1>
+      <p>WGames is built on the work of others. Thank you to them.</p>
+
+      <ul>
+        @for (credit of credits; track credit.name) {
+          <li>
+            <h2><a [href]="credit.url">{{ credit.name }}</a></h2>
+            <p>{{ credit.authors }}. {{ credit.use }}</p>
+            <p>License: <a [href]="credit.licenseUrl">{{ credit.license }}</a></p>
+          </li>
+        }
+      </ul>
+    </main>
+  `,
+  styles: `
+    .page {
+      display: grid;
+      gap: var(--space-6);
+      max-inline-size: 40rem;
+      margin-inline: auto;
+      padding: var(--space-8) var(--page-gutter) var(--space-12);
+    }
+
+    ul {
+      display: grid;
+      gap: var(--space-6);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    h2 {
+      font-size: var(--text-lg);
+    }
+
+    li p {
+      margin-block-start: var(--space-1);
+      color: var(--color-text-muted);
+    }
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class CreditsPage {
+  protected readonly credits: Credit[] = [
+    {
+      name: 'Lexique 3.83',
+      url: 'http://www.lexique.org/',
+      authors: 'Boris New and Christophe Pallier',
+      use: 'Word frequencies used to pick the French words to find.',
+      license: 'CC BY-SA 4.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+    },
+    {
+      name: 'Grammalecte lexicon 7.7',
+      url: 'https://grammalecte.net/',
+      authors: 'Olivier R. and the Dicollecte contributors',
+      use: 'The French words accepted as guesses.',
+      license: 'Mozilla Public License 2.0',
+      licenseUrl: 'https://www.mozilla.org/MPL/2.0/',
+    },
+    {
+      name: 'Atkinson Hyperlegible Next',
+      url: 'https://www.brailleinstitute.org/freefont/',
+      authors: 'Braille Institute of America',
+      use: 'The typeface of the whole site.',
+      license: 'SIL Open Font License 1.1',
+      licenseUrl: 'https://openfontlicense.org/',
+    },
+  ];
+}
