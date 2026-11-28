@@ -7,7 +7,9 @@
     "dev": "tsx ./index.ts",
     "start": "tsx ./index.ts",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "tsx --test \"src/**/*.test.ts\""
+    "test": "tsx --test \"src/**/*.test.ts\"",
+    "words:build": "tsx scripts/build-words.ts",
+    "words:import": "tsx scripts/import-words.ts"
   },
   "dependencies": {
     "@wgames/shared": "file:../wgames-shared",

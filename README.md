@@ -24,7 +24,8 @@ Requirements: Node.js 22+, Docker.
 npm install
 docker compose up -d postgres
 cp wgames-api/.env.example wgames-api/.env   # then set JWT_SECRET (32 characters min.)
-npm run start:api   # http://localhost:8080/api/v1, migrations run on startup
+npm run words:import   # runs the migrations and loads the word lists, safe to run again
+npm run start:api   # http://localhost:8080/api/v1
 npm run start:web   # http://localhost:4200
 ```
 
@@ -38,6 +39,7 @@ npm run start:web   # http://localhost:4200
 | `npm run test:web` | Front tests |
 | `npm run test:api` | API tests |
 | `npm run typecheck` | TypeScript check of the API |
+| `npm run words:import` | Load the word lists into the database |
 
 ## Documentation
 
