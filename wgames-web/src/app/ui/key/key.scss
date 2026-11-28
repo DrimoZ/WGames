@@ -1,0 +1,62 @@
+:host {
+  --edge: var(--key-edge);
+
+  display: inline-grid;
+  flex: 1 1 0;
+  place-items: center;
+  min-inline-size: 0;
+  max-inline-size: var(--key-max-width);
+  block-size: var(--key-height);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-key);
+  background: var(--key-bg);
+  color: var(--key-text);
+  box-shadow: inset 0 calc(-1 * var(--key-depth)) 0 var(--edge);
+  font-family: var(--font-letter);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  text-transform: uppercase;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--duration-instant) var(--ease-out);
+}
+
+:host(:active) {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+:host([data-wide]) {
+  flex-grow: 1.6;
+  max-inline-size: calc(var(--key-max-width) * 1.6);
+  font-family: var(--font-text);
+  font-size: var(--text-sm);
+  text-transform: none;
+}
+
+:host([data-state='correct']) {
+  --edge: var(--state-correct-edge);
+
+  background: var(--state-correct-bg);
+  color: var(--state-correct-text);
+}
+
+:host([data-state='present']) {
+  box-shadow:
+    inset 0 0 0 var(--mark-ring) var(--state-present-mark),
+    inset 0 calc(-1 * var(--key-depth)) 0 var(--edge);
+}
+
+// Diagonal like the tile mark: a horizontal strike turns O into Θ.
+:host([data-state='absent']) {
+  background:
+    linear-gradient(
+      to top right,
+      transparent calc(50% - 1px),
+      var(--state-absent-mark) calc(50% - 1px) calc(50% + 1px),
+      transparent calc(50% + 1px)
+    ),
+    var(--key-absent-bg);
+  color: var(--key-absent-text);
+}
