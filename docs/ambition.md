@@ -1,48 +1,45 @@
-# Vision de WGames
+# WGames vision
 
-Créer “un Wordle amélioré” ne suffit pas.
-Le vrai objectif est de créer un **rituel quotidien**.
+Building "a better Wordle" is not enough. The real goal is a **daily habit**.
 
-Le succès de Wordle vient de plusieurs choses simples mais extrêmement puissantes :
+Wordle works because of a few simple things:
 
-* une partie rapide,
-* accessible instantanément,
-* partageable,
-* frustrante juste ce qu’il faut,
-* quotidienne,
-* sociale sans être toxique.
+* a game is short,
+* it is available instantly,
+* results are easy to share,
+* it is just frustrating enough,
+* it happens once a day,
+* it is social without being toxic.
 
-Le problème :
-Wordle seul devient répétitif.
+The problem is that Wordle alone gets repetitive.
 
-Donc la mission de WGames serait :
+So the goal of WGames is:
 
-> “Transformer le mini-jeu quotidien en véritable plateforme de divertissement léger et addictif.”
+> Turn the daily mini-game into a platform for light, replayable entertainment.
 
 ---
 
-# Le Concept Central
+# Core concept
 
-## WGames = “Le Netflix des mini-défis intelligents”
+WGames is a collection of short daily word challenges.
 
-Chaque jour :
+Every day brings:
 
-* nouveaux défis,
+* new challenges,
 * progression,
-* récompenses,
-* collection,
-* classement,
-* événements,
-* personnalisation.
+* rewards,
+* collectibles,
+* rankings,
+* events,
+* customization.
 
-Le joueur ouvre le site “juste pour faire une partie”…
-et reste 20 minutes.
+A player opens the site for one quick game and ends up staying 20 minutes.
 
 ---
 
-# LE Jeu Principal (Le futur Wordle killer)
+# The main game
 
-## Nom possible :
+## Name ideas
 
 * WGuess
 * WGrid
@@ -54,140 +51,110 @@ et reste 20 minutes.
 
 ---
 
-# Concept du Jeu Principal
+# Main game concept
 
-## Base :
+## What we keep
 
-On garde :
+* letters,
+* colors,
+* simplicity,
+* a limited number of guesses.
 
-* les lettres,
-* les couleurs,
-* la simplicité,
-* les essais limités.
-
-MAIS on ajoute :
+On top of that, we add the following.
 
 ---
 
-# 1. Modes de jeu variés
+# 1. Game modes
 
 ## Daily Classic
 
-Le mode “sacré”.
-
-1 mot par jour.
-Simple.
-Pur.
-Le cœur du jeu.
+The core mode. One word per day, simple and unchanged.
 
 ---
 
 ## Blitz Mode
 
-30 secondes.
-Enchaîner un max de mots.
-
-Très addictif.
+30 seconds to solve as many words as possible. Very replayable.
 
 ---
 
 ## Duel Mode
 
-2 joueurs.
-Même mot.
-Le plus rapide gagne.
-
-Ultra streamable.
+Two players, same word, the fastest one wins. Works well for streaming.
 
 ---
 
 ## Chaos Mode
 
-Chaque tentative modifie les règles :
+Each guess changes the rules:
 
-* lettres inversées,
-* couleurs cachées,
-* gravité,
-* cases mouvantes,
-* timer.
+* reversed letters,
+* hidden colors,
+* gravity,
+* moving tiles,
+* a timer.
 
-Très TikTok / Twitch.
+Made for short-form video and streams.
 
 ---
 
 ## Coop Mode
 
-Plusieurs joueurs résolvent ensemble.
-Excellent pour Discord.
+Several players solve the puzzle together. A good fit for Discord.
 
 ---
 
 ## Theme Days
 
-Exemples :
+For example:
 
-* jeux vidéo,
-* cinéma,
+* video games,
+* movies,
 * anime,
 * science,
-* musique,
+* music,
 * internet culture.
 
-Cela crée :
-
-* engagement,
-* partage,
-* viralité.
+Themes drive engagement and sharing.
 
 ---
 
-# 2. Ce qui crée VRAIMENT l’addiction : les récompenses
+# 2. Rewards
 
-Le gros défaut de Wordle :
-aucune progression.
+Wordle's main weakness is that there is no progression. WGames should have it.
 
-## WGames DOIT avoir :
+## Cosmetic rewards
 
-# Récompenses cosmétiques
+Players earn:
 
-Le joueur gagne :
-
-* skins de clavier,
+* keyboard skins,
 * animations,
-* thèmes,
-* effets spéciaux,
+* themes,
+* special effects,
 * avatars,
 * badges,
-* titres rares.
+* rare titles.
 
-Exemple :
+Example titles:
 
-* “The Unbeatable”
-* “7 Days Streak”
-* “Night Solver”
-* “Legend Rank”
-
----
-
-# 3. Le système le plus puissant : les collectibles rares
-
-C’est ici que le produit devient énorme.
-
-## Après certaines victoires :
-
-drop rare.
-
-Exemples :
-
-* lettres animées,
-* cadres profil,
-* emojis spéciaux,
-* effets de victoire,
-* cartes collector.
+* "The Unbeatable"
+* "7 Days Streak"
+* "Night Solver"
+* "Legend Rank"
 
 ---
 
-## Système de rareté
+# 3. Rare collectibles
+
+Some wins drop a rare item, for example:
+
+* animated letters,
+* profile frames,
+* special emojis,
+* victory effects,
+* collector cards.
+
+## Rarity tiers
 
 * Common
 * Rare
@@ -195,100 +162,69 @@ Exemples :
 * Legendary
 * Mythic
 
-Les gens adorent collectionner.
-
-Même sans crypto/NFT.
-Surtout sans NFT au début.
+People like collecting things. No crypto or NFTs, certainly not at launch.
 
 ---
 
-# 4. Trading / échange entre joueurs
+# 4. Trading between players
 
-PLUS TARD.
+Later, not at launch, but with real potential.
 
-Pas au lancement.
+Players could:
 
-Mais énorme potentiel.
+* trade items,
+* complete collections,
+* sell items for an in-game currency.
 
-Les gens peuvent :
-
-* échanger objets,
-* compléter collections,
-* vendre via monnaie interne.
-
-Cela crée :
-
-* économie,
-* rétention,
-* communauté.
+This builds an economy, retention and a community.
 
 ---
 
-# 5. Le système de streaks
+# 5. Streaks
 
-Très important psychologiquement.
+Streaks build the habit.
 
-* 3 jours : badge
-* 7 jours : coffre
-* 30 jours : skin rare
-* 100 jours : récompense légendaire
-
-Les streaks créent l’habitude.
+* 3 days: badge
+* 7 days: chest
+* 30 days: rare skin
+* 100 days: legendary reward
 
 ---
 
-# 6. Le partage social
+# 6. Social sharing
 
-CRUCIAL.
+Sharing is what made Wordle take off. WGames should make the shared result nicer, more fun, animated and customizable.
 
-Wordle a explosé grâce au partage.
-
-Mais WGames doit le rendre :
-
-* plus beau,
-* plus fun,
-* animé,
-* personnalisable.
-
-## Exemple :
-
-Le joueur partage :
+A shared result can include:
 
 * score,
 * animation,
-* temps,
+* time,
 * rank,
 * combo,
-* rare drop obtenu.
+* any rare drop.
 
 ---
 
-# 7. Profil joueur stylé
+# 7. Player profile
 
-Chaque joueur possède :
+Each player has a profile card showing:
 
-## Une “carte profil”
-
-Avec :
-
-* niveau,
+* level,
 * rank,
 * streak,
-* objets rares,
-* historique,
-* statistiques,
+* rare items,
+* history,
+* statistics,
 * badges.
 
-Très important pour l’attachement.
+This is what makes players attached to their account.
 
 ---
 
-# 8. Saisons / Events
+# 8. Seasons and events
 
-Tous les 2 mois :
-nouvelle saison.
-
-Exemples :
+A new season every two months, for example:
 
 * Cyber Season
 * Halloween
@@ -296,36 +232,32 @@ Exemples :
 * Space
 * Fantasy
 
-Avec :
+Each season has:
 
-* thème visuel,
-* récompenses exclusives,
-* leaderboard.
+* a visual theme,
+* exclusive rewards,
+* a leaderboard.
 
 ---
 
-# 9. Classements
+# 9. Leaderboards
 
-Très puissant.
+## Types
 
-## Types :
-
-* mondial,
-* amis,
-* pays,
+* global,
+* friends,
+* country,
 * weekly,
 * speedrun,
-* winstreak.
+* win streak.
 
 ---
 
-# 10. Le design du site
+# 10. Site design
 
-Le design doit être :
+Minimal but polished.
 
-## Minimaliste MAIS ultra premium
-
-Inspirations :
+Inspirations:
 
 * Discord
 * Riot Games
@@ -335,225 +267,187 @@ Inspirations :
 
 ---
 
-# Direction artistique idéale
+# Art direction
 
-## Fond sombre
+A dark background with:
 
-Avec :
-
-* néons subtils,
-* animations fluides,
-* sons satisfaisants,
-* UI très clean.
+* subtle neon accents,
+* smooth animations,
+* satisfying sounds,
+* a clean UI.
 
 ---
 
-# Important : les micro-animations
+# Micro-animations
 
-Le succès moderne vient énormément de là.
+A lot of the feel of a modern product comes from these. Every interaction should feel satisfying, responsive and snappy.
 
-Chaque interaction doit être :
+For example:
 
-* satisfaisante,
-* réactive,
-* “snappy”.
-
-Exemples :
-
-* vibration légère,
+* light haptic feedback,
 * glow,
-* particules,
-* transitions fluides.
+* particles,
+* smooth transitions.
 
 ---
 
-# 11. Mobile FIRST
+# 11. Mobile first
 
-OBLIGATOIRE.
+The game has to be:
 
-Le jeu doit être :
+* great on a phone,
+* instant,
+* playable without installing anything.
 
-* parfait sur téléphone,
-* instantané,
-* sans téléchargement.
-
-L’objectif :
-ouvrir → jouer en 2 secondes.
+Goal: open the site and be playing within 2 seconds.
 
 ---
 
-# 12. Le secret du succès : “Easy to learn, impossible to master”
+# 12. Easy to learn, hard to master
 
-La difficulté doit :
-
-* sembler accessible,
-* mais créer maîtrise et compétition.
+The game should feel approachable while still leaving room for skill and competition.
 
 ---
 
-# STRATÉGIE DE LANCEMENT
+# Launch plan
 
-## Phase 1 — MVP
+## Phase 1: MVP
 
-Simple :
-
-* Wordle amélioré,
-* comptes,
+* an improved Wordle,
+* accounts,
 * streaks,
-* profils,
-* quelques cosmétiques,
-* partage social.
+* profiles,
+* a few cosmetics,
+* social sharing.
 
-Objectif :
-valider l’addiction.
+Goal: check that players come back every day.
 
 ---
 
 ## Phase 2
 
-Ajouter :
+Add:
 
-* saisons,
-* événements,
-* ranked,
-* objets rares.
+* seasons,
+* events,
+* ranked play,
+* rare items.
 
 ---
 
 ## Phase 3
 
-Ajouter :
+Add:
 
 * marketplace,
-* échanges,
-* guildes,
-* tournois,
-* créateur de puzzles.
+* trading,
+* guilds,
+* tournaments,
+* puzzle editor.
 
 ---
 
-# Fonctionnalité GÉNIALE : User Generated Content
+# User-generated content
 
-ÉNORME potentiel.
+Players create:
 
-Les joueurs créent :
+* their own puzzles,
+* their own modes,
+* community collections.
 
-* leurs propres puzzles,
-* leurs propres modes,
-* collections communautaires.
-
-C’est ce qui peut transformer le site en plateforme massive.
+This is what could turn the site into a much larger platform.
 
 ---
 
-# Le vrai piège psychologique (positif)
+# What keeps players coming back
 
-Les joueurs doivent avoir :
+Players need:
 
-* un objectif quotidien,
-* une progression,
-* des surprises,
-* une identité,
-* une collection.
+* a daily goal,
+* progression,
+* surprises,
+* an identity,
+* a collection.
 
-Pas juste “deviner un mot”.
+Not just "guess a word".
 
 ---
 
-# Business model intelligent
+# Business model
 
-Éviter :
+Avoid:
 
 * pay-to-win,
-* pubs agressives.
+* aggressive ads.
 
-Faire :
-
-## Premium cosmétique
+Instead, sell cosmetics:
 
 * battle pass,
-* thèmes,
+* themes,
 * animations,
-* profil premium.
+* premium profile.
 
-Comme :
-
-* Fortnite
-* Valorant
-
-Mais ultra léger.
+Similar to Fortnite or Valorant, but much lighter.
 
 ---
 
-# Techniquement
-
-Pour TON profil dev :
+# Tech stack
 
 ## Frontend
 
-* React
+* Angular
 * TypeScript
-* Tailwind
-* Framer Motion
+* SCSS design tokens (see design-system.md)
 
 ---
 
 ## Backend
 
-* NestJS
+* Node.js, Express
 * PostgreSQL
-* Redis
 
 ---
 
-## Temps réel
+## Real time
 
 * WebSockets
 * Socket.io
 
 ---
 
-# Architecture importante
+# Architecture goals
 
-Le jeu doit être :
+The game should be:
 
-* ultra rapide,
+* fast,
 * scalable,
 * SEO friendly,
 * PWA ready.
 
 ---
 
-# Fonctionnalité très intelligente
+# One more try
 
-## “One More Try”
+After the daily game, the player can still play:
 
-Même après le daily terminé :
-le joueur peut :
-
-* faire challenges,
+* challenges,
 * speedruns,
 * ranked,
 * events.
 
-Le daily attire.
-Les autres modes retiennent.
+The daily game brings players in, the other modes keep them around.
 
 ---
 
-# Le PLUS IMPORTANT
+# The most important point
 
-Le produit doit donner :
+The product should offer five minutes of fun with no commitment.
 
-## “5 minutes de fun sans engagement”
-
-Pas :
+Not:
 
 * 45 minutes,
-* tutoriel énorme,
-* installation,
-* complexité.
+* a long tutorial,
+* an install,
+* complexity.
 
-La simplicité est une arme.
-
----
+Simplicity is the advantage.

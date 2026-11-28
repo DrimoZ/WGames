@@ -1,43 +1,43 @@
 # WGames
 
-Plateforme de mini-jeux quotidiens : une partie rapide, le même défi pour tout le monde, des séries à entretenir et un résultat à partager.
+Daily mini-games: one quick round, the same challenge for everyone, streaks to keep up and a result to share.
 
-Le premier jeu est un jeu de lettres à deviner (mot du jour, mode libre, mode difficile). Toute la logique de jeu vit côté API : le client n'affiche que ce que le serveur lui renvoie.
+The first game is a word guessing game (word of the day, free play, hard mode). All the game logic lives in the API: the client only shows what the server sends back.
 
-La vision produit est détaillée dans [docs/ambition.md](docs/ambition.md).
+The product vision is in [docs/ambition.md](docs/ambition.md).
 
-## Structure
+## Layout
 
-| Dossier | Rôle |
+| Folder | Role |
 | --- | --- |
-| `wgames-api` | API REST (Node.js, Express, TypeScript, PostgreSQL) |
-| `wgames-shared` | Types, DTO et utilitaires partagés entre l'API et le front |
-| `wgames-web` | Front Angular |
-| `docs` | Vision, architecture et documentation de l'API |
-| `postman` | Collection Postman de l'API |
+| `wgames-api` | REST API (Node.js, Express, TypeScript, PostgreSQL) |
+| `wgames-shared` | Types, DTOs and helpers shared by the API and the front |
+| `wgames-web` | Angular front |
+| `docs` | Vision, architecture and API documentation |
+| `postman` | Postman collection for the API |
 
-## Démarrage
+## Getting started
 
-Prérequis : Node.js 22+, Docker.
+Requirements: Node.js 22+, Docker.
 
 ```bash
 npm install
 docker compose up -d postgres
-cp wgames-api/.env.example wgames-api/.env   # puis renseigner JWT_SECRET (32 caractères min.)
-npm run start:api   # http://localhost:8080/api/v1, les migrations s'appliquent au démarrage
+cp wgames-api/.env.example wgames-api/.env   # then set JWT_SECRET (32 characters min.)
+npm run start:api   # http://localhost:8080/api/v1, migrations run on startup
 npm run start:web   # http://localhost:4200
 ```
 
 ## Scripts
 
-| Commande | Description |
+| Command | Description |
 | --- | --- |
-| `npm run start:api` | Lance l'API en mode développement |
-| `npm run start:web` | Lance le front |
-| `npm run build:web` | Build de production du front |
-| `npm run test:web` | Tests du front |
-| `npm run test:api` | Tests de l'API |
-| `npm run typecheck` | Vérification TypeScript de l'API |
+| `npm run start:api` | Start the API in development mode |
+| `npm run start:web` | Start the front |
+| `npm run build:web` | Production build of the front |
+| `npm run test:web` | Front tests |
+| `npm run test:api` | API tests |
+| `npm run typecheck` | TypeScript check of the API |
 
 ## Documentation
 
@@ -45,6 +45,6 @@ npm run start:web   # http://localhost:4200
 - [Architecture](docs/architecture.md)
 - [Design system](docs/design-system.md)
 
-## Licence
+## License
 
 [MIT](LICENSE)
