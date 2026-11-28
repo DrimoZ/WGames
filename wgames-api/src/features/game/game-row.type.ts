@@ -1,4 +1,4 @@
-import type { GameEngine, GameSessionStatus, GameStatus } from "@wgames/shared";
+import type { GameEngine, GameSessionStatus, GameStatus, Language } from "@wgames/shared";
 
 export type GameRow = {
     id: string;
@@ -18,6 +18,7 @@ export type GameSessionRow = {
     game_id: string;
     user_id: string;        // guests are users too
     status: GameSessionStatus;
+    language: Language;
     date_key: string | null;
     started_at: Date;
     ended_at: Date | null;
@@ -28,6 +29,7 @@ export type GameSessionRow = {
 export type CreateGameSessionRecord = {
     gameId: string;
     userId: string;
+    language: Language;
     dateKey: string | null;
     state: Record<string, unknown>;
 };

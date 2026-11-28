@@ -8,7 +8,8 @@
     "start": "tsx ./index.ts",
     "typecheck": "tsc -p tsconfig.json",
     "test": "tsx --test \"src/**/*.test.ts\"",
-    "words:build": "tsx scripts/build-words.ts",
+    "words:build:fr": "tsx scripts/build-words-fr.ts",
+    "words:build:en": "tsx scripts/build-words-en.ts",
     "words:import": "tsx scripts/import-words.ts",
     "words:schedule": "tsx scripts/schedule-words.ts"
   },

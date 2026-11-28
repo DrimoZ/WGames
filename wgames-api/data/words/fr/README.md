@@ -15,7 +15,7 @@ One word per line, uppercase, accents removed, 5 or 7 letters.
 Download `Lexique383.tsv` and `lexique-grammalecte-fr-v7.7.zip`, unzip the latter, then from `wgames-api/`:
 
 ```bash
-npm run words:build -- path/to/Lexique383.tsv path/to/lexique-grammalecte-fr-v7.7.txt
+npm run words:build:fr -- path/to/Lexique383.tsv path/to/lexique-grammalecte-fr-v7.7.txt
 npm run words:import
 ```
 

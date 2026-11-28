@@ -1,5 +1,5 @@
 import { databaseService } from "../../system/database/database.service";
-import type { GameSessionStatus } from "@wgames/shared";
+import type { GameSessionStatus, Language } from "@wgames/shared";
 import type { CreateGameSessionRecord, GameRow, GameSessionRow } from "./game-row.type";
 
 class GameRepository {
@@ -32,31 +32,36 @@ class GameRepository {
     /** @returns null if the player already has a session for this daily date. */
     public async createSession(record: CreateGameSessionRecord): Promise<GameSessionRow | null> {
         const result = await databaseService.query<GameSessionRow>(
-            `INSERT INTO game_sessions (game_id, user_id, date_key, state)
-             VALUES ($1, $2, $3, $4)
-             ON CONFLICT (game_id, user_id, date_key) WHERE date_key IS NOT NULL DO NOTHING
+            `INSERT INTO game_sessions (game_id, user_id, language, date_key, state)
+             VALUES ($1, $2, $3, $4, $5)
+             ON CONFLICT (game_id, user_id, date_key, language) WHERE date_key IS NOT NULL DO NOTHING
              RETURNING *`,
-            [record.gameId, record.userId, record.dateKey, record.state],
+            [record.gameId, record.userId, record.language, record.dateKey, record.state],
         );
         return result.rows[0] ?? null;
     }
 
-    public async findDailySession(gameId: string, userId: string, dateKey: string): Promise<GameSessionRow | null> {
+    public async findDailySession(
+        gameId: string,
+        userId: string,
+        language: Language,
+        dateKey: string,
+    ): Promise<GameSessionRow | null> {
         const result = await databaseService.query<GameSessionRow>(
-            `SELECT * FROM game_sessions WHERE game_id = $1 AND user_id = $2 AND date_key = $3`,
-            [gameId, userId, dateKey],
+            `SELECT * FROM game_sessions WHERE game_id = $1 AND user_id = $2 AND language = $3 AND date_key = $4`,
+            [gameId, userId, language, dateKey],
         );
         return result.rows[0] ?? null;
     }
 
     /** The unfinished session of a game without a daily date, if any. */
-    public async findPlayingSession(gameId: string, userId: string): Promise<GameSessionRow | null> {
+    public async findPlayingSession(gameId: string, userId: string, language: Language): Promise<GameSessionRow | null> {
         const result = await databaseService.query<GameSessionRow>(
             `SELECT * FROM game_sessions
-             WHERE game_id = $1 AND user_id = $2 AND date_key IS NULL AND status = 'playing'
+             WHERE game_id = $1 AND user_id = $2 AND language = $3 AND date_key IS NULL AND status = 'playing'
              ORDER BY started_at DESC
              LIMIT 1`,
-            [gameId, userId],
+            [gameId, userId, language],
         );
         return result.rows[0] ?? null;
     }

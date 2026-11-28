@@ -67,6 +67,14 @@ export class CreditsPage {
       licenseUrl: 'https://www.mozilla.org/MPL/2.0/',
     },
     {
+      name: 'SCOWL 2020.12.07',
+      url: 'http://wordlist.aspell.net/',
+      authors: 'Copyright 2000-2018 by Kevin Atkinson',
+      use: 'The English words, to find and accepted as guesses.',
+      license: 'SCOWL license',
+      licenseUrl: 'http://wordlist.aspell.net/scowl-readme/',
+    },
+    {
       name: 'Atkinson Hyperlegible Next',
       url: 'https://www.brailleinstitute.org/freefont/',
       authors: 'Braille Institute of America',

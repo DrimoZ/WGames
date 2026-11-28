@@ -592,17 +592,26 @@ Lists the games that are not under maintenance, sorted by `sortOrder`.
 
 ### POST `/api/v1/games/:slug/sessions`
 
-Starts a game, or resumes it:
+Starts a game in a language, or resumes it:
 
-- daily modes: today's session if there is one, finished or not. A daily game is played once per day, the day rolls over at midnight Paris time;
-- free modes: the unfinished session if there is one, otherwise a new word.
+- daily modes: today's session in that language if there is one, finished or not. A daily game is played once per day and per language, the day rolls over at midnight Paris time;
+- free modes: the unfinished session in that language if there is one, otherwise a new word.
+
+The words follow the language: an English game only accepts and picks English words.
 
 **Access** Public. A player without a Bearer token or a `gid` cookie gets a guest account and its `gid` cookie. This is the only route that creates guests.
+
+**Body**
+
+```json
+{ "language": "fr" }
+```
 
 **Response** `200`, a `WordleSessionDto`.
 
 | Code | Error | Case |
 |---|---|---|
+| `400` | `UNSUPPORTED_LANGUAGE` | Missing or not one of `fr`, `en`. `details: { supported }` |
 | `404` | `GAME_NOT_FOUND` | Unknown slug |
 | `400` | `GAME_UNAVAILABLE` | Game not active |
 | `503` | `DAILY_WORD_MISSING` | No word scheduled for today (see `npm run words:schedule`) |
@@ -673,6 +682,7 @@ Gives up. **Response** `200`, the final `WordleSessionDto` with the answer. `400
   id: string;
   gameId: string;
   status: "playing" | "won" | "lost" | "abandoned";
+  language: "fr" | "en";
   dateKey: string | null;       // "2026-11-28" in daily modes
   startedAt: string;            // ISO 8601
   endedAt: string | null;

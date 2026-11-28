@@ -6,7 +6,7 @@ import { databaseService } from "../src/system/database/database.service";
  * only get their is_playable flag updated.
  */
 
-const LANGUAGES = ["fr"];
+const LANGUAGES = ["fr", "en"];
 const DATA_DIR = new URL("../data/words/", import.meta.url);
 
 function readWords(language: string, file: string): string[] {
