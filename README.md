@@ -42,6 +42,7 @@ npm run start:web   # http://localhost:4200
 
 - [API](docs/api.md)
 - [Architecture](docs/architecture.md)
+- [Design system](docs/design-system.md)
 
 ## Licence
 
