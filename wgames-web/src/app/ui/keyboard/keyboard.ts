@@ -1,11 +1,15 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import type { EvaluatedGuess } from '@wgames/shared';
 import { Key, KeyState } from '../key/key';
 
 export type KeyboardKey = string | 'enter' | 'backspace';
 export type KeyStates = Partial<Record<string, KeyState>>;
+export type KeyboardLayout = 'azerty' | 'qwerty';
 
-const ROWS = [[...'AZERTYUIOP'], [...'QSDFGHJKLM'], [...'WXCVBN']];
+const LAYOUTS: Record<KeyboardLayout, string[][]> = {
+  azerty: [[...'AZERTYUIOP'], [...'QSDFGHJKLM'], [...'WXCVBN']],
+  qwerty: [[...'QWERTYUIOP'], [...'ASDFGHJKL'], [...'ZXCVBNM']],
+};
 const STATE_RANK: Record<KeyState, number> = { unused: 0, absent: 1, present: 2, correct: 3 };
 
 /** Best known state of each letter: a letter found once stays correct on the keyboard. */
@@ -21,17 +25,23 @@ export function keyStatesFrom(guesses: EvaluatedGuess[]): KeyStates {
 }
 
 /**
- * AZERTY on-screen keyboard. Enter and Delete sit at both ends of the last row,
- * so fixing a typo never submits the guess.
+ * On-screen keyboard in the layout of the game's language. Enter and Delete sit at both ends
+ * of the last row, so fixing a typo never submits the guess.
  */
 @Component({
   selector: 'wg-keyboard',
   imports: [Key],
   template: `
-    @for (keys of rows; track $index; let last = $last) {
+    @for (keys of rows(); track $index; let last = $last) {
       <div class="row">
         @if (last) {
-          <button wgKey [wide]="true" [disabled]="disabled()" (click)="pressed.emit('enter')">
+          <button
+            wgKey
+            [wide]="true"
+            [disabled]="disabled()"
+            (click)="pressed.emit('enter')"
+            i18n="@@keyboard.enter"
+          >
             Enter
           </button>
         }
@@ -50,7 +60,7 @@ export function keyStatesFrom(guesses: EvaluatedGuess[]): KeyStates {
           <button
             wgKey
             [wide]="true"
-            name="Delete"
+            [name]="deleteName"
             [disabled]="disabled()"
             (click)="pressed.emit('backspace')"
           >
@@ -88,9 +98,11 @@ export function keyStatesFrom(guesses: EvaluatedGuess[]): KeyStates {
   host: { '(mousedown)': '$event.preventDefault()' },
 })
 export class Keyboard {
+  readonly layout = input<KeyboardLayout>('azerty');
   readonly states = input<KeyStates>({});
   readonly disabled = input(false);
   readonly pressed = output<KeyboardKey>();
 
-  protected readonly rows = ROWS;
+  protected readonly rows = computed(() => LAYOUTS[this.layout()]);
+  protected readonly deleteName = $localize`:@@keyboard.delete:Delete`;
 }
