@@ -1,6 +1,6 @@
 # WGames Web
 
-Front Angular de WGames.
+Angular front of WGames.
 
 ```bash
 npm run start   # http://localhost:4200
@@ -8,4 +8,4 @@ npm run build
 npm run test
 ```
 
-L'URL de l'API se configure dans `src/environments/`.
+The API URL is set in `src/environments/`.

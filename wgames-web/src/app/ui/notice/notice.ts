@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 export type NoticeTone = 'neutral' | 'error';
 
 /**
- * Short message announced to screen readers, like "Mot inconnu" or "Résultat copié".
+ * Short message announced to screen readers, like "Not in the word list" or "Result copied".
  */
 @Component({
   selector: 'wg-notice',

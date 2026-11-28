@@ -4,9 +4,9 @@ export type KeyState = 'unused' | 'correct' | 'present' | 'absent';
 
 const STATE_LABELS: Record<KeyState, string> = {
   unused: '',
-  correct: ', bien placée',
-  present: ', mal placée',
-  absent: ', absente',
+  correct: ', correct',
+  present: ', in the word, wrong spot',
+  absent: ', not in the word',
 };
 
 /**

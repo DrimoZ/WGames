@@ -3,11 +3,11 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 export type TileState = 'empty' | 'typed' | 'correct' | 'present' | 'absent';
 
 const STATE_LABELS: Record<TileState, string> = {
-  empty: 'vide',
-  typed: 'saisie',
-  correct: 'bien placée',
-  present: 'mal placée',
-  absent: 'absente',
+  empty: 'empty',
+  typed: 'typed',
+  correct: 'correct',
+  present: 'in the word, wrong spot',
+  absent: 'not in the word',
 };
 
 /**

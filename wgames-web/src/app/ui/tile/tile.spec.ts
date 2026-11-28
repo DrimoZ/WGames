@@ -11,13 +11,13 @@ function render(letter: string, state: TileState) {
 
 describe('Tile', () => {
   it('announces the letter and its result', () => {
-    expect(render('r', 'correct').getAttribute('aria-label')).toBe('r, bien placée');
-    expect(render('a', 'present').getAttribute('aria-label')).toBe('a, mal placée');
-    expect(render('u', 'absent').getAttribute('aria-label')).toBe('u, absente');
+    expect(render('r', 'correct').getAttribute('aria-label')).toBe('r, correct');
+    expect(render('a', 'present').getAttribute('aria-label')).toBe('a, in the word, wrong spot');
+    expect(render('u', 'absent').getAttribute('aria-label')).toBe('u, not in the word');
   });
 
   it('announces an empty tile', () => {
-    expect(render('', 'empty').getAttribute('aria-label')).toBe('vide');
+    expect(render('', 'empty').getAttribute('aria-label')).toBe('empty');
   });
 
   it('draws a mark for present and absent letters only', () => {

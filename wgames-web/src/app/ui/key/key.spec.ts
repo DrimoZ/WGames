@@ -26,6 +26,6 @@ describe('Key', () => {
 
   it('announces the letter with its state once known', () => {
     expect(render('a', 'unused').getAttribute('aria-label')).toBe('A');
-    expect(render('e', 'present').getAttribute('aria-label')).toBe('E, mal placée');
+    expect(render('e', 'present').getAttribute('aria-label')).toBe('E, in the word, wrong spot');
   });
 });
