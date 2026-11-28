@@ -1,6 +1,13 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-type Credit = { name: string; url: string; authors: string; use: string; license: string; licenseUrl: string };
+type Credit = {
+  name: string;
+  url: string;
+  authors: string;
+  use: string;
+  license: string;
+  licenseUrl: string;
+};
 
 @Component({
   selector: 'wg-credits-page',
@@ -12,9 +19,13 @@ type Credit = { name: string; url: string; authors: string; use: string; license
       <ul>
         @for (credit of credits; track credit.name) {
           <li>
-            <h2><a [href]="credit.url">{{ credit.name }}</a></h2>
+            <h2>
+              <a [href]="credit.url">{{ credit.name }}</a>
+            </h2>
             <p>{{ credit.authors }}. {{ credit.use }}</p>
-            <p>License: <a [href]="credit.licenseUrl">{{ credit.license }}</a></p>
+            <p>
+              License: <a [href]="credit.licenseUrl">{{ credit.license }}</a>
+            </p>
           </li>
         }
       </ul>
