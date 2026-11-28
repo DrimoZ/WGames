@@ -68,17 +68,6 @@ input[type='checkbox'] {
   border-radius: var(--radius-tile);
 }
 
-.board {
-  display: grid;
-  gap: var(--tile-gap);
-  justify-content: center;
-}
-
-.board-row {
-  display: flex;
-  gap: var(--tile-gap);
-}
-
 .legend {
   display: grid;
   gap: var(--space-4);
@@ -97,19 +86,6 @@ input[type='checkbox'] {
   dd {
     margin: 0;
   }
-}
-
-.keyboard {
-  display: grid;
-  gap: var(--key-gap);
-  inline-size: 100%;
-  max-inline-size: var(--game-max-width);
-}
-
-.keyboard-row {
-  display: flex;
-  justify-content: center;
-  gap: var(--key-gap);
 }
 
 .row {

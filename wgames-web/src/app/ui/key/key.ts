@@ -25,12 +25,15 @@ const STATE_LABELS: Record<KeyState, string> = {
   },
 })
 export class Key {
-  /** Letter announced to screen readers. Leave empty for action keys, their text is used. */
+  /** Letter announced to screen readers. Leave empty for action keys. */
   readonly letter = input('');
+  /** Accessible name of an action key drawn as an icon. Without it, the key's text is read. */
+  readonly name = input<string | null>(null);
   readonly state = input<KeyState>('unused');
   readonly wide = input(false);
 
+  // A static aria-label on the button would be overwritten by this binding, hence `name`.
   protected readonly label = computed(() =>
-    this.letter() ? this.letter().toUpperCase() + STATE_LABELS[this.state()] : null,
+    this.letter() ? this.letter().toUpperCase() + STATE_LABELS[this.state()] : this.name(),
   );
 }

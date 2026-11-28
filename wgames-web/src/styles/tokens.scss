@@ -130,12 +130,8 @@
   --key-gap: 6px;
   --key-depth: 2px;
   --tile-gap: 6px;
-  // The board's parent must be an inline-size container (cqi), see .board-area.
-  --tile-size: min(
-    62px,
-    calc((100cqi - (var(--cols, 5) - 1) * var(--tile-gap)) / var(--cols, 5)),
-    calc((100dvh - 290px - (var(--rows, 6) - 1) * var(--tile-gap)) / var(--rows, 6))
-  );
+  // Tiles shown on their own. Inside a board, wg-board sizes them to fit the screen.
+  --tile-size: 52px;
 
   // Motion
   --duration-instant: 60ms;

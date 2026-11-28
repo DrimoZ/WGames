@@ -39,17 +39,7 @@
     <p>Word to find: LIVRE. The second guess shows that a doubled letter is only marked once.</p>
 
     <div class="ruled board-sheet">
-      <div class="board-area">
-        <div class="board" style="--cols: 5; --rows: 6">
-          @for (guess of board(); track $index; let rowIndex = $index) {
-            <div class="board-row" role="group" [attr.aria-label]="'Guess ' + (rowIndex + 1) + ' of 6'">
-              @for (tile of guess; track $index; let i = $index) {
-                <wg-tile [letter]="tile.letter" [state]="tile.state" [revealOrder]="i" />
-              }
-            </div>
-          }
-        </div>
-      </div>
+      <wg-board [rows]="board()" [cols]="5" />
     </div>
 
     <button wgButton variant="quiet" type="button" (click)="replay()">Replay the animation</button>
@@ -79,25 +69,7 @@
     <h2 id="keyboard-title">Keyboard</h2>
     <p>Enter and Delete sit at both ends of the last row, so fixing a typo never submits the guess.</p>
 
-    <div class="keyboard">
-      @for (keys of keyboardRows; track $index; let last = $last) {
-        <div class="keyboard-row">
-          @if (last) {
-            <button wgKey [wide]="true">Enter</button>
-          }
-          @for (letter of keys; track letter) {
-            <button wgKey [letter]="letter" [state]="keyStates()[letter] ?? 'unused'">{{ letter }}</button>
-          }
-          @if (last) {
-            <button wgKey [wide]="true" aria-label="Delete">
-              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-                <path d="M9 5h11v14H9l-6-7z M12 9l5 6 M17 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
-              </svg>
-            </button>
-          }
-        </div>
-      }
-    </div>
+    <wg-keyboard [states]="keyStates" />
   </section>
 
   <section aria-labelledby="buttons-title">
