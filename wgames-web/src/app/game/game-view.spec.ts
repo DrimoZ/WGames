@@ -7,6 +7,7 @@ function session(overrides: Partial<WordleSessionDto>): WordleSessionDto {
     id: 's1',
     gameId: 'g1',
     status: 'playing',
+    language: 'fr',
     dateKey: '2026-11-28',
     startedAt: '2026-11-28T08:00:00.000Z',
     endedAt: null,
