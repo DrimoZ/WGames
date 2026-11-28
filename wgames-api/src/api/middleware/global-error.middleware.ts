@@ -20,7 +20,7 @@ export function globalErrorHandler() {
         if (error instanceof AppError) {
             loggerService.warn(`[HTTP] App error ${error.statusCode} — ${error.code}: ${error.message} | ${req.method} ${req.path}`, "HTTP");
             res.status(error.statusCode).json(
-                apiResponseBuilder.error([{ code: error.code, message: error.message }], requestId),
+                apiResponseBuilder.error([{ code: error.code, message: error.message, details: error.details }], requestId),
             );
             return;
         }

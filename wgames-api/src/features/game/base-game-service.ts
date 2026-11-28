@@ -1,101 +1,83 @@
-import type { GameSessionDto } from "@wgames/shared";
+import type { GameEngine, GameSessionDto } from "@wgames/shared";
 import { AppError } from "@wgames/shared";
-import type { GameService } from "./game-service.type";
 import { gameRepository } from "./game.repository";
 import type { GameRow, GameSessionRow } from "./game-row.type";
 import { parisDateKey } from "./paris-date.function";
 
-export abstract class BaseGameService implements GameService {
-    public abstract readonly engine: string;
+/**
+ * Session lifecycle shared by every game. An engine only decides the initial state,
+ * how a move changes it and what the client may see of it.
+ */
+export abstract class BaseGameService<TDto extends GameSessionDto = GameSessionDto> {
+    public abstract readonly engine: GameEngine;
 
-    public async startSession(
-        gameId: string,
-        userId: string,
-        options?: Record<string, unknown>,
-    ): Promise<GameSessionDto> {
-        const game = await gameRepository.findById(gameId);
-        if (!game) throw AppError.notFound("Game not found.", "GAME_NOT_FOUND");
+    /** Resumes today's session (daily modes) or the unfinished one (free modes), otherwise starts a new one. */
+    public async startSession(game: GameRow, userId: string): Promise<TDto> {
         if (game.status !== "active") throw AppError.badRequest("This game is currently unavailable.", "GAME_UNAVAILABLE");
         if (game.engine !== this.engine) throw AppError.badRequest("Game engine mismatch.", "ENGINE_MISMATCH");
 
-        const config  = game.config as Record<string, unknown>;
-        const dateKey = config["mode"] === "daily" ? parisDateKey() : null;
+        const dateKey = game.config["mode"] === "daily" ? parisDateKey() : null;
+        const existing = dateKey
+            ? await gameRepository.findDailySession(game.id, userId, dateKey)
+            : await gameRepository.findPlayingSession(game.id, userId);
+        if (existing) return this._buildSessionDto(existing, game);
 
-        const session = await gameRepository.createSession({ gameId, userId, dateKey });
+        const state = await this._createState(game, dateKey);
+        const created = await gameRepository.createSession({ gameId: game.id, userId, dateKey, state });
 
-        if (!session) {
-            const existing = await gameRepository.findSession(gameId, userId, dateKey);
-            return this._buildSessionDto(existing!);
-        }
-
-        return this._initSession(session.id, game, userId, options);
+        // null: the same daily session was created by a parallel request.
+        const session = created ?? await gameRepository.findDailySession(game.id, userId, dateKey!);
+        return this._buildSessionDto(session!, game);
     }
 
-    public async getSession(
-        sessionId: string,
-        userId: string,
-    ): Promise<GameSessionDto> {
-        const session = await gameRepository.findSessionById(sessionId);
-        if (!session) throw AppError.notFound("Session not found.", "SESSION_NOT_FOUND");
-
+    public async getSession(session: GameSessionRow, game: GameRow, userId: string): Promise<TDto> {
         this._assertSessionOwner(session, userId);
-
-        return this._buildSessionDto(session);
+        return this._buildSessionDto(session, game);
     }
 
-    public async submitAction(
-        sessionId: string,
-        userId: string,
-        action: unknown,
-    ): Promise<GameSessionDto> {
-        const session = await gameRepository.findSessionById(sessionId);
-        if (!session) throw AppError.notFound("Session not found.", "SESSION_NOT_FOUND");
-
+    public async submitAction(session: GameSessionRow, game: GameRow, userId: string, action: unknown): Promise<TDto> {
         this._assertSessionOwner(session, userId);
-
-        if (session.status !== "playing") {
-            throw AppError.badRequest("This session is already finished.", "SESSION_FINISHED");
-        }
-
-        return this._executeAction(session, userId, action);
+        this._assertPlaying(session);
+        return this._buildSessionDto(await this._executeAction(session, game, action), game);
     }
 
-    public async abandonSession(
-        sessionId: string,
-        userId: string,
-    ): Promise<void> {
-        const session = await gameRepository.findSessionById(sessionId);
-        if (!session) throw AppError.notFound("Session not found.", "SESSION_NOT_FOUND");
-
+    public async abandonSession(session: GameSessionRow, game: GameRow, userId: string): Promise<TDto> {
         this._assertSessionOwner(session, userId);
+        this._assertPlaying(session);
 
-        if (session.status !== "playing") {
-            throw AppError.badRequest("Session is already finished.", "SESSION_FINISHED");
-        }
-
-        await gameRepository.updateSessionStatus(sessionId, "abandoned");
+        const ended = await gameRepository.abandonSession(session.id);
+        if (!ended) throw AppError.badRequest("This session is already finished.", "SESSION_FINISHED");
+        return this._buildSessionDto(ended, game);
     }
 
-    protected abstract _initSession(
-        sessionId: string,
-        game: GameRow,
-        userId: string,
-        options?: Record<string, unknown>,
-    ): Promise<GameSessionDto>;
+    protected abstract _createState(game: GameRow, dateKey: string | null): Promise<Record<string, unknown>>;
 
-    protected abstract _executeAction(
-        session: GameSessionRow,
-        userId: string,
-        action: unknown,
-    ): Promise<GameSessionDto>;
+    /** Applies a move and saves it. @returns the saved session. */
+    protected abstract _executeAction(session: GameSessionRow, game: GameRow, action: unknown): Promise<GameSessionRow>;
 
-    protected abstract _buildSessionDto(
-        session: GameSessionRow,
-    ): Promise<GameSessionDto>;
+    protected abstract _buildSessionDto(session: GameSessionRow, game: GameRow): TDto;
 
-    protected _assertSessionOwner(session: GameSessionRow, userId: string): void {
+    protected _baseDto(session: GameSessionRow): GameSessionDto {
+        return {
+            id: session.id,
+            gameId: session.game_id,
+            status: session.status,
+            dateKey: session.date_key,
+            startedAt: session.started_at.toISOString(),
+            endedAt: session.ended_at?.toISOString() ?? null,
+            score: session.score,
+        };
+    }
+
+    private _assertSessionOwner(session: GameSessionRow, userId: string): void {
         if (session.user_id !== userId) {
             throw AppError.forbidden("You do not own this session.", "SESSION_ACCESS_DENIED");
+        }
+    }
+
+    private _assertPlaying(session: GameSessionRow): void {
+        if (session.status !== "playing") {
+            throw AppError.badRequest("This session is already finished.", "SESSION_FINISHED");
         }
     }
 }

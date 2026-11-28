@@ -22,10 +22,12 @@ export type GameSessionRow = {
     started_at: Date;
     ended_at: Date | null;
     score: number | null;
+    state: Record<string, unknown>;
 };
 
 export type CreateGameSessionRecord = {
     gameId: string;
     userId: string;
     dateKey: string | null;
+    state: Record<string, unknown>;
 };

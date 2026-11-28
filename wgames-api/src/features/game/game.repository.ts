@@ -1,4 +1,5 @@
 import { databaseService } from "../../system/database/database.service";
+import type { GameSessionStatus } from "@wgames/shared";
 import type { CreateGameSessionRecord, GameRow, GameSessionRow } from "./game-row.type";
 
 class GameRepository {
@@ -31,28 +32,54 @@ class GameRepository {
     /** @returns null if the player already has a session for this daily date. */
     public async createSession(record: CreateGameSessionRecord): Promise<GameSessionRow | null> {
         const result = await databaseService.query<GameSessionRow>(
-            `INSERT INTO game_sessions (game_id, user_id, date_key)
-             VALUES ($1, $2, $3)
+            `INSERT INTO game_sessions (game_id, user_id, date_key, state)
+             VALUES ($1, $2, $3, $4)
              ON CONFLICT (game_id, user_id, date_key) WHERE date_key IS NOT NULL DO NOTHING
              RETURNING *`,
-            [record.gameId, record.userId, record.dateKey],
+            [record.gameId, record.userId, record.dateKey, record.state],
         );
         return result.rows[0] ?? null;
     }
 
-    public async findSession(
-        gameId: string,
-        userId: string,
-        dateKey: string | null,
-    ): Promise<GameSessionRow | null> {
+    public async findDailySession(gameId: string, userId: string, dateKey: string): Promise<GameSessionRow | null> {
+        const result = await databaseService.query<GameSessionRow>(
+            `SELECT * FROM game_sessions WHERE game_id = $1 AND user_id = $2 AND date_key = $3`,
+            [gameId, userId, dateKey],
+        );
+        return result.rows[0] ?? null;
+    }
+
+    /** The unfinished session of a game without a daily date, if any. */
+    public async findPlayingSession(gameId: string, userId: string): Promise<GameSessionRow | null> {
         const result = await databaseService.query<GameSessionRow>(
             `SELECT * FROM game_sessions
-             WHERE game_id = $1
-               AND user_id = $2
-               AND ($3::varchar IS NULL OR date_key = $3)
+             WHERE game_id = $1 AND user_id = $2 AND date_key IS NULL AND status = 'playing'
              ORDER BY started_at DESC
              LIMIT 1`,
-            [gameId, userId, dateKey],
+            [gameId, userId],
+        );
+        return result.rows[0] ?? null;
+    }
+
+    /**
+     * Saves a move only if the session still has the state it was read with.
+     * @returns null when another request changed the session in between.
+     */
+    public async saveProgress(
+        session: GameSessionRow,
+        state: Record<string, unknown>,
+        status: GameSessionStatus,
+        score: number | null,
+    ): Promise<GameSessionRow | null> {
+        const result = await databaseService.query<GameSessionRow>(
+            `UPDATE game_sessions
+             SET state    = $2,
+                 status   = $3::game_session_status,
+                 score    = $4,
+                 ended_at = CASE WHEN $3::game_session_status = 'playing' THEN NULL ELSE NOW() END
+             WHERE id = $1 AND status = 'playing' AND state = $5::jsonb
+             RETURNING *`,
+            [session.id, state, status, score, session.state],
         );
         return result.rows[0] ?? null;
     }
@@ -65,21 +92,16 @@ class GameRepository {
         return result.rows[0] ?? null;
     }
 
-    public async updateSessionStatus(
-        sessionId: string,
-        status: "won" | "lost" | "abandoned",
-        score?: number,
-    ): Promise<GameSessionRow> {
+    /** @returns null when the session was no longer playing. */
+    public async abandonSession(sessionId: string): Promise<GameSessionRow | null> {
         const result = await databaseService.query<GameSessionRow>(
             `UPDATE game_sessions
-             SET status   = $2,
-                 ended_at = NOW(),
-                 score    = COALESCE($3, score)
-             WHERE id = $1
+             SET status = 'abandoned', ended_at = NOW()
+             WHERE id = $1 AND status = 'playing'
              RETURNING *`,
-            [sessionId, status, score ?? null],
+            [sessionId],
         );
-        return result.rows[0]!;
+        return result.rows[0] ?? null;
     }
 
     private static _instance: GameRepository;
