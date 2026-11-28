@@ -2,7 +2,8 @@ import source from '../../locale/messages.json';
 import fr from '../../../public/i18n/fr.json';
 
 // messages.json comes from `npm run i18n:extract`: run it after changing an English string.
-const placeholders = (text: string) => [...text.matchAll(/\{\$\w+\}/g)].map((match) => match[0]).sort();
+const placeholders = (text: string) =>
+  [...text.matchAll(/\{\$\w+\}/g)].map((match) => match[0]).sort();
 
 describe('French translations', () => {
   it('translate every message, and only those', () => {
