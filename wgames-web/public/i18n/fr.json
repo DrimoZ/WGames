@@ -259,6 +259,10 @@
     "archive.thisMonth": "Ce mois-ci",
     "archive.playOldest": "Jouer le plus ancien",
     "archive.seven": "7 lettres",
-    "archive.five": "5 lettres"
+    "archive.five": "5 lettres",
+    "notFound.title": "Ce mot n'est pas dans notre liste",
+    "notFound.lead": "La page que tu cherches n'existe pas, ou plus.",
+    "notFound.home": "Retour aux défis du jour",
+    "notFound.pageTitle": "Page introuvable - WGames"
   }
 }
