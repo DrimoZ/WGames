@@ -32,7 +32,9 @@ import type { LeaderboardDto, LeaderboardEntryDto } from '@wgames/shared';
       @if (leaderboard().players === 1) {
         <p class="muted" i18n="@@ranking.playersOne">1 player ranked today</p>
       } @else {
-        <p class="muted" i18n="@@ranking.players">{{ leaderboard().players }} players ranked today</p>
+        <p class="muted" i18n="@@ranking.players">
+          {{ leaderboard().players }} players ranked today
+        </p>
       }
     } @else {
       <p class="muted" i18n="@@ranking.empty">No account has found today's word yet.</p>
