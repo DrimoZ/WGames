@@ -64,11 +64,32 @@ describe('authInterceptor', () => {
     await Promise.all([first, second]);
   });
 
+  it('tries the refresh again when another tab rotated the cookie first', async () => {
+    await signIn();
+    const reply = stats();
+
+    backend.expectOne(apiUrl('/games/lexiq-daily-5/stats')).flush(null, expired);
+    await flushAsync();
+    backend.expectOne(apiUrl('/auth/refresh')).flush(null, expired);
+    await flushAsync();
+    backend.expectOne(apiUrl('/auth/refresh')).flush({ data: { accessToken: 'new', expiresIn: 900 } });
+    await flushAsync();
+
+    const replay = backend.expectOne(apiUrl('/games/lexiq-daily-5/stats'));
+    expect(replay.request.headers.get('Authorization')).toBe('Bearer new');
+    replay.flush({ data: 1 });
+    await reply;
+    expect(auth.user()).not.toBeNull();
+  });
+
   it('signs out and plays as a guest when the session is gone', async () => {
     await signIn();
     const reply = stats();
 
     backend.expectOne(apiUrl('/games/lexiq-daily-5/stats')).flush(null, expired);
+    await flushAsync();
+    // Tried twice, another tab may have just rotated the cookie.
+    backend.expectOne(apiUrl('/auth/refresh')).flush(null, expired);
     await flushAsync();
     backend.expectOne(apiUrl('/auth/refresh')).flush(null, expired);
     await flushAsync();
