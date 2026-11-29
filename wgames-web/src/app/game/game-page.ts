@@ -17,7 +17,7 @@ import { Notice } from '../ui/notice/notice';
 import { tileStateLabel } from '../ui/tile/tile';
 import { GameApi, GameApiError } from './game-api';
 import { GameStats } from './game-stats';
-import { buildRows, keyFromEvent, messageFor } from './game-view';
+import { buildRows, keyFromEvent, messageFor, shareText } from './game-view';
 
 const LAYOUTS: Record<Language, KeyboardLayout> = { fr: 'azerty', en: 'qwerty' };
 
@@ -66,6 +66,7 @@ export class GamePage {
   });
 
   protected readonly stats = signal<GameStatsDto | null>(null);
+  protected readonly shared = signal<string | null>(null);
 
   constructor() {
     effect(() => {
@@ -90,6 +91,7 @@ export class GamePage {
   protected async load(slug = this.slug()): Promise<void> {
     this.loadError.set(null);
     this.notice.set(null);
+    this.shared.set(null);
     this.typed.set('');
     try {
       this.session.set(await this.api.start(slug, this.language));
@@ -122,6 +124,23 @@ export class GamePage {
     if (!key) return;
     event.preventDefault();
     this.press(key);
+  }
+
+  /** Share sheet on phones, clipboard elsewhere: a desktop share dialog is rarely what people want. */
+  protected async share(session: LexiqSessionDto): Promise<void> {
+    const text = shareText(session, location.origin);
+    this.shared.set(null);
+    try {
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+        await navigator.share({ text });
+        return;
+      }
+      await navigator.clipboard.writeText(text);
+      this.shared.set($localize`:@@share.copied:Result copied`);
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      this.shared.set($localize`:@@share.failed:Could not copy the result`);
+    }
   }
 
   private async submit(session: LexiqSessionDto): Promise<void> {
