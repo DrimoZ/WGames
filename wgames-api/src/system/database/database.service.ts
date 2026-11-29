@@ -1,7 +1,7 @@
 import { performance } from 'node:perf_hooks';
 import { Pool, type PoolClient, type QueryResult, type QueryResultRow } from 'pg';
 import { DatabaseStatus } from '@wgames/shared';
-import { environmentConfigService } from '../config/environment.config.service.js';
+import { config } from '../config/config.js';
 import { loggerService } from '../logger/logger.service.js';
 import { migrationService } from './migration.service.js';
 import { DatabaseConnectionError, DatabaseQueryError, DatabaseTransactionError, isRetryablePostgresError } from './database.errors.js';
@@ -13,7 +13,7 @@ class DatabaseService {
     public async start(): Promise<void> {
         if (this.status.connected) return;
 
-        const dbConfig = environmentConfigService.databaseConfig;
+        const dbConfig = config.database;
 
         if (!dbConfig.canConfigureDatabase || !dbConfig.profile) {
             loggerService.warn('Database is not configured — skipping connection.', 'Database');
@@ -138,7 +138,7 @@ class DatabaseService {
     ): Promise<QueryResult<T>> {
         this._assertConnected();
 
-        const dbConfig = environmentConfigService.databaseConfig;
+        const dbConfig = config.database;
         const canRetry = this._isReadOnlyQuery(sql);
         let attempt = 0;
 
@@ -206,7 +206,7 @@ class DatabaseService {
     }
 
     private _logSlowQuery(sql: string, durationMs: number): void {
-        const threshold = environmentConfigService.databaseConfig.slowQueryThresholdMs;
+        const threshold = config.database.slowQueryThresholdMs;
         if (durationMs <= threshold) return;
 
         loggerService.warn(

@@ -122,7 +122,7 @@ class AuthController {
     };
 
     private _setRefreshCookie(res: HttpResponse, token: string): void {
-        const { refreshTokenTtlSeconds } = environmentConfigService.authenticationConfig;
+        const { refreshTokenTtlSeconds } = config.auth;
 
         res.cookie(REFRESH_TOKEN_COOKIE, token, {
             ...REFRESH_COOKIE_OPTIONS,
@@ -156,6 +156,6 @@ class AuthController {
 
 export const authController = new AuthController();
 
-import { environmentConfigService } from "../../../system/config/environment.config.service";
+import { config } from "../../../system/config/config";
 import { usersService } from "../user.service";
 

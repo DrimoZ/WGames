@@ -3,7 +3,7 @@ import express, { Express } from "express";
 import { Server } from "http";
 import cookieParser from "cookie-parser";
 import { loggerService } from "../system/logger/logger.service";
-import { environmentConfigService } from "../system/config/environment.config.service";
+import { config } from "../system/config/config";
 import { securityMiddlewareFactory } from "./middleware/security-middleware.service";
 import { createApiRouter } from "./api.router";
 import { notFoundHandler } from "./middleware/not-found.middleware";
@@ -45,7 +45,7 @@ class ApiService {
             throw new Error("[ApiService] Cannot start while shutdown is in progress.");
         }
 
-        const { port, rateLimit } = environmentConfigService.apiConfig;
+        const { port, rateLimit } = config.api;
 
         this._app = this._createApp(rateLimit.trustedProxies);
         this._applyMiddlewares();

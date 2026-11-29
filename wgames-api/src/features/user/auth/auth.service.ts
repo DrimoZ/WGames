@@ -5,7 +5,7 @@ import { userRepository } from "../user.repository";
 import { passwordService } from "../../../system/password/password.service";
 import { tokenService } from "./token.service";
 import { refreshTokenRepository } from "./refresh-token.repository";
-import { environmentConfigService } from "../../../system/config/environment.config.service";
+import { config } from "../../../system/config/config";
 
 export type AuthTokens = {
     accessToken: string;
@@ -194,7 +194,7 @@ class AuthService {
         familyId: string | null,
     ): Promise<AuthTokens> {
         const { refreshTokenTtlSeconds, accessTokenTtlSeconds } =
-            environmentConfigService.authenticationConfig;
+            config.auth;
 
         const accessToken = await tokenService.signAccessToken({ sub: userId, role });
 

@@ -1,7 +1,7 @@
 import type { HttpNext, HttpRequest, HttpResponse } from "../util/http.type";
 import type { AuthenticatedRequest } from "../util/authenticated-request.type";
 import { loggerService } from "../../system/logger/logger.service";
-import { configService } from "../../system/config/config.service";
+import { isProduction } from "../../system/config/config";
 import { tokenService } from "../../features/user/auth/token.service";
 import { authService } from "../../features/user/auth/auth.service";
 import { extractBearerToken, verifyUserToken } from "./auth.middleware";
@@ -11,7 +11,7 @@ export const GUEST_COOKIE_NAME = "gid";
 export function setGuestCookie(res: HttpResponse, accessToken: string, ttlSeconds: number): void {
     res.cookie(GUEST_COOKIE_NAME, accessToken, {
         httpOnly: true,
-        secure:   configService.isProduction(),
+        secure:   isProduction(),
         sameSite: "lax",
         maxAge:   ttlSeconds * 1000,
     });

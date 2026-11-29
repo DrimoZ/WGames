@@ -1,6 +1,6 @@
 import os from "os";
 import { setTimeout as delay } from "timers/promises";
-import { environmentConfigService } from "./system/config/environment.config.service";
+import { validateConfig } from "./system/config/config";
 import { loggerService } from "./system/logger/logger.service";
 import { heartbeatService } from "./system/heartbeat/heartbeat.service";
 import { databaseService } from "./system/database/database.service";
@@ -27,7 +27,7 @@ class WGamesServer {
         }
 
         try {
-            environmentConfigService.ensureHasValidConfiguration();
+            validateConfig();
             this._logSystemInformation();
             this._registerProcessHandlers();
 
