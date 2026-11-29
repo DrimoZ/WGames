@@ -1,4 +1,5 @@
+/** Lowercase, the values Express and most libraries expect in NODE_ENV. */
 export enum NodeEnvEnum {
-    PROD = "PRODUCTION",
-    DEV = "DEVELOPMENT"
+    PROD = "production",
+    DEV = "development"
 }
