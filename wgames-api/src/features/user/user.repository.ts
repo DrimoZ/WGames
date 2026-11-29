@@ -147,6 +147,25 @@ class UserRepository {
         );
     }
 
+    /**
+     * Deletes guests who have not started a game for `days` days, with their sessions.
+     * Their cookie lasts 7 days, so nobody can reach these accounts any more.
+     * @returns the number of guests deleted.
+     */
+    public async deleteInactiveGuests(days: number): Promise<number> {
+        const result = await databaseService.query(
+            `DELETE FROM users u
+             WHERE u.role = 'GUEST'
+               AND u.created_at < NOW() - make_interval(days => $1)
+               AND NOT EXISTS (
+                   SELECT 1 FROM game_sessions s
+                   WHERE s.user_id = u.id AND s.started_at > NOW() - make_interval(days => $1)
+               )`,
+            [days],
+        );
+        return result.rowCount ?? 0;
+    }
+
     public async updateRole(id: string, role: UserRoleEnum): Promise<PublicUserRow | null> {
         return this.update(id, { role });
     }
