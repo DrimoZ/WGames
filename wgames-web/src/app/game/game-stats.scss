@@ -1,0 +1,70 @@
+:host {
+  display: grid;
+  gap: var(--space-3);
+  inline-size: min(100%, 22rem);
+}
+
+.totals {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-2);
+  margin: 0;
+
+  // Number on top, label under it; a label on two lines must not push its number down.
+  div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    align-items: center;
+  }
+
+  dt {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    text-align: center;
+  }
+
+  dd {
+    margin: 0;
+    font-size: var(--text-xl);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+h3 {
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.distribution {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: 1.5ch 1fr;
+    align-items: center;
+    gap: var(--space-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bar {
+    // At least wide enough for its number.
+    inline-size: max(2.5ch, calc(var(--share) * 100%));
+    padding-inline: var(--space-1);
+    border-radius: var(--radius-control);
+    background: var(--color-surface-hover);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    text-align: end;
+  }
+
+  .current .bar {
+    background: var(--state-correct-bg);
+    color: var(--state-correct-text);
+  }
+}

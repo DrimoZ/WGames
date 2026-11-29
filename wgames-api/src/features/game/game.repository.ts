@@ -89,6 +89,21 @@ class GameRepository {
         return result.rows[0] ?? null;
     }
 
+    /** Finished sessions of a player, oldest first: daily ones by date, the others by end time. */
+    public async findFinishedSessions(
+        gameId: string,
+        userId: string,
+        language: Language,
+    ): Promise<Pick<GameSessionRow, "status" | "score" | "date_key">[]> {
+        const result = await databaseService.query<Pick<GameSessionRow, "status" | "score" | "date_key">>(
+            `SELECT status, score, date_key FROM game_sessions
+             WHERE game_id = $1 AND user_id = $2 AND language = $3 AND status != 'playing'
+             ORDER BY date_key ASC NULLS LAST, ended_at ASC`,
+            [gameId, userId, language],
+        );
+        return result.rows;
+    }
+
     public async findSessionById(sessionId: string): Promise<GameSessionRow | null> {
         const result = await databaseService.query<GameSessionRow>(
             `SELECT * FROM game_sessions WHERE id = $1 LIMIT 1`,

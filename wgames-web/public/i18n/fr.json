@@ -43,6 +43,11 @@
     "letter.typed": "saisie",
     "letter.correct": "bien placée",
     "letter.present": "mal placée",
-    "letter.absent": "absente"
+    "letter.absent": "absente",
+    "stats.played": "Parties",
+    "stats.winRate": "Victoires",
+    "stats.currentStreak": "Série",
+    "stats.bestStreak": "Meilleure série",
+    "stats.distribution": "Victoires par nombre d'essais"
   }
 }

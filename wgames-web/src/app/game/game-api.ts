@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom, type Observable } from 'rxjs';
-import type { Language, ReturnDto, LexiqSessionDto } from '@wgames/shared';
+import type { GameStatsDto, Language, ReturnDto, LexiqSessionDto } from '@wgames/shared';
 import { environment } from '../../environments/environment';
 
 /** An error from the API, or NETWORK when it could not be reached. */
@@ -48,11 +48,20 @@ export class GameApi {
     );
   }
 
+  stats(slug: string, language: Language): Promise<GameStatsDto> {
+    return this.send(
+      this.http.get<ReturnDto<GameStatsDto>>(this.url(`/games/${slug}/stats`), {
+        params: { language },
+        withCredentials: true,
+      }),
+    );
+  }
+
   private url(path: string): string {
     return this.baseUrl + path;
   }
 
-  private async send(request: Observable<ReturnDto<LexiqSessionDto>>): Promise<LexiqSessionDto> {
+  private async send<T>(request: Observable<ReturnDto<T>>): Promise<T> {
     try {
       return (await firstValueFrom(request)).data!;
     } catch (error) {

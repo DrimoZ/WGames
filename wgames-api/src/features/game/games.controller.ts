@@ -7,7 +7,9 @@ import type { GameRow, GameSessionRow } from "./game-row.type";
 import type { BaseGameService } from "./base-game-service";
 import { lexiqService } from "./lexiq/lexiq.service";
 import { AppError, AuthError, isLanguage, LANGUAGES } from "@wgames/shared";
-import type { GameDto, GameEngine } from "@wgames/shared";
+import type { GameDto, GameEngine, Language } from "@wgames/shared";
+import { computeStats, type FinishedSession } from "./game-stats.function";
+import { parisDateKey } from "./paris-date.function";
 
 const SERVICES: Record<GameEngine, BaseGameService> = {
     lexiq: lexiqService,
@@ -36,14 +38,26 @@ class GamesController {
     public startSession = async (req: HttpRequest, res: HttpResponse, next: HttpNext): Promise<void> => {
         try {
             const game = await findGame(req);
-            const language = (req.body as { language?: unknown } | undefined)?.language;
-            if (!isLanguage(language)) {
-                throw AppError.badRequest(`The language must be one of: ${LANGUAGES.join(", ")}.`, "UNSUPPORTED_LANGUAGE", {
-                    supported: LANGUAGES,
-                });
-            }
+            const language = requireLanguage((req.body as { language?: unknown } | undefined)?.language);
             const session = await SERVICES[game.engine].startSession(game, playerId(req), language);
             res.status(200).json(apiResponseBuilder.success(session, getRequestId(req)));
+        } catch (error) { next(error); }
+    };
+
+    /** A player who never played gets empty stats, not an error. */
+    public getStats = async (req: HttpRequest, res: HttpResponse, next: HttpNext): Promise<void> => {
+        try {
+            const game = await findGame(req);
+            const language = requireLanguage(req.query["language"]);
+            const user = (req as Partial<AuthenticatedRequest>).user;
+            const sessions = user ? await gameRepository.findFinishedSessions(game.id, user.sub, language) : [];
+
+            const stats = computeStats(
+                sessions.map((row) => ({ status: row.status as FinishedSession["status"], score: row.score, dateKey: row.date_key })),
+                Number(game.config["maxAttempts"]) || 0,
+                parisDateKey(),
+            );
+            res.status(200).json(apiResponseBuilder.success(stats, getRequestId(req)));
         } catch (error) { next(error); }
     };
 
@@ -95,6 +109,15 @@ function toGameDto(row: GameRow): GameDto {
         config:      row.config,
         sortOrder:   row.sort_order,
     };
+}
+
+function requireLanguage(language: unknown): Language {
+    if (!isLanguage(language)) {
+        throw AppError.badRequest(`The language must be one of: ${LANGUAGES.join(", ")}.`, "UNSUPPORTED_LANGUAGE", {
+            supported: LANGUAGES,
+        });
+    }
+    return language;
 }
 
 function playerId(req: HttpRequest): string {

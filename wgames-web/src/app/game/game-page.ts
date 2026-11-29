@@ -8,7 +8,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import type { Language, LexiqSessionDto } from '@wgames/shared';
+import type { GameStatsDto, Language, LexiqSessionDto } from '@wgames/shared';
 import { APP_LANGUAGE, chooseLanguage, LANGUAGE_NAMES } from '../core/language';
 import { Board } from '../ui/board/board';
 import { Button } from '../ui/button/button';
@@ -16,13 +16,14 @@ import { Keyboard, KeyboardKey, KeyboardLayout, keyStatesFrom } from '../ui/keyb
 import { Notice } from '../ui/notice/notice';
 import { tileStateLabel } from '../ui/tile/tile';
 import { GameApi, GameApiError } from './game-api';
+import { GameStats } from './game-stats';
 import { buildRows, keyFromEvent, messageFor } from './game-view';
 
 const LAYOUTS: Record<Language, KeyboardLayout> = { fr: 'azerty', en: 'qwerty' };
 
 @Component({
   selector: 'wg-game-page',
-  imports: [Board, Button, Keyboard, Notice],
+  imports: [Board, Button, GameStats, Keyboard, Notice],
   templateUrl: './game-page.html',
   styleUrl: './game-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -64,10 +65,25 @@ export class GamePage {
       : $localize`:@@game.titleFree:Free play`;
   });
 
+  protected readonly stats = signal<GameStatsDto | null>(null);
+
   constructor() {
     effect(() => {
       const slug = this.slug();
       untracked(() => this.load(slug));
+    });
+
+    // Fetched once the game is over, so the win just played is counted.
+    effect(() => {
+      const finished = this.session() !== null && !this.playing();
+      this.stats.set(null);
+      if (!finished) return;
+      untracked(() =>
+        this.api
+          .stats(this.slug(), this.language)
+          .then((stats) => this.stats.set(stats))
+          .catch(() => undefined),
+      );
     });
   }
 

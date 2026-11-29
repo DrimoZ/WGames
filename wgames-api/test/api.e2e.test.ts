@@ -228,6 +228,24 @@ describe("daily game", () => {
         assert.equal(reply.status, 403);
         assert.equal(errorCode(reply), "SESSION_ACCESS_DENIED");
     });
+
+    it("counts the win in the player's stats, for this language only", async () => {
+        const stats = (await player.call("GET", "/games/lexiq-daily-5/stats?language=fr")).body.data;
+        assert.deepEqual(stats, { played: 1, won: 1, currentStreak: 1, bestStreak: 1, distribution: [0, 1, 0, 0, 0, 0] });
+
+        const english = (await player.call("GET", "/games/lexiq-daily-5/stats?language=en")).body.data;
+        assert.equal(english.played, 0);
+    });
+
+    it("gives empty stats to someone who never played, and requires a language", async () => {
+        const stranger = new Player();
+        const reply = await stranger.call("GET", "/games/lexiq-daily-5/stats?language=fr");
+        assert.equal(reply.status, 200);
+        assert.equal(reply.body.data.played, 0);
+        assert.equal(stranger.cookie("gid"), undefined);
+
+        assert.equal(errorCode(await stranger.call("GET", "/games/lexiq-daily-5/stats")), "UNSUPPORTED_LANGUAGE");
+    });
 });
 
 describe("free and hard games", () => {

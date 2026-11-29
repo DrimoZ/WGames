@@ -57,6 +57,13 @@
           <h2 i18n="@@game.lost">The word was {{ current.answer }}</h2>
         }
 
+        @if (stats(); as playerStats) {
+          <wg-game-stats
+            [stats]="playerStats"
+            [highlight]="current.status === 'won' ? current.score : null"
+          />
+        }
+
         @if (current.mode === 'daily') {
           <p class="muted" i18n="@@game.nextWord">A new word comes at midnight.</p>
         } @else {

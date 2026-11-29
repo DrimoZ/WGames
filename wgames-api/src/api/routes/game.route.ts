@@ -6,6 +6,7 @@ const gamesRouter = Router();
 
 gamesRouter.get("/",      gamesController.listGames);
 gamesRouter.get("/:slug", gamesController.getGame);
+gamesRouter.get("/:slug/stats", resolvePlayer(), gamesController.getStats);
 
 // The only route that creates a guest: starting a game is the first thing a new player does.
 gamesRouter.post("/:slug/sessions", resolvePlayer({ createGuest: true }), gamesController.startSession);

@@ -618,6 +618,18 @@ The words follow the language: an English game only accepts and picks English wo
 
 ---
 
+### GET `/api/v1/games/:slug/stats?language=fr`
+
+The current player's results for this game in this language. Given up games count as lost.
+
+A daily streak counts won days in a row: a lost or missed day breaks it, and it stays alive until the end of the day after the last win. In other modes it counts wins in a row.
+
+**Access** Public. A player without a Bearer token or a `gid` cookie gets empty stats, no guest is created.
+
+**Response** `200`, a `GameStatsDto`. `400 UNSUPPORTED_LANGUAGE` without a supported `language`, `404 GAME_NOT_FOUND` for an unknown slug.
+
+---
+
 ## Sessions routes: `/api/v1/sessions`
 
 **Access** Player: Bearer token or `gid` cookie. Without one: `401`. A session that belongs to someone else: `403 SESSION_ACCESS_DENIED`. Unknown or malformed id: `404 SESSION_NOT_FOUND`.
@@ -694,6 +706,18 @@ Gives up. **Response** `200`, the final `LexiqSessionDto` with the answer. `400 
   guesses: { guess: string; result: ("correct" | "present" | "absent")[] }[];  // hardcore: last one only while playing
   puzzleNumber: number | null;  // grid number in daily modes, for sharing
   answer: string | null;        // only once the session is over
+}
+```
+
+### GameStatsDto
+
+```typescript
+{
+  played: number;
+  won: number;
+  currentStreak: number;
+  bestStreak: number;
+  distribution: number[];       // distribution[i]: games won in i + 1 guesses, one entry per allowed attempt
 }
 ```
 
