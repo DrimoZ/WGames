@@ -72,19 +72,25 @@ export class Auth {
    * refresh token and treats a second use of the old one as theft.
    */
   refresh(): Promise<boolean> {
-    this.refreshing ??= send(
-      this.http.post<ReturnDto<Tokens>>(apiUrl('/auth/refresh'), null, { withCredentials: true }),
-    )
-      .then(({ accessToken }) => {
+    this.refreshing ??= this.rotate().finally(() => (this.refreshing = null));
+    return this.refreshing;
+  }
+
+  /** Tried twice: when another tab rotated the shared cookie a moment before, the second try has the new one. */
+  private async rotate(): Promise<boolean> {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const { accessToken } = await send(
+          this.http.post<ReturnDto<Tokens>>(apiUrl('/auth/refresh'), null, { withCredentials: true }),
+        );
         this.token = accessToken;
         return true;
-      })
-      .catch(() => {
-        this.close();
-        return false;
-      })
-      .finally(() => (this.refreshing = null));
-    return this.refreshing;
+      } catch {
+        // Retried once below, then the session is closed.
+      }
+    }
+    this.close();
+    return false;
   }
 
   private open(session: AuthSession): void {

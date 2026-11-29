@@ -69,7 +69,7 @@ The system uses two tokens:
 - **Access token** (JWT HS256): short-lived (15 min by default), sent in the `Authorization: Bearer` header
 - **Refresh token** (opaque): long-lived (30 days by default), stored in an `HttpOnly` cookie named `rt` with path `/api/v1/auth`, so the browser only sends it to the auth routes (refresh and logout can both read it)
 
-The refresh token is **rotated**: each call to `/refresh` invalidates the old token and issues a new pair. If an already revoked token is reused, the whole session is invalidated right away (theft detection).
+The refresh token is **rotated**: each call to `/refresh` invalidates the old token and issues a new pair. If an already revoked token is reused, the whole session is invalidated right away (theft detection). Within 10 seconds of its rotation a reused token is only refused: two tabs share the cookie and may refresh at the same time.
 
 ### Guest sessions
 

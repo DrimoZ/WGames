@@ -23,6 +23,9 @@ export type RegisterResult = LoginResult;
 // Guests get a long-lived access token and no refresh token: there is no real identity to protect.
 const GUEST_ACCESS_TOKEN_TTL_SECONDS = 60 * 60 * 24 * 7;
 
+// Kept short: during this window a reused token no longer revokes its family.
+const REUSE_GRACE_MS = 10_000;
+
 class AuthService {
 
     private constructor() {}
@@ -142,7 +145,10 @@ class AuthService {
         if (!tokenRow) throw AuthError.invalidToken();
 
         if (tokenRow.revoked_at !== null) {
-            await refreshTokenRepository.revokeFamilyById(tokenRow.family_id);
+            // Another tab sharing the cookie may have rotated it a moment ago: refused, but not a theft.
+            if (Date.now() - tokenRow.revoked_at.getTime() > REUSE_GRACE_MS) {
+                await refreshTokenRepository.revokeFamilyById(tokenRow.family_id);
+            }
             throw AuthError.invalidToken();
         }
 

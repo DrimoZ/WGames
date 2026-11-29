@@ -117,6 +117,29 @@ describe("auth", () => {
         assert.equal((await stale.call("POST", "/auth/refresh")).status, 401);
     });
 
+    it("keeps the session when another tab reuses the token it just rotated", async () => {
+        const otherTab = new Player();
+        otherTab.setCookie("rt", player.cookie("rt")!);
+        assert.equal((await player.call("POST", "/auth/refresh")).status, 200);
+
+        assert.equal((await otherTab.call("POST", "/auth/refresh")).status, 401);
+        assert.equal((await player.call("POST", "/auth/refresh")).status, 200);
+    });
+
+    it("ends the whole session when an old token comes back later", async () => {
+        const thief = new Player();
+        thief.setCookie("rt", player.cookie("rt")!);
+        assert.equal((await player.call("POST", "/auth/refresh")).status, 200);
+        await db.query(
+            `UPDATE refresh_tokens SET revoked_at = NOW() - INTERVAL '1 minute'
+             WHERE revoked_at IS NOT NULL AND user_id = (SELECT id FROM users WHERE email = $1)`,
+            [email],
+        );
+
+        assert.equal((await thief.call("POST", "/auth/refresh")).status, 401);
+        assert.equal((await player.call("POST", "/auth/refresh")).status, 401);
+    });
+
     it("revokes the refresh token on logout, server side", async () => {
         const device = new Player();
         await device.call("POST", "/auth/login", { email, password });
