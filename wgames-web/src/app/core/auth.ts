@@ -69,6 +69,32 @@ export class Auth {
     this.close();
   }
 
+  /** A new email also needs the password, and signs every device out, this one included. */
+  async updateProfile(changes: {
+    displayName?: string;
+    email?: string;
+    currentPassword?: string;
+  }): Promise<void> {
+    this.user.set(await send(this.http.patch<ReturnDto<UserDto>>(apiUrl('/users/me'), changes)));
+  }
+
+  /** Signs every device out, this one included. */
+  async changePassword(currentPassword: string, newPassword: string): Promise<void> {
+    await send(
+      this.http.patch<ReturnDto<unknown>>(apiUrl('/users/me/password'), {
+        currentPassword,
+        newPassword,
+      }),
+    );
+  }
+
+  async deleteAccount(currentPassword: string): Promise<void> {
+    await send(
+      this.http.delete<ReturnDto<unknown>>(apiUrl('/users/me'), { body: { currentPassword } }),
+    );
+    this.close();
+  }
+
   /**
    * New access token from the refresh cookie. Parallel callers share one call: the API rotates the
    * refresh token and treats a second use of the old one as theft.

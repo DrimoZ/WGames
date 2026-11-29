@@ -352,6 +352,42 @@ describe("free and hard games", () => {
     });
 });
 
+describe("history", () => {
+    it("lists an account's finished games, newest first, with the answers", async () => {
+        const player = new Player();
+        const register = await player.call("POST", "/auth/register", {
+            email: uniqueEmail("history"),
+            password: "Correct-Horse-9",
+            displayName: "History E2E",
+        });
+        player.token = register.body.data.accessToken;
+
+        const free = (await player.start("lexiq-free-5")).body.data;
+        await player.call("POST", `/sessions/${free.id}/abandon`);
+        const daily = (await player.start("lexiq-daily-5")).body.data;
+        const answer = await answerOf(daily.id);
+        await player.guess(daily.id, answer);
+        await player.start("lexiq-free-7");
+
+        const history = (await player.call("GET", "/users/me/games")).body.data;
+        assert.deepEqual(history.map((entry: any) => [entry.slug, entry.status, entry.score]), [
+            ["lexiq-daily-5", "won", 1],
+            ["lexiq-free-5", "abandoned", null],
+        ]);
+        assert.equal(history[0].answer, answer);
+        assert.equal(history[0].puzzleNumber, daily.puzzleNumber);
+        assert.equal(history[1].puzzleNumber, null);
+
+        assert.equal((await player.call("GET", "/users/me/games?limit=1")).body.data.length, 1);
+    });
+
+    it("is for accounts only", async () => {
+        const guest = new Player();
+        await guest.start("lexiq-free-5");
+        assert.equal((await guest.call("GET", "/users/me/games")).status, 401);
+    });
+});
+
 describe("languages", () => {
     const player = new Player();
 

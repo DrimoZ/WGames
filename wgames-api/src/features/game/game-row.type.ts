@@ -42,3 +42,14 @@ export type DailyRankRow = {
     rank: number;
     players: number;
 };
+
+export type HistoryRow = {
+    id: string;
+    slug: string;
+    language: Language;
+    status: Exclude<GameSessionStatus, "playing">;
+    score: number | null;
+    puzzle_number: number | null;
+    answer: string;
+    ended_at: Date;
+};

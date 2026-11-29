@@ -12,6 +12,9 @@ import { accountMessage } from './account-error';
     <main>
     <h1 i18n="@@login.title">Sign in</h1>
     <p class="lead" i18n="@@login.lead">Find your stats and streaks on every device.</p>
+    @if (notice) {
+      <wg-notice>{{ notice }}</wg-notice>
+    }
 
     <form (submit)="submit($event)">
       <label>
@@ -46,6 +49,8 @@ export class LoginPage {
   private readonly auth = inject(Auth);
   private readonly router = inject(Router);
 
+  /** Set by the profile page after a change that signed every device out. */
+  protected readonly notice: string | null = history.state?.notice ?? null;
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
 

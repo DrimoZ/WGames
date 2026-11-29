@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import type {
+  GameHistoryEntryDto,
   GameStatsDto,
   Language,
   LeaderboardDto,
@@ -56,6 +57,15 @@ export class GameApi {
       this.http.get<ReturnDto<LeaderboardDto>>(apiUrl(`/games/${slug}/leaderboard`), {
         params: { language },
         withCredentials: true,
+      }),
+    );
+  }
+
+  /** The signed in player's last finished games, newest first. */
+  history(limit = 20): Promise<GameHistoryEntryDto[]> {
+    return send(
+      this.http.get<ReturnDto<GameHistoryEntryDto[]>>(apiUrl('/users/me/games'), {
+        params: { limit },
       }),
     );
   }
