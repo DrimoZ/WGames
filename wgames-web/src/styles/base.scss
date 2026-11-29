@@ -169,3 +169,17 @@ button {
     transition-duration: 1ms !important;
   }
 }
+
+// Between pages: a short cross-fade (the router starts it), none when motion is reduced.
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

@@ -263,6 +263,13 @@
     "notFound.title": "Ce mot n'est pas dans notre liste",
     "notFound.lead": "La page que tu cherches n'existe pas, ou plus.",
     "notFound.home": "Retour aux défis du jour",
-    "notFound.pageTitle": "Page introuvable - WGames"
+    "notFound.pageTitle": "Page introuvable - WGames",
+    "welcome.title": "Un mot par jour, six essais pour le trouver",
+    "welcome.lead": "Après chaque essai, chaque lettre reçoit une marque :",
+    "welcome.correct": "bien placée",
+    "welcome.present": "dans le mot, ailleurs",
+    "welcome.absent": "absente du mot",
+    "welcome.close": "J'ai compris",
+    "state.loading": "Chargement…"
   }
 }

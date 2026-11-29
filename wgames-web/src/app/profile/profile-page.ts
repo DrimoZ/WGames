@@ -26,6 +26,7 @@ import { StreakBadges } from '../game/streak-badges';
 import { Button } from '../ui/button/button';
 import { Circled } from '../ui/circled/circled';
 import { Notice } from '../ui/notice/notice';
+import { Skeleton } from '../ui/skeleton/skeleton';
 
 type Form = 'name' | 'email' | 'password' | 'delete';
 
@@ -44,7 +45,7 @@ const parisKey = (date = new Date()) =>
 
 @Component({
   selector: 'wg-profile-page',
-  imports: [Button, Circled, GameStats, NgTemplateOutlet, Notice, RouterLink, StreakBadges],
+  imports: [Button, Circled, GameStats, NgTemplateOutlet, Notice, RouterLink, Skeleton, StreakBadges],
   templateUrl: './profile-page.html',
   styleUrl: './profile-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

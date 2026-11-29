@@ -115,6 +115,8 @@
           <p class="players muted">{{ playersText(board.players) }}</p>
         </div>
       }
+    } @else {
+      <wg-skeleton [count]="5" />
     }
   </section>
 </main>

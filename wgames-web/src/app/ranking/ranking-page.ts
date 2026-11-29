@@ -16,12 +16,13 @@ import { messageFor } from '../game/game-view';
 import { modeName } from '../game/modes';
 import { Button } from '../ui/button/button';
 import { Notice } from '../ui/notice/notice';
+import { Skeleton } from '../ui/skeleton/skeleton';
 
 const DAILY_SLUGS = ['lexiq-daily-5', 'lexiq-daily-7'];
 
 @Component({
   selector: 'wg-ranking-page',
-  imports: [Button, Notice, RouterLink],
+  imports: [Button, Notice, RouterLink, Skeleton],
   templateUrl: './ranking-page.html',
   styleUrl: './ranking-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
