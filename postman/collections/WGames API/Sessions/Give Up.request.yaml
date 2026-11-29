@@ -1,8 +1,8 @@
 $kind: http-request
-name: Get My Game Stats
-method: GET
-url: '{{baseUrl}}/api/v1/games/stats'
-order: 1600
+name: Give Up
+method: POST
+url: '{{baseUrl}}/api/v1/sessions/{{sessionId}}/abandon'
+order: 1200
 auth:
   type: bearer
   credentials:

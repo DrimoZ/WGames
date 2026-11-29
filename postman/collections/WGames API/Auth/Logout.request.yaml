@@ -3,12 +3,4 @@ name: Logout
 method: POST
 url: '{{baseUrl}}/api/v1/auth/logout'
 order: 4000
-headers:
-  - key: Content-Type
-    value: application/json
-body:
-  type: json
-  content: |-
-    {
-      "refreshToken": "{{refreshToken}}"
-    }
+description: Reads the rt cookie set by login or register, Postman sends it on its own.
