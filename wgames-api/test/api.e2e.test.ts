@@ -388,6 +388,35 @@ describe("bad input", () => {
 });
 
 // Last: it uses up the guess budget of this IP for a minute.
+describe("shared results", () => {
+    it("serve a link preview with the score and an image of the marks, then send people to the game", async () => {
+        const response = await fetch(`${API}/share/lexiq-daily-5?n=42&lang=fr&g=00102.02202.22222`);
+        assert.equal(response.status, 200);
+        const html = await response.text();
+
+        assert.match(html, /<meta property="og:title" content="Lexiq #42 \(FR\) 3\/6">/);
+        assert.match(html, /<meta property="og:image" content="http:\/\/[^"]+\/api\/v1\/share\/image\.png\?g=00102\.02202\.22222">/);
+        assert.match(html, /http-equiv="refresh" content="0;url=[^"]+\/play\/lexiq-daily-5\?lang=fr"/);
+
+        const image = await fetch(`${API}/share/image.png?g=00102.02202.22222`);
+        assert.equal(image.headers.get("content-type"), "image/png");
+        assert.equal((await image.arrayBuffer()).byteLength > 1000, true);
+    });
+
+    it("score a grid that does not end on the word as lost", async () => {
+        const html = await (await fetch(`${API}/share/lexiq-free-5?lang=en&g=00102.02202`)).text();
+        assert.match(html, /content="Lexiq \(EN\) X\/6"/);
+    });
+
+    it("refuse anything that is not a grid of marks", async () => {
+        for (const query of ["lang=fr&g=%3Cscript%3E", "lang=xx&g=22222", "lang=fr"]) {
+            assert.equal((await fetch(`${API}/share/lexiq-daily-5?${query}`)).status, 404, query);
+        }
+        assert.equal((await fetch(`${API}/share/image.png?g=abc`)).status, 404);
+        assert.equal((await fetch(`${API}/share/no-such-game?lang=fr&g=22222`)).status, 404);
+    });
+});
+
 describe("rate limit", () => {
     it("stops guesses from one IP before 60 a minute", async () => {
         const player = new Player();

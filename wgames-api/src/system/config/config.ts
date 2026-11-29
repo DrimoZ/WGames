@@ -110,6 +110,8 @@ function parseNodeEnv(raw: string | undefined): NodeEnvEnum {
 }
 
 function parseApiConfig(): ApiConfig {
+    const cors = parseCorsConfig();
+
     return {
         port: parseInteger({
             raw: process.env.API_PORT ?? process.env.PORT,
@@ -118,7 +120,9 @@ function parseApiConfig(): ApiConfig {
             min: 1,
             max: 65535,
         }),
-        cors: parseCorsConfig(),
+        // The front is the first allowed origin unless said otherwise.
+        webUrl: (process.env.WEB_URL?.trim() || cors.allowedOrigins[0] || "http://localhost:4200").replace(/\/$/, ""),
+        cors,
         rateLimit: {
             windowMs: parseInteger({
                 raw: process.env.RATE_LIMIT_WINDOW_MS,
