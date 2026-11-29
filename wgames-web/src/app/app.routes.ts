@@ -48,4 +48,9 @@ export const routes: Routes = [
     title: () => $localize`:@@credits.pageTitle:Credits - WGames`,
     loadComponent: () => import('./credits/credits-page').then((m) => m.CreditsPage),
   },
+  {
+    path: '**',
+    title: () => $localize`:@@notFound.pageTitle:Page not found - WGames`,
+    loadComponent: () => import('./not-found/not-found-page').then((m) => m.NotFoundPage),
+  },
 ];

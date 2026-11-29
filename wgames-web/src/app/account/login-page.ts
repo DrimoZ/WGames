@@ -4,42 +4,46 @@ import { Auth } from '../core/auth';
 import { Button } from '../ui/button/button';
 import { Notice } from '../ui/notice/notice';
 import { accountMessage } from './account-error';
+import { AccountShowcase } from './account-showcase';
 
 @Component({
   selector: 'wg-login-page',
-  imports: [Button, Notice, RouterLink],
+  imports: [AccountShowcase, Button, Notice, RouterLink],
   template: `
     <main>
-    <h1 i18n="@@login.title">Sign in</h1>
-    <p class="lead" i18n="@@login.lead">Find your stats and streaks on every device.</p>
-    @if (notice) {
-      <wg-notice>{{ notice }}</wg-notice>
-    }
+      <div class="form-side">
+        <h1 i18n="@@login.title">Sign in</h1>
+        <p class="lead" i18n="@@login.lead">Find your stats and streaks on every device.</p>
+        @if (notice) {
+          <wg-notice>{{ notice }}</wg-notice>
+        }
 
-    <form (submit)="submit($event)">
-      <label>
-        <span i18n="@@account.email">Email</span>
-        <input name="email" type="email" autocomplete="email" required />
-      </label>
-      <label>
-        <span i18n="@@account.password">Password</span>
-        <input name="password" type="password" autocomplete="current-password" required />
-      </label>
+        <form (submit)="submit($event)">
+          <label>
+            <span i18n="@@account.email">Email</span>
+            <input name="email" type="email" autocomplete="email" required />
+          </label>
+          <label>
+            <span i18n="@@account.password">Password</span>
+            <input name="password" type="password" autocomplete="current-password" required />
+          </label>
 
-      @if (error(); as message) {
-        <wg-notice tone="error">{{ message }}</wg-notice>
-      }
+          @if (error(); as message) {
+            <wg-notice tone="error">{{ message }}</wg-notice>
+          }
 
-      <button wgButton variant="primary" type="submit" [disabled]="busy()" i18n="@@login.submit">
-        Sign in
-      </button>
-    </form>
+          <button wgButton variant="primary" type="submit" [disabled]="busy()" i18n="@@login.submit">
+            Sign in
+          </button>
+        </form>
 
-    <p>
-      <span i18n="@@login.noAccount">No account yet?</span>
-      {{ ' ' }}
-      <a routerLink="/register" i18n="@@login.register">Create one</a>
-    </p>
+        <p>
+          <span i18n="@@login.noAccount">No account yet?</span>
+          {{ ' ' }}
+          <a routerLink="/register" i18n="@@login.register">Create one</a>
+        </p>
+      </div>
+      <wg-account-showcase />
     </main>
   `,
   styleUrl: './account-page.scss',

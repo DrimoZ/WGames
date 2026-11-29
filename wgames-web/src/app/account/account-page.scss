@@ -1,13 +1,30 @@
-// Shared by the sign in and create account pages.
-:host {
-  display: block;
-  max-inline-size: 26rem;
+// Shared by the sign in and create account pages: the form, and beside it on desktop what an account keeps.
+main {
+  display: grid;
+  gap: var(--space-8);
+  align-items: center;
+  max-inline-size: 64rem;
   margin-inline: auto;
-  padding: var(--space-6) var(--page-gutter) var(--space-8);
+  padding: var(--space-8) var(--page-gutter) var(--space-12);
+}
+
+.form-side {
+  inline-size: 100%;
+  max-inline-size: 26rem;
+  justify-self: center;
+}
+
+@media (min-width: 48rem) {
+  main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-12);
+    min-block-size: calc(100dvh - var(--bar-height, 0px) - var(--space-8));
+  }
 }
 
 h1 {
   margin-block: 0 var(--space-2);
+  font-size: clamp(var(--text-2xl), 5vw, 3rem);
 }
 
 .lead {
