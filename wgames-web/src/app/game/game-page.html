@@ -80,6 +80,10 @@
           />
         }
 
+        @if (leaderboard(); as ranking) {
+          <wg-daily-ranking [leaderboard]="ranking" [signedIn]="auth.user() !== null" />
+        }
+
         <div class="actions">
           @if (current.status !== 'abandoned') {
             <button

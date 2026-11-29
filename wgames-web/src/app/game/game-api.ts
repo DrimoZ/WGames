@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import type { GameStatsDto, Language, ReturnDto, LexiqSessionDto } from '@wgames/shared';
+import type { GameStatsDto, Language, LeaderboardDto, ReturnDto, LexiqSessionDto } from '@wgames/shared';
 import { apiUrl, send } from '../core/api';
 
 @Injectable({ providedIn: 'root' })
@@ -39,6 +39,15 @@ export class GameApi {
   stats(slug: string, language: Language): Promise<GameStatsDto> {
     return send(
       this.http.get<ReturnDto<GameStatsDto>>(apiUrl(`/games/${slug}/stats`), {
+        params: { language },
+        withCredentials: true,
+      }),
+    );
+  }
+
+  leaderboard(slug: string, language: Language): Promise<LeaderboardDto> {
+    return send(
+      this.http.get<ReturnDto<LeaderboardDto>>(apiUrl(`/games/${slug}/leaderboard`), {
         params: { language },
         withCredentials: true,
       }),

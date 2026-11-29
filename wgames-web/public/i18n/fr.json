@@ -83,6 +83,12 @@
     "settings.themeLight": "Clair",
     "settings.themeDark": "Sombre",
     "settings.highContrast": "Contraste élevé",
-    "settings.close": "Fermer"
+    "settings.close": "Fermer",
+    "ranking.title": "Classement du jour",
+    "ranking.you": "(toi)",
+    "ranking.score": "{$INTERPOLATION} essais",
+    "ranking.players": "{$INTERPOLATION} joueurs classés aujourd'hui",
+    "ranking.empty": "Aucun compte n'a encore trouvé le mot du jour.",
+    "ranking.join": "Crée un compte pour apparaître au classement"
   }
 }
