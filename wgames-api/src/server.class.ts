@@ -2,32 +2,23 @@ import os from "os";
 import { setTimeout as delay } from "timers/promises";
 import { environmentConfigService } from "./system/config/environment.config.service";
 import { loggerService } from "./system/logger/logger.service";
-import { metricsService } from "./system/metrics/metrics.service";
 import { heartbeatService } from "./system/heartbeat/heartbeat.service";
 import { databaseService } from "./system/database/database.service";
-import { runtimeService } from "./system/runtime/runtime.service";
 import { apiService } from "./api/api.service";
-
-type ProcessHandlersOptions = {
-    onShutdownSignal: (signal: NodeJS.Signals) => Promise<void>;
-    onFatalError: (error: unknown) => Promise<void>;
-};
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
 
+// PostgreSQL may still be starting next to the API: about 2.5 minutes of retries, then the process exits.
+const DATABASE_ATTEMPTS = 5;
+const DATABASE_FIRST_DELAY_MS = 5_000;
+
 class WGamesServer {
-
-    public readonly version: string = "1.0.0";
-
     private _hasStarted = false;
     private _isShuttingDown = false;
 
-    private readonly _startTime: Date = new Date();
-    
-    private constructor() {}
-
     /**
-     * Validates the environment, then starts every service. Call it once at startup.
+     * Validates the environment, then starts the database and the API. Call it once at startup.
+     * Exits the process when they cannot start: the host restarts it.
      */
     public async start(): Promise<void> {
         if (this._hasStarted) {
@@ -37,42 +28,11 @@ class WGamesServer {
 
         try {
             environmentConfigService.ensureHasValidConfiguration();
+            this._logSystemInformation();
+            this._registerProcessHandlers();
 
-            metricsService.configure({
-                snapshotIntervalMs: 3_600_000,
-                maxSnapshotsInMemory: 720, // 30 days of hourly snapshots
-                maxLifecycleEvents: 1000,
-                // onSnapshot: async (snapshot) => await db.metrics.insert(snapshot),
-            });
-
-            this.logSystemInformation();
-
-            this._registerProcessHandlers({
-                onShutdownSignal: async signal => {
-                    await this._shutdown(`Received ${signal}`);
-                    process.exit(0);
-                },
-                onFatalError: async error => {
-                    await this._shutdown("Fatal runtime error", error);
-                    process.exit(1);
-                },
-            });
-
-            await runtimeService.startWithRecovery(databaseService, {
-                targetId: "database",
-                maxRestartAttempts: 5,
-                restartDelayMs: 30_000,
-                restartDelayGrowthFactor: 2.5,
-                periodicRetry: 60_000 * 60 * 4
-            });
-
-            await runtimeService.startWithRecovery(apiService, {
-                targetId: "api",
-                maxRestartAttempts: 3,
-                restartDelayMs: 10_000,
-                restartDelayGrowthFactor: 1,
-                periodicRetry: 60_000 * 60
-            });
+            await this._startDatabase();
+            await apiService.start();
 
             this._hasStarted = true;
             loggerService.info("WGames API server started successfully", "Main");
@@ -82,7 +42,21 @@ class WGamesServer {
         }
     }
 
-    public logSystemInformation(): void {
+    private async _startDatabase(): Promise<void> {
+        for (let attempt = 1; ; attempt++) {
+            try {
+                await databaseService.start();
+                return;
+            } catch (error) {
+                if (attempt >= DATABASE_ATTEMPTS) throw error;
+                const wait = DATABASE_FIRST_DELAY_MS * 2 ** (attempt - 1);
+                loggerService.warn(`Database not ready (attempt ${attempt}/${DATABASE_ATTEMPTS}), retrying in ${wait / 1000}s.`, "Main");
+                await delay(wait);
+            }
+        }
+    }
+
+    private _logSystemInformation(): void {
         loggerService.info("========================================", "System");
         loggerService.info(`Hostname: ${os.hostname()}`, "System");
         loggerService.info(`Operating System: ${os.platform()} ${os.release()}`, "System");
@@ -94,25 +68,23 @@ class WGamesServer {
         loggerService.info("========================================", "System");
     }
 
-    private _registerProcessHandlers ({ onShutdownSignal, onFatalError }: ProcessHandlersOptions): void {
-        loggerService.info("Registering process handlers...", "Process");
+    private _registerProcessHandlers(): void {
+        const stop = async (reason: string, code: number, error?: unknown) => {
+            await this._shutdown(reason, error);
+            process.exit(code);
+        };
 
-        process.on("SIGTERM", () => {
-            void onShutdownSignal("SIGTERM");
-        });
-
-        process.on("SIGINT", () => {
-            void onShutdownSignal("SIGINT");
-        });
+        process.on("SIGTERM", () => void stop("Received SIGTERM", 0));
+        process.on("SIGINT", () => void stop("Received SIGINT", 0));
 
         process.on("uncaughtException", error => {
             loggerService.error("Uncaught Exception", error, "Process");
-            void onFatalError(error);
+            void stop("Fatal runtime error", 1, error);
         });
 
         process.on("unhandledRejection", reason => {
             loggerService.error("Unhandled Rejection", reason, "Process");
-            void onFatalError(reason);
+            void stop("Fatal runtime error", 1, reason);
         });
     }
 
@@ -137,33 +109,17 @@ class WGamesServer {
         killTimer.unref();
 
         try {
-            await metricsService.flushSnapshot();
-
             await apiService.stop();
-            runtimeService.cancelPeriodicRetry("api");
-
             await databaseService.stop();
-            runtimeService.cancelPeriodicRetry("database");
-
-            await heartbeatService.clearAllTasks();
+            heartbeatService.clearAllTasks();
         } catch (stopError) {
             loggerService.error("Error during shutdown sequence.", stopError, "Main");
         } finally {
             clearTimeout(killTimer);
         }
 
-        loggerService.info(`Graceful shutdown completed. Uptime: ${metricsService.appUptimeSeconds}s`, "Main");
-    }
-
-    private static _instance: WGamesServer;
-
-    public static getInstance(): WGamesServer {
-        if (!WGamesServer._instance) {
-            WGamesServer._instance = new WGamesServer();
-        }
-        
-        return WGamesServer._instance;
+        loggerService.info(`Graceful shutdown completed. Uptime: ${Math.round(process.uptime())}s`, "Main");
     }
 }
 
-export const wGamesServer = WGamesServer.getInstance();
+export const wGamesServer = new WGamesServer();

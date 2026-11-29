@@ -9,9 +9,6 @@ import type {
 } from "./util/user-row.type";
 
 class UserRepository {
-
-    protected constructor() {}
-
     public async createGuest(record: { email: string; displayName: string; role: UserRoleEnum; }): Promise<PublicUserRow> {
         const result = await databaseService.query<PublicUserRow>(
             `INSERT INTO users (email, display_name, password_hash, role)
@@ -177,16 +174,6 @@ class UserRepository {
         );
         return (result.rowCount ?? 0) > 0;
     }
-
-    private static _instance: UserRepository;
-
-    public static getInstance(): UserRepository {
-        if (!UserRepository._instance) {
-            UserRepository._instance = new UserRepository();
-        }
-        
-        return UserRepository._instance;
-    }
 }
 
-export const userRepository = UserRepository.getInstance();
+export const userRepository = new UserRepository();

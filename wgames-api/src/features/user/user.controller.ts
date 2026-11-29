@@ -6,9 +6,6 @@ import { apiResponseBuilder } from "../../api/util/response-builder.class";
 import { getRequestId } from "../../api/util/request.id.util";
 
 class UsersController {
-
-    protected constructor() {}
-
     public getMe = async (req: HttpRequest, res: HttpResponse, next: HttpNext): Promise<void> => {
         try {
             const { sub } = getAuthUser(req);
@@ -169,16 +166,6 @@ class UsersController {
             offset: typeof rawOffset === "string" ? parseInt(rawOffset, 10) || undefined : undefined,
         };
     }
-
-    private static _instance: UsersController;
-
-    public static getInstance(): UsersController {
-        if (!UsersController._instance) {
-            UsersController._instance = new UsersController();
-        }
-        
-        return UsersController._instance;
-    }
 }
 
-export const usersController = UsersController.getInstance();
+export const usersController = new UsersController();

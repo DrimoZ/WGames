@@ -10,9 +10,6 @@ import { resolveClientIp } from "../util/client-ip.function";
 import { apiResponseBuilder } from "../util/response-builder.class";
 
 class SecurityMiddlewareFactory {
-
-    private constructor() {}
-
     public requestId() {
         return (req: HttpRequest, res: HttpResponse, next: HttpNext): void => {
             const { id, source } = idService.resolve(req.headers["x-request-id"] as string | undefined);
@@ -131,15 +128,6 @@ class SecurityMiddlewareFactory {
             ),
         ];
     }
-
-    private static _instance: SecurityMiddlewareFactory;
-
-    public static getInstance(): SecurityMiddlewareFactory {
-        if (!SecurityMiddlewareFactory._instance) {
-            SecurityMiddlewareFactory._instance = new SecurityMiddlewareFactory();
-        }
-        return SecurityMiddlewareFactory._instance;
-    }
 }
 
-export const securityMiddlewareFactory = SecurityMiddlewareFactory.getInstance();
+export const securityMiddlewareFactory = new SecurityMiddlewareFactory();

@@ -1,9 +1,6 @@
 import { databaseService } from "../../../system/database/database.service";
 
 class WordRepository {
-
-    protected constructor() {}
-
     /** @param word normalized, as stored: uppercase without accents. */
     public async exists(language: string, word: string): Promise<boolean> {
         const result = await databaseService.query(
@@ -23,15 +20,6 @@ class WordRepository {
         );
         return result.rows[0]?.word ?? null;
     }
-
-    private static _instance: WordRepository;
-
-    public static getInstance(): WordRepository {
-        if (!WordRepository._instance) {
-            WordRepository._instance = new WordRepository();
-        }
-        return WordRepository._instance;
-    }
 }
 
-export const wordRepository = WordRepository.getInstance();
+export const wordRepository = new WordRepository();

@@ -15,9 +15,6 @@ export type ScheduleResult = {
 };
 
 class DailyWordRepository {
-
-    protected constructor() {}
-
     /** @returns null when no word is scheduled for that day. */
     public async findForDate(language: string, length: number, dateKey: string): Promise<DailyWord | null> {
         const result = await databaseService.query<DailyWord>(
@@ -86,15 +83,6 @@ class DailyWordRepository {
 
         return results;
     }
-
-    private static _instance: DailyWordRepository;
-
-    public static getInstance(): DailyWordRepository {
-        if (!DailyWordRepository._instance) {
-            DailyWordRepository._instance = new DailyWordRepository();
-        }
-        return DailyWordRepository._instance;
-    }
 }
 
-export const dailyWordRepository = DailyWordRepository.getInstance();
+export const dailyWordRepository = new DailyWordRepository();

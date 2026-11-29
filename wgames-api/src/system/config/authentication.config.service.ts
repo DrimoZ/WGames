@@ -1,13 +1,11 @@
 import { AuthenticationConfig, parseInteger } from "@wgames/shared";
 import { loggerService } from "../logger/logger.service";
-import { timerService } from "../timer/timer.service";
 import { configService } from "./config.service";
 
 class AuthenticationServiceConfig {
-
     private _authConfig: AuthenticationConfig = undefined as unknown as AuthenticationConfig;
 
-    protected constructor() {
+    constructor() {
         this._loadConfig();
     }
 
@@ -16,7 +14,6 @@ class AuthenticationServiceConfig {
     }
 
     private _loadConfig(): void {
-        const timerId = timerService.start("authentication-config-load");
         loggerService.info('[AUTHENTICATION] Loading started', "CONFIG");
 
         configService.ensureStarted();
@@ -75,18 +72,7 @@ class AuthenticationServiceConfig {
             }),
         } as AuthenticationConfig;
 
-        const result = timerService.end(timerId);
-        loggerService.info(`[AUTHENTICATION] Successfully loaded in ${result?.formatted}`, "CONFIG");
-    }
-
-    private static _instance: AuthenticationServiceConfig;
-
-    public static getInstance(): AuthenticationServiceConfig {
-        if (!AuthenticationServiceConfig._instance) {
-            AuthenticationServiceConfig._instance = new AuthenticationServiceConfig();
-        }
-        
-        return AuthenticationServiceConfig._instance;
+        loggerService.info(`[AUTHENTICATION] Loaded`, "CONFIG");
     }
 
     public get authenticationConfig(): AuthenticationConfig {
@@ -97,4 +83,4 @@ class AuthenticationServiceConfig {
     }
 }
 
-export const authenticationConfigService = AuthenticationServiceConfig.getInstance();
+export const authenticationConfigService = new AuthenticationServiceConfig();

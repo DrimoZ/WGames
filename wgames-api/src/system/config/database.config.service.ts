@@ -1,14 +1,12 @@
 import { DatabaseConfig, DatabaseProfile, DatabaseTarget, parseBoolean, parseInteger } from "@wgames/shared";
 import { loggerService } from "../logger/logger.service";
-import { timerService } from "../timer/timer.service";
 import { environmentConfigService } from "./environment.config.service";
 import { configService } from "./config.service";
 
 class DatabaseConfigService {
-
     private _databaseConfig: DatabaseConfig = undefined as unknown as DatabaseConfig;
 
-    protected constructor() {
+    constructor() {
         this._loadConfig();
     }
 
@@ -29,7 +27,6 @@ class DatabaseConfigService {
     }
 
     private _loadConfig(): void {
-        const timerId = timerService.start("database-config-load");
         loggerService.info('[DATABASE] Loading started', "CONFIG");
 
         configService.ensureStarted();
@@ -139,8 +136,7 @@ class DatabaseConfigService {
             }),
         } as DatabaseConfig;
 
-        const result = timerService.end(timerId);
-        loggerService.info(`[DATABASE] Successfully loaded in ${result?.formatted}`, "CONFIG");
+        loggerService.info(`[DATABASE] Loaded`, "CONFIG");
     }
 
     private _parseDatabaseProfile(): DatabaseProfile {
@@ -189,16 +185,6 @@ class DatabaseConfigService {
         return { target, label, url };
     }
 
-    private static _instance: DatabaseConfigService;
-
-    public static getInstance(): DatabaseConfigService {
-        if (!DatabaseConfigService._instance) {
-            DatabaseConfigService._instance = new DatabaseConfigService();
-        }
-        
-        return DatabaseConfigService._instance;
-    }
-
     public get databaseConfig(): DatabaseConfig {
         if (!this._databaseConfig) {
             this._loadConfig();
@@ -207,4 +193,4 @@ class DatabaseConfigService {
     }
 }
 
-export const databaseConfigService = DatabaseConfigService.getInstance();
+export const databaseConfigService = new DatabaseConfigService();

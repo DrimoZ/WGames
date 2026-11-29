@@ -15,9 +15,6 @@ export class MigrationError extends Error {
 }
 
 class MigrationService {
-
-    protected constructor() {}
-
     public async migrateUp(): Promise<void> {
         const dbConfig = environmentConfigService.databaseConfig;
 
@@ -64,16 +61,6 @@ class MigrationService {
 
         loggerService.info(`Migrations applied on profile: ${profile.label}`, 'Migration');
     }
-
-    private static _instance: MigrationService;
-
-    public static getInstance(): MigrationService {
-        if (!MigrationService._instance) {
-            MigrationService._instance = new MigrationService();
-        }
-
-        return MigrationService._instance;
-    }
 }
 
-export const migrationService = MigrationService.getInstance();
+export const migrationService = new MigrationService();

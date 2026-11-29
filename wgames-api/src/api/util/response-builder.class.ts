@@ -1,11 +1,7 @@
 import { ApiErrorItemDto, ApiMetaDto, ReturnDto } from "@wgames/shared";
-import { metricsService } from '../../system/metrics/metrics.service'
 
 const API_VERSION = "0.0.1";
 class ApiResponseBuilder {
-
-    private constructor() {}
-
     public success<TData>(data: TData, requestId?: string): ReturnDto<TData> {
         return {
             status: "success",
@@ -38,19 +34,9 @@ class ApiResponseBuilder {
             timestamp: new Date().toISOString(),
             requestId,
             version: API_VERSION,
-            uptimeSeconds: metricsService.appUptimeSeconds,
+            uptimeSeconds: Math.round(process.uptime()),
         };
-    }
-
-    private static _instance: ApiResponseBuilder;
-
-    public static getInstance(): ApiResponseBuilder {
-        if (!ApiResponseBuilder._instance) {
-            ApiResponseBuilder._instance = new ApiResponseBuilder();
-        }
-        
-        return ApiResponseBuilder._instance;
     }
 }
 
-export const apiResponseBuilder = ApiResponseBuilder.getInstance();
+export const apiResponseBuilder = new ApiResponseBuilder();

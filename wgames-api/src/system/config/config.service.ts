@@ -2,12 +2,11 @@ import { NodeEnvEnum } from "@wgames/shared";
 import { config as dotEnvConfig } from 'dotenv';
 
 class ConfigService {
-
     private _dotenvLoaded = false;
     private _nodeEnv = NodeEnvEnum.DEV;
     private _initialized = false;
 
-    protected constructor() {
+    constructor() {
         this._initialize();
     }
 
@@ -70,16 +69,6 @@ class ConfigService {
         return nodeEnv;
     }
 
-    private static _instance: ConfigService;
-
-    public static getInstance(): ConfigService {
-        if (!ConfigService._instance) {
-            ConfigService._instance = new ConfigService();
-        }
-        
-        return ConfigService._instance;
-    }
-
     public get dotenvLoaded(): boolean {
         return this._dotenvLoaded;
     }
@@ -89,4 +78,4 @@ class ConfigService {
     }
 }
 
-export const configService = ConfigService.getInstance();
+export const configService = new ConfigService();

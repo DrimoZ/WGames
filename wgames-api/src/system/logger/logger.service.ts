@@ -3,7 +3,6 @@ import { configService } from "../config/config.service";
 
 class LoggerService {
     
-    protected constructor() {}
 
     public info(message: string, context?: string): void {
         console.log(
@@ -48,16 +47,6 @@ class LoggerService {
 
         return `[${timestamp}] [${level}]${context ? ` [${context}]` : ""} ${message}`;
     }
-
-    private static _instance: LoggerService;
-
-    public static getInstance(): LoggerService {
-        if (!LoggerService._instance) {
-            LoggerService._instance = new LoggerService();
-        }
-
-        return LoggerService._instance;
-    }
 }
 
-export const loggerService = LoggerService.getInstance();
+export const loggerService = new LoggerService();

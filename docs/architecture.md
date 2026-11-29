@@ -39,13 +39,13 @@ wgames-api/
 │   ├── features/
 │   │   ├── game/            games, sessions, stats; one folder per engine (lexiq/)
 │   │   └── user/            users, auth (tokens, refresh tokens, guests)
-│   └── system/              config, database, migrations, logger, heartbeat (scheduled tasks), metrics
+│   └── system/              config, database, migrations, logger, heartbeat (scheduled tasks)
 ├── scripts/                 word list build and import, daily word scheduling
 ├── data/words/{fr,en}/      word lists, built from the sources named in the credits
 └── test/                    end-to-end tests against a running API
 ```
 
-Classes are singletons exported as instances (`gameRepository`, `authService`...). A feature has a controller (HTTP in and out), a service (rules) and a repository (SQL).
+Each class is created once and exported as an instance (`gameRepository`, `authService`...). A feature has a controller (HTTP in and out), a service (rules) and a repository (SQL).
 
 ### A request
 

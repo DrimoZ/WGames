@@ -1,6 +1,5 @@
 import { ApiConfig, TrustedProxy, parseInteger } from "@wgames/shared";
 import { loggerService } from "../logger/logger.service";
-import { timerService } from "../timer/timer.service";
 import { configService } from "./config.service";
 
 const ENV = {
@@ -19,10 +18,7 @@ const IPV4_PATTERN = /^(\d{1,3}\.){3}\d{1,3}$/;
 const CIDR_PATTERN = /^(\d{1,3}\.){3}\d{1,3}\/\d{1,2}$/;
 
 class ApiServerConfigService {
-
     private _apiConfig: ApiConfig | undefined = undefined;
-
-    protected constructor() {}
 
     /**
      * Drops the cached config so the next read uses the current environment. Meant for dev and tests.
@@ -33,7 +29,6 @@ class ApiServerConfigService {
     }
 
     private _loadConfig(): ApiConfig {
-        const timerId = timerService.start("api-config-load");
         loggerService.info("[API] Loading started", "CONFIG");
 
         configService.ensureStarted();
@@ -55,8 +50,7 @@ class ApiServerConfigService {
             rateLimit,
         };
 
-        const result = timerService.end(timerId);
-        loggerService.info(`[API] Successfully loaded in ${result?.formatted}`, "CONFIG");
+        loggerService.info(`[API] Loaded`, "CONFIG");
 
         return config;
     }
@@ -240,15 +234,6 @@ class ApiServerConfigService {
         return cleaned;
     }
 
-    private static _instance: ApiServerConfigService;
-
-    public static getInstance(): ApiServerConfigService {
-        if (!ApiServerConfigService._instance) {
-            ApiServerConfigService._instance = new ApiServerConfigService();
-        }
-        return ApiServerConfigService._instance;
-    }
-
     public get apiConfig(): ApiConfig {
         if (!this._apiConfig) {
             this._apiConfig = this._loadConfig();
@@ -257,4 +242,4 @@ class ApiServerConfigService {
     }
 }
 
-export const apiServerConfigService = ApiServerConfigService.getInstance();
+export const apiServerConfigService = new ApiServerConfigService();
