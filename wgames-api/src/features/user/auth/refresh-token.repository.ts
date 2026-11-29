@@ -2,9 +2,6 @@ import { databaseService } from "../../../system/database/database.service";
 import { CreateRefreshTokenRecord, RefreshTokenRow } from "../util/refresh-token-row.type";
 
 class RefreshTokenRepository {
-
-    protected constructor() {}
-
     public async create(record: CreateRefreshTokenRecord): Promise<RefreshTokenRow> {
         const result = await databaseService.query<RefreshTokenRow>(
             `INSERT INTO refresh_tokens (token_hash, user_id, family_id, expires_at)
@@ -74,16 +71,6 @@ class RefreshTokenRepository {
         );
         return result.rowCount ?? 0;
     }
-
-    private static _instance: RefreshTokenRepository;
-
-    public static getInstance(): RefreshTokenRepository {
-        if (!RefreshTokenRepository._instance) {
-            RefreshTokenRepository._instance = new RefreshTokenRepository();
-        }
-        
-        return RefreshTokenRepository._instance;
-    }
 }
 
-export const refreshTokenRepository = RefreshTokenRepository.getInstance();
+export const refreshTokenRepository = new RefreshTokenRepository();

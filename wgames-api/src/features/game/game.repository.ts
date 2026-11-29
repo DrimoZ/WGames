@@ -3,9 +3,6 @@ import type { GameSessionStatus, Language } from "@wgames/shared";
 import type { CreateGameSessionRecord, GameRow, GameSessionRow } from "./game-row.type";
 
 class GameRepository {
-
-    protected constructor() {}
-
     public async findAll(): Promise<GameRow[]> {
         const result = await databaseService.query<GameRow>(
             `SELECT * FROM games WHERE status != 'maintenance' ORDER BY sort_order ASC`,
@@ -123,15 +120,6 @@ class GameRepository {
         );
         return result.rows[0] ?? null;
     }
-
-    private static _instance: GameRepository;
-
-    public static getInstance(): GameRepository {
-        if (!GameRepository._instance) {
-            GameRepository._instance = new GameRepository();
-        }
-        return GameRepository._instance;
-    }
 }
 
-export const gameRepository = GameRepository.getInstance();
+export const gameRepository = new GameRepository();

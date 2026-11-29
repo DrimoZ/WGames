@@ -1,17 +1,14 @@
 import { performance } from 'node:perf_hooks';
 import { Pool, type PoolClient, type QueryResult, type QueryResultRow } from 'pg';
-import { DatabaseStatus, RuntimeTarget } from '@wgames/shared';
+import { DatabaseStatus } from '@wgames/shared';
 import { environmentConfigService } from '../config/environment.config.service.js';
 import { loggerService } from '../logger/logger.service.js';
 import { migrationService } from './migration.service.js';
 import { DatabaseConnectionError, DatabaseQueryError, DatabaseTransactionError, isRetryablePostgresError } from './database.errors.js';
 
-class DatabaseService implements RuntimeTarget {
-
+class DatabaseService {
     private pool: Pool | null = null;
     private status: DatabaseStatus = { connected: false, attempted: false };
-
-    protected constructor() {}
 
     public async start(): Promise<void> {
         if (this.status.connected) return;
@@ -222,16 +219,6 @@ class DatabaseService implements RuntimeTarget {
         const compact = sql.replace(/\s+/g, ' ').trim();
         return compact.length > 500 ? `${compact.slice(0, 497)}...` : compact;
     }
-
-    private static _instance: DatabaseService;
-
-    public static getInstance(): DatabaseService {
-        if (!DatabaseService._instance) {
-            DatabaseService._instance = new DatabaseService();
-        }
-        
-        return DatabaseService._instance;
-    }
 }
 
-export const databaseService = DatabaseService.getInstance();
+export const databaseService = new DatabaseService();

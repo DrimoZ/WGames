@@ -5,9 +5,6 @@ import { isJwtPayload, JwtPayload } from "../../../api/util/authenticated-reques
 import { environmentConfigService } from "../../../system/config/environment.config.service";
 
 class TokenService {
-
-    protected constructor() {}
-
     /**
      * Signs a short-lived HS256 access token. It is never stored server-side.
      */
@@ -76,17 +73,7 @@ class TokenService {
             .update(token)
             .digest("hex");
     }
-
     
-    private static _instance: TokenService;
-
-    public static getInstance(): TokenService {
-        if (!TokenService._instance) {
-            TokenService._instance = new TokenService();
-        }
-        
-        return TokenService._instance;
-    }
 }
 
-export const tokenService = TokenService.getInstance();
+export const tokenService = new TokenService();

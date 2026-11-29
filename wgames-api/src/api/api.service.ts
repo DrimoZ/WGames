@@ -1,4 +1,4 @@
-import { RuntimeTarget, TrustedProxy } from "@wgames/shared";
+import { TrustedProxy } from "@wgames/shared";
 import express, { Express } from "express";
 import { Server } from "http";
 import cookieParser from "cookie-parser";
@@ -30,13 +30,10 @@ async function scheduleDailyWords(): Promise<void> {
     }
 }
 
-class ApiService implements RuntimeTarget {
-
+class ApiService {
     private _app: Express | null = null;
     private _server: Server | null = null;
     private _isShuttingDown = false;
-
-    protected constructor() {}
 
     public async start(): Promise<void> {
         if (this._server) {
@@ -200,15 +197,6 @@ class ApiService implements RuntimeTarget {
             });
         });
     }
-
-    private static _instance: ApiService;
-
-    public static getInstance(): ApiService {
-        if (!ApiService._instance) {
-            ApiService._instance = new ApiService();
-        }
-        return ApiService._instance;
-    }
 }
 
-export const apiService = ApiService.getInstance();
+export const apiService = new ApiService();

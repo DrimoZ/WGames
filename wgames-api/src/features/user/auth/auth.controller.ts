@@ -16,9 +16,6 @@ const REFRESH_COOKIE_OPTIONS = {
 } as const;
 
 class AuthController {
-
-    private constructor() {}
-
     public guest = async (req: HttpRequest, res: HttpResponse, next: HttpNext): Promise<void> => {
         try {
             const { user, accessToken, expiresIn } = await authService.createGuestSession();
@@ -155,19 +152,9 @@ class AuthController {
         }
         return result;
     }
-
-    private static _instance: AuthController;
-
-    public static getInstance(): AuthController {
-        if (!AuthController._instance) {
-            AuthController._instance = new AuthController();
-        }
-        
-        return AuthController._instance;
-    }
 }
 
-export const authController = AuthController.getInstance();
+export const authController = new AuthController();
 
 import { environmentConfigService } from "../../../system/config/environment.config.service";
 import { usersService } from "../user.service";

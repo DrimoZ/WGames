@@ -18,9 +18,6 @@ const SERVICES: Record<GameEngine, BaseGameService> = {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 class GamesController {
-
-    private constructor() {}
-
     public listGames = async (req: HttpRequest, res: HttpResponse, next: HttpNext): Promise<void> => {
         try {
             const rows = await gameRepository.findAll();
@@ -87,15 +84,6 @@ class GamesController {
             res.status(200).json(apiResponseBuilder.success(dto, getRequestId(req)));
         } catch (error) { next(error); }
     };
-
-    private static _instance: GamesController;
-
-    public static getInstance(): GamesController {
-        if (!GamesController._instance) {
-            GamesController._instance = new GamesController();
-        }
-        return GamesController._instance;
-    }
 }
 
 function toGameDto(row: GameRow): GameDto {
@@ -142,4 +130,4 @@ async function findSession(req: HttpRequest): Promise<{ session: GameSessionRow;
     return { session, game: game! };
 }
 
-export const gamesController = GamesController.getInstance();
+export const gamesController = new GamesController();

@@ -10,9 +10,6 @@ const PASSWORD_MIN_LENGTH = 12;
 const PASSWORD_MAX_LENGTH = 128;
 
 class PasswordService {
-
-    protected constructor() {}
-
     public async hashPassword(password: string): Promise<string> {
         this._assertPasswordPolicy(password);
 
@@ -108,18 +105,8 @@ class PasswordService {
             });
         });
     }
-
-    private static _instance: PasswordService;
-
-    public static getInstance(): PasswordService {
-        if (!PasswordService._instance) {
-            PasswordService._instance = new PasswordService();
-        }
-
-        return PasswordService._instance;
-    }
 }
 
-export const passwordService = PasswordService.getInstance();
+export const passwordService = new PasswordService();
 
 import { AppError } from "@wgames/shared";

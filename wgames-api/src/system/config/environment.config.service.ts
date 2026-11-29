@@ -4,15 +4,13 @@ import { authenticationConfigService } from "./authentication.config.service";
 import { databaseConfigService } from "./database.config.service";
 import { configService } from "./config.service";
 import { loggerService } from "../logger/logger.service";
-import { timerService } from "../timer/timer.service";
 
 const JWT_SECRET_PLACEHOLDER = "replace-with-at-least-32-random-characters";
 
 class EnvironmentConfigService {
-
     private _envConfig: EnvironmentConfig = undefined as unknown as EnvironmentConfig;
 
-    protected constructor() {
+    constructor() {
         configService.ensureStarted();
     }
 
@@ -83,7 +81,6 @@ class EnvironmentConfigService {
     }
 
     private _loadConfig(): EnvironmentConfig {
-        const timerId = timerService.start("global-env-config-load");
         loggerService.info("[GLOBAL ENVIRONMENT] Loading started", "CONFIG");
 
         const config: EnvironmentConfig = {
@@ -94,20 +91,9 @@ class EnvironmentConfigService {
             databaseConfig: databaseConfigService.databaseConfig,
         };
 
-        const result = timerService.end(timerId);
-        loggerService.info(`[GLOBAL ENVIRONMENT] Successfully loaded in ${result?.formatted}`, "CONFIG");
+        loggerService.info(`[GLOBAL ENVIRONMENT] Loaded`, "CONFIG");
 
         return config;
-    }
-
-    private static _instance: EnvironmentConfigService;
-
-    public static getInstance(): EnvironmentConfigService {
-        if (!EnvironmentConfigService._instance) {
-            EnvironmentConfigService._instance = new EnvironmentConfigService();
-        }
-        
-        return EnvironmentConfigService._instance;
     }
 
     public get environmentConfig(): EnvironmentConfig {
@@ -134,4 +120,4 @@ class EnvironmentConfigService {
     }
 }
 
-export const environmentConfigService = EnvironmentConfigService.getInstance();
+export const environmentConfigService = new EnvironmentConfigService();

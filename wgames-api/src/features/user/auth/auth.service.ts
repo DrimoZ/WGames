@@ -27,9 +27,6 @@ const GUEST_ACCESS_TOKEN_TTL_SECONDS = 60 * 60 * 24 * 7;
 const REUSE_GRACE_MS = 10_000;
 
 class AuthService {
-
-    private constructor() {}
-
     /**
      * Creates an anonymous GUEST user with a generated display name and signs its access token.
      */
@@ -217,16 +214,6 @@ class AuthService {
             accessTokenExpiresIn: accessTokenTtlSeconds,
         };
     }
-
-    private static _instance: AuthService;
-
-    public static getInstance(): AuthService {
-        if (!AuthService._instance) {
-            AuthService._instance = new AuthService();
-        }
-        
-        return AuthService._instance;
-    }
 }
 
-export const authService = AuthService.getInstance();
+export const authService = new AuthService();

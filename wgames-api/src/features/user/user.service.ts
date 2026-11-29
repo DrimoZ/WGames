@@ -19,9 +19,6 @@ export type ListUsersResult = {
 };
 
 class UsersService {
-
-    protected constructor() {}
-
     public async getById(id: string): Promise<UserDto | null> {
         const row = await userRepository.findPublicById(id);
         return row ? this._toDto(row) : null;
@@ -208,16 +205,6 @@ class UsersService {
             updatedAt:   row.updated_at.toISOString(),
         });
     }
-
-    private static _instance: UsersService;
-
-    public static getInstance(): UsersService {
-        if (!UsersService._instance) {
-            UsersService._instance = new UsersService();
-        }
-
-        return UsersService._instance;
-    }
 }
 
-export const usersService = UsersService.getInstance();
+export const usersService = new UsersService();

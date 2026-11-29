@@ -13,7 +13,6 @@ export type ResolvedRequestId = {
 
 class IdService {
     
-    protected constructor() {}
 
     public resolve(rawRequestId?: string): ResolvedRequestId {
         if (rawRequestId !== undefined) {
@@ -33,15 +32,6 @@ class IdService {
             REQUEST_ID_PATTERN.test(id)
         );
     }
-
-    private static _instance: IdService;
-
-    public static getInstance(): IdService {
-        if (!IdService._instance) {
-            IdService._instance = new IdService();
-        }
-        return IdService._instance;
-    }
 }
 
-export const idService = IdService.getInstance();
+export const idService = new IdService();
