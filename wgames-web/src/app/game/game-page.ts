@@ -22,6 +22,7 @@ import { DailyRanking } from './daily-ranking';
 import { GameStats } from './game-stats';
 import { HowToPlay } from './how-to-play';
 import { NextWordCountdown } from './next-word-countdown';
+import { newBadge } from './streak-badges';
 import { buildRows, keyFromEvent, messageFor, shareText, shareUrl } from './game-view';
 
 const LAYOUTS: Record<Language, KeyboardLayout> = { fr: 'azerty', en: 'qwerty' };
@@ -83,6 +84,13 @@ export class GamePage {
   protected readonly stats = signal<GameStatsDto | null>(null);
   protected readonly leaderboard = signal<LeaderboardDto | null>(null);
   protected readonly shared = signal<string | null>(null);
+  /** A badge this daily win just earned, announced once the stats are in. */
+  protected readonly badge = computed(() => {
+    const session = this.session();
+    const stats = this.stats();
+    if (!stats || session?.mode !== 'daily' || session.status !== 'won') return null;
+    return newBadge(stats.currentStreak);
+  });
 
   constructor() {
     effect(() => {

@@ -160,6 +160,10 @@
     "ranking.pageHeading": "Classements",
     "ranking.pageTitle": "Classements - WGames",
     "ranking.period": "Période",
-    "nav.ranking": "Classement"
+    "nav.ranking": "Classement",
+    "badges.title": "Badges",
+    "badges.days": "Série de {$INTERPOLATION} jours",
+    "badges.locked": ", pas encore gagné",
+    "badges.earned": "Nouveau badge : série de {$INTERPOLATION} jours !"
   }
 }

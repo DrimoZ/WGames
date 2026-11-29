@@ -16,6 +16,7 @@ import { APP_LANGUAGE, LANGUAGE_NAMES } from '../core/language';
 import { GameApi } from '../game/game-api';
 import { GameStats } from '../game/game-stats';
 import { modeName, SLUGS } from '../game/modes';
+import { StreakBadges } from '../game/streak-badges';
 import { Button } from '../ui/button/button';
 import { Notice } from '../ui/notice/notice';
 
@@ -23,7 +24,7 @@ type Form = 'name' | 'email' | 'password' | 'delete';
 
 @Component({
   selector: 'wg-profile-page',
-  imports: [Button, GameStats, NgTemplateOutlet, Notice, RouterLink],
+  imports: [Button, GameStats, NgTemplateOutlet, Notice, RouterLink, StreakBadges],
   templateUrl: './profile-page.html',
   styleUrl: './profile-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -43,6 +44,8 @@ export class ProfilePage {
   protected readonly language = signal<Language>(this.appLanguage);
   protected readonly stats = signal<GameStatsDto | null>(null);
   protected readonly daily = signal<GameStatsDto | null>(null);
+  /** Badges count the best streak of either word of the day, in the site's language. */
+  protected readonly bestStreak = signal(0);
   protected readonly history = signal<GameHistoryEntryDto[] | null>(null);
 
   protected readonly busy = signal<Form | null>(null);
@@ -82,9 +85,11 @@ export class ProfilePage {
     effect(() => {
       if (!signedIn()) return;
       untracked(() => {
-        this.api
-          .stats('lexiq-daily-5', this.appLanguage)
-          .then((stats) => this.daily.set(stats))
+        Promise.all(['lexiq-daily-5', 'lexiq-daily-7'].map((slug) => this.api.stats(slug, this.appLanguage)))
+          .then(([five, seven]) => {
+            this.daily.set(five!);
+            this.bestStreak.set(Math.max(five!.bestStreak, seven!.bestStreak));
+          })
           .catch(() => undefined);
         this.api
           .history()
