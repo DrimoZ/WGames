@@ -1,8 +1,8 @@
 $kind: http-request
-name: Create Daily Wordle Game
+name: Create Lexiq Game
 method: POST
 url: '{{baseUrl}}/api/v1/games'
-order: 1100
+order: 1000
 auth:
   type: bearer
   credentials:
@@ -15,6 +15,6 @@ body:
   type: json
   content: |-
     {
-        "mode": "DAILY",
+        "mode": "FREE",
         "locale": "en"
     }

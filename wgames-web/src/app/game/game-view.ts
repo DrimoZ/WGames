@@ -1,10 +1,10 @@
-import type { WordleSessionDto } from '@wgames/shared';
+import type { LexiqSessionDto } from '@wgames/shared';
 import type { BoardTile } from '../ui/board/board';
 import type { KeyboardKey } from '../ui/keyboard/keyboard';
 import { GameApiError } from './game-api';
 
 /** Played rows, then the row being typed, then empty rows up to the last attempt. */
-export function buildRows(session: WordleSessionDto, typed: string): BoardTile[][] {
+export function buildRows(session: LexiqSessionDto, typed: string): BoardTile[][] {
   const empty = (): BoardTile[] =>
     Array.from({ length: session.wordLength }, () => ({ letter: '', state: 'empty' }));
   // Hardcore mode only sends the last guess: the earlier ones stay blank.

@@ -1,10 +1,10 @@
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'play/wordle-daily-5' },
+  { path: '', pathMatch: 'full', redirectTo: 'play/lexiq-daily-5' },
   {
     path: 'play/:slug',
-    title: 'WGames',
+    title: 'Lexiq - WGames',
     loadComponent: () => import('./game/game-page').then((m) => m.GamePage),
   },
   {

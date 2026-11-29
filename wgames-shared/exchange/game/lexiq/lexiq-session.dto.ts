@@ -1,9 +1,9 @@
 import type { GameSessionDto } from "../game.type.js";
 import type { EvaluatedGuess } from "./letter-result.type.js";
-import type { WordleMode } from "./wordle-config.type.js";
+import type { LexiqMode } from "./lexiq-config.type.js";
 
-export type WordleSessionDto = GameSessionDto & {
-    mode: WordleMode;
+export type LexiqSessionDto = GameSessionDto & {
+    mode: LexiqMode;
     wordLength: number;
     maxAttempts: number;
     attempts: number;

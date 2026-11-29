@@ -1,5 +1,5 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { normalizeWord } from "../src/features/game/wordle/wordle-engine";
+import { normalizeWord } from "../src/features/game/lexiq/lexiq-engine";
 
 /**
  * Builds the French word lists from the raw sources:

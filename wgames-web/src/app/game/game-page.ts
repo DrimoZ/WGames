@@ -8,7 +8,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import type { Language, WordleSessionDto } from '@wgames/shared';
+import type { Language, LexiqSessionDto } from '@wgames/shared';
 import { APP_LANGUAGE, chooseLanguage, LANGUAGE_NAMES } from '../core/language';
 import { Board } from '../ui/board/board';
 import { Button } from '../ui/button/button';
@@ -36,10 +36,10 @@ export class GamePage {
   protected readonly keyboardLayout = LAYOUTS[this.language];
   protected readonly chooseLanguage = chooseLanguage;
 
-  /** From the route, e.g. wordle-daily-5. */
+  /** From the route, e.g. lexiq-daily-5. */
   readonly slug = input.required<string>();
 
-  protected readonly session = signal<WordleSessionDto | null>(null);
+  protected readonly session = signal<LexiqSessionDto | null>(null);
   protected readonly typed = signal('');
   protected readonly busy = signal(false);
   protected readonly loadError = signal<string | null>(null);
@@ -108,7 +108,7 @@ export class GamePage {
     this.press(key);
   }
 
-  private async submit(session: WordleSessionDto): Promise<void> {
+  private async submit(session: LexiqSessionDto): Promise<void> {
     const guess = this.typed();
     if (guess.length < session.wordLength) {
       this.refuse($localize`:@@error.notEnoughLetters:Not enough letters`, session);
@@ -132,14 +132,14 @@ export class GamePage {
     }
   }
 
-  private refuse(message: string, session: WordleSessionDto): void {
+  private refuse(message: string, session: LexiqSessionDto): void {
     this.notice.set(message);
     // Cleared first so the same row can shake twice in a row.
     this.shakeRow.set(null);
     requestAnimationFrame(() => this.shakeRow.set(session.attempts));
   }
 
-  private announce(session: WordleSessionDto): void {
+  private announce(session: LexiqSessionDto): void {
     const last = session.guesses.at(-1);
     const row = last
       ? [...last.guess].map((letter, i) => `${letter} ${tileStateLabel(last.result[i]!)}`).join(', ')

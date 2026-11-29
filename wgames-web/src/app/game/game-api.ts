@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom, type Observable } from 'rxjs';
-import type { Language, ReturnDto, WordleSessionDto } from '@wgames/shared';
+import type { Language, ReturnDto, LexiqSessionDto } from '@wgames/shared';
 import { environment } from '../../environments/environment';
 
 /** An error from the API, or NETWORK when it could not be reached. */
@@ -20,9 +20,9 @@ export class GameApi {
   private readonly baseUrl = environment.defaultApiBaseUrl;
 
   /** Starts a game in a language, or resumes today's or the unfinished one. */
-  start(slug: string, language: Language = 'fr'): Promise<WordleSessionDto> {
+  start(slug: string, language: Language = 'fr'): Promise<LexiqSessionDto> {
     return this.send(
-      this.http.post<ReturnDto<WordleSessionDto>>(
+      this.http.post<ReturnDto<LexiqSessionDto>>(
         this.url(`/games/${slug}/sessions`),
         { language },
         { withCredentials: true },
@@ -30,17 +30,17 @@ export class GameApi {
     );
   }
 
-  get(sessionId: string): Promise<WordleSessionDto> {
+  get(sessionId: string): Promise<LexiqSessionDto> {
     return this.send(
-      this.http.get<ReturnDto<WordleSessionDto>>(this.url(`/sessions/${sessionId}`), {
+      this.http.get<ReturnDto<LexiqSessionDto>>(this.url(`/sessions/${sessionId}`), {
         withCredentials: true,
       }),
     );
   }
 
-  guess(sessionId: string, guess: string): Promise<WordleSessionDto> {
+  guess(sessionId: string, guess: string): Promise<LexiqSessionDto> {
     return this.send(
-      this.http.post<ReturnDto<WordleSessionDto>>(
+      this.http.post<ReturnDto<LexiqSessionDto>>(
         this.url(`/sessions/${sessionId}/guesses`),
         { guess },
         { withCredentials: true },
@@ -52,7 +52,7 @@ export class GameApi {
     return this.baseUrl + path;
   }
 
-  private async send(request: Observable<ReturnDto<WordleSessionDto>>): Promise<WordleSessionDto> {
+  private async send(request: Observable<ReturnDto<LexiqSessionDto>>): Promise<LexiqSessionDto> {
     try {
       return (await firstValueFrom(request)).data!;
     } catch (error) {

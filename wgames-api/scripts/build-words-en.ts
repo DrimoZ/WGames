@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { normalizeWord } from "../src/features/game/wordle/wordle-engine";
+import { normalizeWord } from "../src/features/game/lexiq/lexiq-engine";
 
 /**
  * Builds the English word lists from SCOWL (http://wordlist.aspell.net/):

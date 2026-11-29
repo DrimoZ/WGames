@@ -5,12 +5,12 @@ import { apiResponseBuilder } from "../../api/util/response-builder.class";
 import { gameRepository } from "./game.repository";
 import type { GameRow, GameSessionRow } from "./game-row.type";
 import type { BaseGameService } from "./base-game-service";
-import { wordleService } from "./wordle/wordle.service";
+import { lexiqService } from "./lexiq/lexiq.service";
 import { AppError, AuthError, isLanguage, LANGUAGES } from "@wgames/shared";
 import type { GameDto, GameEngine } from "@wgames/shared";
 
 const SERVICES: Record<GameEngine, BaseGameService> = {
-    wordle: wordleService,
+    lexiq: lexiqService,
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
