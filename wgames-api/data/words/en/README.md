@@ -4,8 +4,8 @@ One word per line, uppercase, 5 or 7 letters.
 
 | File | Content |
 | --- | --- |
-| `allowed.txt` | Every word accepted as a guess: SCOWL levels 10 to 70, American and common English spellings |
-| `answers.txt` | Words that can be the word to find: levels 10 to 35, without plurals, verb forms, comparatives and superlatives of a word already listed |
+| `allowed.txt` | Every word accepted as a guess: SCOWL levels 10 to 80, in every spelling (American, British, Canadian, Australian and their variants) |
+| `answers.txt` | Words that can be the word to find: levels 10 to 35, American and common spellings, without plurals, verb forms, comparatives and superlatives of a word already listed |
 | `excluded-answers.txt` | Words kept out of the answers by hand (MIT, WGames) |
 
 ## Source and license

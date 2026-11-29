@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { normalizeWord } from "../src/features/game/lexiq/lexiq-engine";
 
@@ -6,14 +6,16 @@ import { normalizeWord } from "../src/features/game/lexiq/lexiq-engine";
  * Builds the English word lists from SCOWL (http://wordlist.aspell.net/):
  *   npm run words:build:en -- <scowl-2020.12.07/final>
  *
- * allowed.txt: every 5 and 7 letter word up to the uncommon level 70.
- * answers.txt: the common ones (levels 10 to 35) that are not an inflected form.
+ * allowed.txt: every 5 and 7 letter word up to level 80, in every spelling (American, British, Canadian,
+ * Australian and their variants): a real word typed as a guess must never be refused.
+ * answers.txt: the common ones (levels 10 to 35, American and common spellings) that are not an inflected form.
  */
 
 const LENGTHS = [5, 7];
-const LEVELS = [10, 20, 35, 40, 50, 55, 60, 70];
+// Level 95 is left out: mostly typos and dialect spellings nobody would type.
+const LEVELS = [10, 20, 35, 40, 50, 55, 60, 70, 80];
 const MAX_ANSWER_LEVEL = 35;
-const LISTS = ["english-words", "american-words"];
+const ANSWER_LISTS = ["english-words", "american-words"];
 
 const OUT_DIR = new URL("../data/words/en/", import.meta.url);
 
@@ -23,23 +25,28 @@ if (!finalDir) {
     process.exit(1);
 }
 
-function readLevel(level: number): string[] {
-    return LISTS.map(list => join(finalDir!, `${list}.${level}`))
+/** Every word list of every spelling, the abbreviations, names and contractions left out. */
+const WORD_LISTS = [...new Set(readdirSync(finalDir).map(file => file.replace(/\.\d+$/, "")))]
+    .filter(list => list.endsWith("-words"));
+
+function readLevel(level: number, lists = WORD_LISTS): string[] {
+    return lists.map(list => join(finalDir!, `${list}.${level}`))
         .filter(existsSync)
         .flatMap(path => readFileSync(path, "latin1").split(/\r?\n/));
 }
 
-/** Any word of the levels used, to recognize a base form even when it is shorter than 5 letters. */
-const known = new Set(LEVELS.flatMap(readLevel));
+/** Everyday words of any length, to recognize a base form. Not the big levels: a rare word there would pass for the base of a real answer. */
+const known = new Set(LEVELS.filter(level => level <= 70).flatMap(level => readLevel(level, ANSWER_LISTS)));
 
 const allowed = new Set<string>();
 const common = new Set<string>();
 
 for (const level of LEVELS) {
     // Lowercase a-z only: no proper nouns, contractions or accented loanwords.
-    for (const word of readLevel(level).filter(word => /^[a-z]+$/.test(word) && LENGTHS.includes(word.length))) {
-        allowed.add(word);
-        if (level <= MAX_ANSWER_LEVEL) common.add(word);
+    const isGameWord = (word: string) => /^[a-z]+$/.test(word) && LENGTHS.includes(word.length);
+    for (const word of readLevel(level).filter(isGameWord)) allowed.add(word);
+    if (level <= MAX_ANSWER_LEVEL) {
+        for (const word of readLevel(level, ANSWER_LISTS).filter(isGameWord)) common.add(word);
     }
 }
 

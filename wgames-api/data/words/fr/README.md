@@ -4,18 +4,20 @@ One word per line, uppercase, accents removed, 5 or 7 letters.
 
 | File | Content | Source | License |
 | --- | --- | --- | --- |
-| `allowed.txt` | Every word accepted as a guess | [Grammalecte lexicon](https://grammalecte.net/) 7.7, Olivier R. and Dicollecte contributors | [MPL 2.0](https://www.mozilla.org/MPL/2.0/) |
+| `allowed.txt` | Words accepted as a guess, from Grammalecte | [Grammalecte lexicon](https://grammalecte.net/) 7.7, Olivier R. and Dicollecte contributors | [MPL 2.0](https://www.mozilla.org/MPL/2.0/) |
+| `allowed-morphalou.txt` | Words accepted as a guess that only Morphalou has | [Morphalou 3.1](https://www.ortolang.fr/market/lexicons/morphalou), ATILF (CNRS and Université de Lorraine) | [LGPL-LR](LICENSE-LGPLLR.txt) |
+| `allowed-lexique.txt` | Words accepted as a guess that only Lexique has, among the forms seen in books | [Lexique 3.83](http://www.lexique.org/), Boris New and Christophe Pallier | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | `answers.txt` | Words that can be the word to find | [Lexique 3.83](http://www.lexique.org/), Boris New and Christophe Pallier | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | `excluded-answers.txt` | Words kept out of the answers by hand | WGames | MIT |
 
-`answers.txt` is a derived work of Lexique and is shared under the same CC BY-SA 4.0 license.
+The three sources have licenses that do not mix, so each file holds the words of one source only, under that source's license; the import merges them. `answers.txt` and `allowed-lexique.txt` are derived works of Lexique, shared under CC BY-SA 4.0. `allowed-morphalou.txt` is a derived work of Morphalou 3.1 (2016), shared under the LGPL-LR whose text is in `LICENSE-LGPLLR.txt`: WGames kept the 5 and 7 letter forms written in plain lowercase letters, removed accents and uppercased them, on 2026-11-29.
 
 ## Rebuilding
 
-Download `Lexique383.tsv` and `lexique-grammalecte-fr-v7.7.zip`, unzip the latter, then from `wgames-api/`:
+Download `Lexique383.tsv`, `lexique-grammalecte-fr-v7.7.zip` and `Morphalou3.1_formatCSV_toutEnUn.zip`, unzip the last two, then from `wgames-api/`:
 
 ```bash
-npm run words:build:fr -- path/to/Lexique383.tsv path/to/lexique-grammalecte-fr-v7.7.txt
+npm run words:build:fr -- path/to/Lexique383.tsv path/to/lexique-grammalecte-fr-v7.7.txt path/to/Morphalou3.1_CSV.csv
 npm run words:import
 ```
 

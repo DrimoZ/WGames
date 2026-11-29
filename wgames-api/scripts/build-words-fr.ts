@@ -3,9 +3,12 @@ import { normalizeWord } from "../src/features/game/lexiq/lexiq-engine";
 
 /**
  * Builds the French word lists from the raw sources:
- *   npm run words:build:fr -- <Lexique383.tsv> <lexique-grammalecte-fr.txt>
+ *   npm run words:build:fr -- <Lexique383.tsv> <lexique-grammalecte-fr.txt> <Morphalou3.1_CSV.csv>
  *
- * allowed.txt: every 5 and 7 letter word accepted as a guess (Grammalecte, MPL 2.0).
+ * Every 5 and 7 letter form of three lexicons is a valid guess, so a real word is never refused.
+ * Their licenses do not mix, so each source gets its own file, holding only the words it adds:
+ * allowed.txt (Grammalecte, MPL 2.0), allowed-morphalou.txt (Morphalou 3.1, LGPL-LR),
+ * allowed-lexique.txt (Lexique 3.83, CC BY-SA 4.0). The import merges them.
  * answers.txt: the common ones that can be the word to find (Lexique 3.83, CC BY-SA 4.0).
  */
 
@@ -21,9 +24,9 @@ const NON_ANSWER_NOTES = ["fam", "arg", "péj", "vx", "rare", "néo", "rég", "a
 const OUT_DIR = new URL("../data/words/fr/", import.meta.url);
 const LETTERS = /^\p{Ll}+$/u;
 
-const [lexiquePath, grammalectePath] = process.argv.slice(2);
-if (!lexiquePath || !grammalectePath) {
-    console.error("Usage: npm run words:build:fr -- <Lexique383.tsv> <lexique-grammalecte-fr.txt>");
+const [lexiquePath, grammalectePath, morphalouPath] = process.argv.slice(2);
+if (!lexiquePath || !grammalectePath || !morphalouPath) {
+    console.error("Usage: npm run words:build:fr -- <Lexique383.tsv> <lexique-grammalecte-fr.txt> <Morphalou3.1_CSV.csv>");
     process.exit(1);
 }
 
@@ -41,6 +44,8 @@ function toGameWord(form: string): string | null {
 }
 
 const allowed = new Set<string>();
+const fromMorphalou = new Set<string>();
+const fromLexique = new Set<string>();
 const plainUse = new Set<string>();
 
 for (const cells of readTable(grammalectePath, cells => /^\d+$/.test(cells[0] ?? ""))) {
@@ -63,6 +68,21 @@ const column = (name: string) => header!.indexOf(name);
 const [ORTHO, CGRAM, ISLEM, FREQ_FILMS, FREQ_BOOKS] =
     ["ortho", "cgram", "islem", "freqfilms2", "freqlivres"].map(column);
 
+// Lexique also holds film subtitles: only the forms seen in books, or names and typos come in.
+for (const cells of lexique) {
+    const word = toGameWord(cells[ORTHO!]!);
+    if (word && Number(cells[FREQ_BOOKS!]) > 0) fromLexique.add(word);
+}
+
+// Morphalou: "lemma;…;form;…", the lemma columns left empty on the following forms of the same lemma.
+for (const line of readFileSync(morphalouPath, "utf8").split(/\r?\n/)) {
+    const cells = line.split(";");
+    for (const form of [cells[0], cells[9]]) {
+        const word = form ? toGameWord(form) : null;
+        if (word) fromMorphalou.add(word);
+    }
+}
+
 const answers = new Set<string>();
 
 for (const cells of lexique) {
@@ -73,16 +93,21 @@ for (const cells of lexique) {
     if (plainUse.has(word) && !excluded.has(word)) answers.add(word);
 }
 
-for (const word of [...allowed, ...answers]) {
+for (const word of [...allowed, ...fromMorphalou, ...fromLexique, ...answers]) {
     if (!/^[A-Z]+$/.test(word)) throw new Error(`Unexpected character in "${word}".`);
 }
 
 const sorted = (words: Set<string>) => [...words].sort().join("\n") + "\n";
 mkdirSync(OUT_DIR, { recursive: true });
+const missingFrom = (words: Set<string>, ...known: Set<string>[]) =>
+    new Set([...words].filter(word => !known.some(set => set.has(word))));
 writeFileSync(new URL("allowed.txt", OUT_DIR), sorted(allowed));
+writeFileSync(new URL("allowed-morphalou.txt", OUT_DIR), sorted(missingFrom(fromMorphalou, allowed)));
+writeFileSync(new URL("allowed-lexique.txt", OUT_DIR), sorted(missingFrom(fromLexique, allowed, fromMorphalou)));
 writeFileSync(new URL("answers.txt", OUT_DIR), sorted(answers));
 
 for (const length of LENGTHS) {
     const count = (words: Set<string>) => [...words].filter(word => word.length === length).length;
-    console.log(`${length} letters: ${count(answers)} answers, ${count(allowed)} allowed`);
+    const all = new Set([...allowed, ...fromMorphalou, ...fromLexique]);
+    console.log(`${length} letters: ${count(answers)} answers, ${count(all)} allowed`);
 }

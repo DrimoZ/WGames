@@ -1,9 +1,10 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { databaseService } from "../src/system/database/database.service";
 
 /**
- * Loads data/words/<language>/ into the words table. Safe to run again: existing words
- * only get their is_playable flag updated.
+ * Loads data/words/<language>/ into the words table: answers.txt, and every allowed*.txt file
+ * (one per source, as their licenses do not mix). Safe to run again: existing words only get
+ * their is_playable flag updated.
  */
 
 const LANGUAGES = ["fr", "en"];
@@ -17,7 +18,11 @@ await databaseService.start();
 
 try {
     for (const language of LANGUAGES) {
-        const allowed = readWords(language, "allowed.txt");
+        const allowed = [...new Set(
+            readdirSync(new URL(`${language}/`, DATA_DIR))
+                .filter(file => /^allowed.*\.txt$/.test(file))
+                .flatMap(file => readWords(language, file)),
+        )];
         const answers = readWords(language, "answers.txt");
 
         const upserted = await databaseService.query(
