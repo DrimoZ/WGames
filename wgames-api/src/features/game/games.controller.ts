@@ -7,7 +7,7 @@ import type { GameRow, GameSessionRow } from "./game-row.type";
 import type { BaseGameService } from "./base-game-service";
 import { lexiqService } from "./lexiq/lexiq.service";
 import { AppError, AuthError, isLanguage, LANGUAGES, LEADERBOARD_PERIODS } from "@wgames/shared";
-import type { GameDto, GameEngine, GameHistoryEntryDto, Language, LeaderboardDto, LeaderboardPeriod } from "@wgames/shared";
+import type { ArchiveEntryDto, GameDto, GameEngine, GameHistoryEntryDto, Language, LeaderboardDto, LeaderboardPeriod } from "@wgames/shared";
 import { computeStats, type FinishedSession } from "./game-stats.function";
 import { parisDateKey } from "./paris-date.function";
 
@@ -17,6 +17,8 @@ const SERVICES: Record<GameEngine, BaseGameService> = {
 
 const LEADERBOARD_SIZE = 10;
 const HISTORY_SIZE = 20;
+// ponytail: the last 60 days only, add paging when the archive grows past what one list shows.
+const ARCHIVE_SIZE = 60;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -38,8 +40,9 @@ class GamesController {
     public startSession = async (req: HttpRequest, res: HttpResponse, next: HttpNext): Promise<void> => {
         try {
             const game = await findGame(req);
-            const language = requireLanguage((req.body as { language?: unknown } | undefined)?.language);
-            const session = await SERVICES[game.engine].startSession(game, playerId(req), language);
+            const body = req.body as { language?: unknown; date?: unknown } | undefined;
+            const language = requireLanguage(body?.language);
+            const session = await SERVICES[game.engine].startSession(game, playerId(req), language, body?.date);
             res.status(200).json(apiResponseBuilder.success(session, getRequestId(req)));
         } catch (error) { next(error); }
     };
@@ -75,6 +78,27 @@ class GamesController {
                 puzzleNumber: row.puzzle_number,
                 answer: row.answer,
                 endedAt: row.ended_at.toISOString(),
+            }));
+            res.status(200).json(apiResponseBuilder.success(entries, getRequestId(req)));
+        } catch (error) { next(error); }
+    };
+
+    /** Past words of the day of an archive game, newest first, with the player's replay of each. */
+    public getArchive = async (req: HttpRequest, res: HttpResponse, next: HttpNext): Promise<void> => {
+        try {
+            const game = await findGame(req);
+            const language = requireLanguage(req.query["language"]);
+            if (game.config["mode"] !== "archive") {
+                throw AppError.badRequest("Only archive games list past words.", "NOT_AN_ARCHIVE_GAME");
+            }
+            const userId = (req as Partial<AuthenticatedRequest>).user?.sub ?? null;
+            const rows = await gameRepository.findArchive(
+                game.id, language, Number(game.config["wordLength"]), parisDateKey(), userId, ARCHIVE_SIZE,
+            );
+            const entries: ArchiveEntryDto[] = rows.map((row) => ({
+                dateKey: row.date_key,
+                puzzleNumber: row.number,
+                status: row.status,
             }));
             res.status(200).json(apiResponseBuilder.success(entries, getRequestId(req)));
         } catch (error) { next(error); }

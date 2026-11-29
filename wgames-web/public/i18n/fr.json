@@ -164,6 +164,18 @@
     "badges.title": "Badges",
     "badges.days": "Série de {$INTERPOLATION} jours",
     "badges.locked": ", pas encore gagné",
-    "badges.earned": "Nouveau badge : série de {$INTERPOLATION} jours !"
+    "badges.earned": "Nouveau badge : série de {$INTERPOLATION} jours !",
+    "game.titleArchive": "Archive, mot n° {$number}",
+    "game.backToArchive": "Autres mots passés",
+    "mode.archive5": "Archives",
+    "mode.archive7": "Archives, 7 lettres",
+    "home.archiveAbout": "Un jour manqué ? Son mot est toujours là.",
+    "archive.pageTitle": "Archives - WGames",
+    "archive.heading": "Archives",
+    "archive.lead": "Les mots des jours passés, à rejouer. Ils ne comptent ni pour les séries ni pour les classements.",
+    "archive.won": "Trouvé",
+    "archive.playing": "En cours",
+    "archive.toPlay": "À jouer",
+    "archive.empty": "Pas encore de mot passé. Reviens demain."
   }
 }

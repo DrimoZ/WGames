@@ -12,14 +12,16 @@ export abstract class BaseGameService<TDto extends GameSessionDto = GameSessionD
     public abstract readonly engine: GameEngine;
 
     /**
-     * Resumes today's session (daily modes) or the unfinished one (free modes) in this language,
-     * otherwise starts a new one.
+     * Resumes today's session (daily modes), the one of `date` (archives) or the unfinished one
+     * (free modes) in this language, otherwise starts a new one.
      */
-    public async startSession(game: GameRow, userId: string, language: Language): Promise<TDto> {
+    public async startSession(game: GameRow, userId: string, language: Language, date?: unknown): Promise<TDto> {
         if (game.status !== "active") throw AppError.badRequest("This game is currently unavailable.", "GAME_UNAVAILABLE");
         if (game.engine !== this.engine) throw AppError.badRequest("Game engine mismatch.", "ENGINE_MISMATCH");
 
-        const dateKey = game.config["mode"] === "daily" ? parisDateKey() : null;
+        const dateKey = game.config["mode"] === "daily"
+            ? parisDateKey()
+            : game.config["mode"] === "archive" ? requirePastDate(date) : null;
         const existing = dateKey
             ? await gameRepository.findDailySession(game.id, userId, language, dateKey)
             : await gameRepository.findPlayingSession(game.id, userId, language);
@@ -84,4 +86,13 @@ export abstract class BaseGameService<TDto extends GameSessionDto = GameSessionD
             throw AppError.badRequest("This session is already finished.", "SESSION_FINISHED");
         }
     }
+}
+
+/** A day before today in Paris, as YYYY-MM-DD: today's word is only played in the daily game. */
+function requirePastDate(date: unknown): string {
+    const valid = typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(Date.parse(date));
+    if (!valid || date >= parisDateKey()) {
+        throw AppError.badRequest("Pick a past day, as YYYY-MM-DD.", "INVALID_DATE");
+    }
+    return date;
 }

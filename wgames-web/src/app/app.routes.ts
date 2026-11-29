@@ -23,6 +23,11 @@ export const routes: Routes = [
     loadComponent: () => import('./account/register-page').then((m) => m.RegisterPage),
   },
   {
+    path: 'archive',
+    title: () => $localize`:@@archive.pageTitle:Archive - WGames`,
+    loadComponent: () => import('./archive/archive-page').then((m) => m.ArchivePage),
+  },
+  {
     path: 'ranking',
     title: () => $localize`:@@ranking.pageTitle:Rankings - WGames`,
     loadComponent: () => import('./ranking/ranking-page').then((m) => m.RankingPage),

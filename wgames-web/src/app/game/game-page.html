@@ -45,7 +45,7 @@
 
         <!-- Sharing is what most players do next: right under the result, before the numbers. -->
         <div class="actions">
-          @if (current.status !== 'abandoned') {
+          @if (current.status !== 'abandoned' && current.mode !== 'archive') {
             <button
               wgButton
               [variant]="current.mode === 'daily' ? 'primary' : 'secondary'"
@@ -56,7 +56,9 @@
               Share
             </button>
           }
-          @if (current.mode !== 'daily') {
+          @if (current.mode === 'archive') {
+            <a wgButton variant="primary" routerLink="/archive" i18n="@@game.backToArchive">Other past words</a>
+          } @else if (current.mode !== 'daily') {
             <button wgButton variant="primary" type="button" (click)="load()" i18n="@@game.playAgain">
               Play again
             </button>

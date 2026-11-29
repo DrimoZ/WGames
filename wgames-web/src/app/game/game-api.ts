@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import type {
+  ArchiveEntryDto,
   GameHistoryEntryDto,
   GameStatsDto,
   Language,
@@ -16,11 +17,12 @@ export class GameApi {
   private readonly http = inject(HttpClient);
 
   /** Starts a game in a language, or resumes today's or the unfinished one. */
-  start(slug: string, language: Language = 'fr'): Promise<LexiqSessionDto> {
+  /** `date`: the past day of an archive game. */
+  start(slug: string, language: Language = 'fr', date?: string): Promise<LexiqSessionDto> {
     return send(
       this.http.post<ReturnDto<LexiqSessionDto>>(
         apiUrl(`/games/${slug}/sessions`),
-        { language },
+        { language, date },
         { withCredentials: true },
       ),
     );
@@ -57,6 +59,16 @@ export class GameApi {
     return send(
       this.http.get<ReturnDto<LeaderboardDto>>(apiUrl(`/games/${slug}/leaderboard`), {
         params: { language, period },
+        withCredentials: true,
+      }),
+    );
+  }
+
+  /** Past words of the day of an archive game, newest first. */
+  archive(slug: string, language: Language): Promise<ArchiveEntryDto[]> {
+    return send(
+      this.http.get<ReturnDto<ArchiveEntryDto[]>>(apiUrl(`/games/${slug}/archive`), {
+        params: { language },
         withCredentials: true,
       }),
     );
