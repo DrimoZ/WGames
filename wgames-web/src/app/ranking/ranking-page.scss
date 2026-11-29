@@ -1,0 +1,109 @@
+:host {
+  display: block;
+  max-inline-size: 64rem;
+  margin-inline: auto;
+  padding: var(--space-8) var(--page-gutter) var(--space-12);
+}
+
+h1 {
+  margin-block-end: var(--space-6);
+}
+
+.layout {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.filters {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+
+  button {
+    min-block-size: 2.5rem;
+    padding-inline: var(--space-3);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--text-sm);
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: var(--color-surface-hover);
+  }
+
+  button[aria-pressed='true'] {
+    border-color: var(--color-action);
+    background: var(--color-action);
+    color: var(--color-on-action);
+    font-weight: 700;
+  }
+
+  button:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}
+
+label {
+  display: grid;
+  gap: var(--space-1);
+  font-weight: 700;
+}
+
+select {
+  min-block-size: var(--control-height);
+  padding-inline: var(--space-3);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 400;
+
+  &:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}
+
+section {
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-dialog);
+  background: var(--color-surface);
+}
+
+wg-daily-ranking {
+  inline-size: 100%;
+}
+
+// Wide screens: the choices in a column on the left, the ranking beside them.
+@media (min-width: 48rem) {
+  .layout {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .filters .choices {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filters .choices button {
+    text-align: start;
+  }
+
+  wg-daily-ranking {
+    font-size: var(--text-lg);
+  }
+}

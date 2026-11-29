@@ -88,7 +88,7 @@
     "ranking.you": "(toi)",
     "ranking.score": "{$INTERPOLATION} essais",
     "ranking.scoreOne": "1 essai",
-    "ranking.playersOne": "1 joueur classé aujourd'hui",
+    "ranking.playersOne": "1 joueur classé",
     "settings.account": "Compte",
     "rules.open": "Comment jouer",
     "rules.title": "Comment jouer",
@@ -103,7 +103,7 @@
     "rules.daily": "Un nouveau mot du jour arrive chaque jour à minuit, heure de Paris. La partie libre est illimitée.",
     "rules.play": "Jouer",
     "settings.signedInAs": "Connecté en tant que {$INTERPOLATION}",
-    "ranking.players": "{$INTERPOLATION} joueurs classés aujourd'hui",
+    "ranking.players": "{$INTERPOLATION} joueurs classés",
     "ranking.empty": "Aucun compte n'a encore trouvé le mot du jour.",
     "ranking.join": "Crée un compte pour apparaître au classement",
     "nav.label": "Principale",
@@ -147,6 +147,19 @@
     "profile.deleteConfirm": "Supprimer définitivement",
     "profile.guestTitle": "Garde ta progression",
     "profile.guestLead": "Avec un compte, tes séries, tes statistiques et ton historique te suivent sur tous tes appareils. Les parties jouées ici sont conservées.",
-    "profile.register": "Créer un compte"
+    "profile.register": "Créer un compte",
+    "ranking.words": "{$INTERPOLATION} mots",
+    "ranking.wordsOne": "1 mot",
+    "ranking.days": "{$INTERPOLATION} jours",
+    "ranking.daysOne": "1 jour",
+    "ranking.emptyWeek": "Aucun compte n'a encore trouvé de mot cette semaine.",
+    "ranking.emptyStreak": "Aucune série en cours pour l'instant.",
+    "ranking.day": "Aujourd'hui",
+    "ranking.week": "7 derniers jours",
+    "ranking.streak": "Séries",
+    "ranking.pageHeading": "Classements",
+    "ranking.pageTitle": "Classements - WGames",
+    "ranking.period": "Période",
+    "nav.ranking": "Classement"
   }
 }

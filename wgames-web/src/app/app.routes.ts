@@ -23,6 +23,11 @@ export const routes: Routes = [
     loadComponent: () => import('./account/register-page').then((m) => m.RegisterPage),
   },
   {
+    path: 'ranking',
+    title: () => $localize`:@@ranking.pageTitle:Rankings - WGames`,
+    loadComponent: () => import('./ranking/ranking-page').then((m) => m.RankingPage),
+  },
+  {
     path: 'profile',
     title: () => $localize`:@@profile.pageTitle:Profile - WGames`,
     loadComponent: () => import('./profile/profile-page').then((m) => m.ProfilePage),

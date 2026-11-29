@@ -5,6 +5,7 @@ import type {
   GameStatsDto,
   Language,
   LeaderboardDto,
+  LeaderboardPeriod,
   ReturnDto,
   LexiqSessionDto,
 } from '@wgames/shared';
@@ -52,10 +53,10 @@ export class GameApi {
     );
   }
 
-  leaderboard(slug: string, language: Language): Promise<LeaderboardDto> {
+  leaderboard(slug: string, language: Language, period: LeaderboardPeriod = 'day'): Promise<LeaderboardDto> {
     return send(
       this.http.get<ReturnDto<LeaderboardDto>>(apiUrl(`/games/${slug}/leaderboard`), {
-        params: { language },
+        params: { language, period },
         withCredentials: true,
       }),
     );
