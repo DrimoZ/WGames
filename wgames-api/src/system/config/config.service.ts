@@ -56,16 +56,18 @@ class ConfigService {
             return NodeEnvEnum.DEV;
         }
 
-        const isValid = Object.values(NodeEnvEnum).includes(rawNodeEnv as NodeEnvEnum);
+        // Older .env files say PRODUCTION: accepted, then written back lowercase so Express sees it too.
+        const nodeEnv = rawNodeEnv.toLowerCase() as NodeEnvEnum;
 
-        if (!isValid) {
+        if (!Object.values(NodeEnvEnum).includes(nodeEnv)) {
             throw new Error(
                 `[CONFIG] Invalid NODE_ENV value "${rawNodeEnv}". ` +
                 `Allowed values: ${Object.values(NodeEnvEnum).join(", ")}.`,
             );
         }
 
-        return rawNodeEnv as NodeEnvEnum;
+        process.env.NODE_ENV = nodeEnv;
+        return nodeEnv;
     }
 
     private static _instance: ConfigService;
