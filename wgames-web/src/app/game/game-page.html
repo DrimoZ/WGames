@@ -71,6 +71,10 @@
           <wg-next-word-countdown (due)="load()" />
         }
 
+        @if (badge(); as days) {
+          <wg-notice i18n="@@badges.earned">New badge: {{ days }}-day streak!</wg-notice>
+        }
+
         @if (stats(); as playerStats) {
           <wg-game-stats
             [stats]="playerStats"
