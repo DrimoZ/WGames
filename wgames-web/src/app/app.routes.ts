@@ -1,7 +1,12 @@
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'play/lexiq-daily-5' },
+  {
+    path: '',
+    pathMatch: 'full',
+    title: 'WGames',
+    loadComponent: () => import('./home/home-page').then((m) => m.HomePage),
+  },
   {
     path: 'play/:slug',
     title: 'Lexiq - WGames',

@@ -1,53 +1,25 @@
-// Header, board and keyboard share one screen height on a phone: the board takes what is left.
+// Title, board and keyboard share what the app bar leaves of the screen: the board takes the rest.
 :host {
+  --board-reserved-height: calc(250px + var(--bar-height, 0px));
+
   display: grid;
   grid-template-rows: auto 1fr auto;
   gap: var(--space-3);
-  min-block-size: 100dvh;
+  min-block-size: calc(100dvh - var(--bar-height, 0px));
   max-inline-size: var(--game-max-width);
   margin-inline: auto;
   padding: var(--space-3) var(--page-gutter) var(--space-4);
 }
 
-// Brand, help, settings and account on one line, the game title under them.
 .top {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0 var(--space-3);
-}
-
-.brand {
-  margin-inline-end: auto;
+  gap: var(--space-3);
 }
 
 .title {
-  order: 1;
-  flex-basis: 100%;
-  text-align: center;
-}
-
-.account {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 2.75rem;
-  padding: 0 var(--space-1);
-  border: none;
-  background: none;
-  color: var(--color-link);
-  font: inherit;
-  font-size: var(--text-sm);
-  font-weight: 700;
-  white-space: nowrap;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.brand {
+  margin-inline-end: auto;
   font-size: var(--text-lg);
-  font-weight: 700;
-  color: var(--color-text);
-  text-decoration: none;
 }
 
 .muted {

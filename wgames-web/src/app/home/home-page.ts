@@ -1,0 +1,65 @@
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import type { GameStatsDto } from '@wgames/shared';
+import { APP_LANGUAGE } from '../core/language';
+import { GameApi } from '../game/game-api';
+import { NextWordCountdown } from '../game/next-word-countdown';
+import { Button } from '../ui/button/button';
+import { Tile, TileState } from '../ui/tile/tile';
+
+type Mode = { slug: string; name: string; about: string; tiles: TileState[] };
+
+const MODES: Mode[] = [
+  {
+    slug: 'lexiq-daily-7',
+    name: $localize`:@@home.daily7:Word of the day, 7 letters`,
+    about: $localize`:@@home.daily7About:Same rules, a longer word.`,
+    tiles: ['absent', 'correct', 'absent', 'present', 'absent', 'absent', 'correct'],
+  },
+  {
+    slug: 'lexiq-free-5',
+    name: $localize`:@@home.free5:Free play`,
+    about: $localize`:@@home.free5About:As many words as you like.`,
+    tiles: ['present', 'absent', 'correct', 'absent', 'absent'],
+  },
+  {
+    slug: 'lexiq-hardcore-5',
+    name: $localize`:@@home.hard5:Hard mode`,
+    about: $localize`:@@home.hard5About:Only your last guess stays on the board.`,
+    tiles: ['absent', 'absent', 'present', 'absent', 'correct'],
+  },
+  {
+    slug: 'lexiq-free-7',
+    name: $localize`:@@home.free7:Free play, 7 letters`,
+    about: $localize`:@@home.free7About:Longer words, no limit.`,
+    tiles: ['correct', 'absent', 'absent', 'present', 'absent', 'present', 'absent'],
+  },
+];
+
+const HERO: { letter: string; state: TileState }[] = [
+  { letter: 'L', state: 'correct' },
+  { letter: 'E', state: 'absent' },
+  { letter: 'X', state: 'present' },
+  { letter: 'I', state: 'correct' },
+  { letter: 'Q', state: 'correct' },
+];
+
+@Component({
+  selector: 'wg-home-page',
+  imports: [Button, NextWordCountdown, RouterLink, Tile],
+  templateUrl: './home-page.html',
+  styleUrl: './home-page.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class HomePage {
+  protected readonly modes = MODES;
+  protected readonly hero = HERO;
+  protected readonly stats = signal<GameStatsDto | null>(null);
+
+  constructor() {
+    inject(GameApi)
+      .stats('lexiq-daily-5', inject(APP_LANGUAGE))
+      .then((stats) => this.stats.set(stats))
+      .catch(() => undefined);
+  }
+}

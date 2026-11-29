@@ -1,10 +1,40 @@
-import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
+import { Auth } from './core/auth';
+import { SettingsDialog } from './game/settings-dialog';
 
+/**
+ * The frame around every page: a top bar everywhere, and on phones a tab bar at the bottom.
+ * The tab bar hides during a game, where the keyboard needs the room.
+ */
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, SettingsDialog],
   templateUrl: './app.html',
-  styleUrl: './app.scss'
+  styleUrl: './app.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[attr.data-playing]': "inGame() ? '' : null" },
 })
-export class App {}
+export class App {
+  protected readonly auth = inject(Auth);
+  private readonly router = inject(Router);
+
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
+
+  protected readonly inGame = computed(() => this.url().startsWith('/play/'));
+  protected readonly initial = computed(() => this.auth.user()?.displayName.charAt(0).toUpperCase() ?? '');
+
+  /** Whatever page is open, it showed the account's data: start again as a guest. */
+  protected async signOut(): Promise<void> {
+    await this.auth.logout();
+    location.reload();
+  }
+}

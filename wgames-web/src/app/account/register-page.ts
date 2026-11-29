@@ -9,7 +9,6 @@ import { accountMessage } from './account-error';
   selector: 'wg-register-page',
   imports: [Button, Notice, RouterLink],
   template: `
-    <header><a class="brand" routerLink="/">WGames</a></header>
     <main>
     <h1 i18n="@@register.title">Create an account</h1>
     <p class="lead" i18n="@@register.lead">

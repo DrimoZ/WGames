@@ -9,7 +9,6 @@ import { accountMessage } from './account-error';
   selector: 'wg-login-page',
   imports: [Button, Notice, RouterLink],
   template: `
-    <header><a class="brand" routerLink="/">WGames</a></header>
     <main>
     <h1 i18n="@@login.title">Sign in</h1>
     <p class="lead" i18n="@@login.lead">Find your stats and streaks on every device.</p>

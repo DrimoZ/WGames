@@ -1,14 +1,6 @@
 <header class="top">
-  <a class="brand" href="/">WGames</a>
-  <span class="muted title">{{ title() }}</span>
-
+  <h1 class="title">{{ title() }}</h1>
   <wg-how-to-play />
-  <!-- Language and signing out live in the settings: a phone header has no room for more. -->
-  <wg-settings-dialog (signOut)="signOut()" />
-
-  @if (!auth.user()) {
-    <a class="account" routerLink="/login" i18n="@@account.signIn">Sign in</a>
-  }
 </header>
 
 <main class="play">
