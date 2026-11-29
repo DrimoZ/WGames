@@ -51,17 +51,7 @@
           <h2 i18n="@@game.lost">The word was {{ current.answer }}</h2>
         }
 
-        @if (stats(); as playerStats) {
-          <wg-game-stats
-            [stats]="playerStats"
-            [highlight]="current.status === 'won' ? current.score : null"
-          />
-        }
-
-        @if (leaderboard(); as ranking) {
-          <wg-daily-ranking [leaderboard]="ranking" [signedIn]="auth.user() !== null" />
-        }
-
+        <!-- Sharing is what most players do next: right under the result, before the numbers. -->
         <div class="actions">
           @if (current.status !== 'abandoned') {
             <button
@@ -86,7 +76,18 @@
         }
 
         @if (current.mode === 'daily') {
-          <p class="muted" i18n="@@game.nextWord">A new word comes at midnight.</p>
+          <wg-next-word-countdown (due)="load()" />
+        }
+
+        @if (stats(); as playerStats) {
+          <wg-game-stats
+            [stats]="playerStats"
+            [highlight]="current.status === 'won' ? current.score : null"
+          />
+        }
+
+        @if (leaderboard(); as ranking) {
+          <wg-daily-ranking [leaderboard]="ranking" [signedIn]="auth.user() !== null" />
         }
       </section>
     }

@@ -1,6 +1,14 @@
 import type { EvaluatedGuess, LexiqSessionDto } from '@wgames/shared';
 import { ApiError } from '../core/api';
-import { buildRows, keyFromEvent, messageFor, shareText, shareUrl } from './game-view';
+import {
+  buildRows,
+  formatCountdown,
+  keyFromEvent,
+  messageFor,
+  secondsUntilParisMidnight,
+  shareText,
+  shareUrl,
+} from './game-view';
 
 function session(overrides: Partial<LexiqSessionDto>): LexiqSessionDto {
   return {
@@ -144,5 +152,22 @@ describe('shareText', () => {
       'u',
     );
     expect(text.split('\n')[0]).toBe('Lexiq hard (EN) X/6');
+  });
+});
+
+describe('secondsUntilParisMidnight', () => {
+  it('counts down to midnight in Paris, summer and winter', () => {
+    expect(secondsUntilParisMidnight(new Date('2026-06-20T21:59:00Z'))).toBe(60);
+    expect(secondsUntilParisMidnight(new Date('2026-12-31T22:00:00Z'))).toBe(3600);
+  });
+
+  it('adds the hour given back when summer time ends that night', () => {
+    // 00:30 in Paris on 25 October, clocks go back at 03:00: 24.5 hours until midnight.
+    expect(secondsUntilParisMidnight(new Date('2026-10-24T22:30:00Z'))).toBe(88_200);
+  });
+
+  it('formats hours, minutes and seconds', () => {
+    expect(formatCountdown(5 * 3600 + 12 * 60 + 33)).toBe('05:12:33');
+    expect(formatCountdown(59)).toBe('00:00:59');
   });
 });

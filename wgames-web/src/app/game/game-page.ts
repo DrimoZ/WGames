@@ -22,6 +22,7 @@ import { GameApi } from './game-api';
 import { DailyRanking } from './daily-ranking';
 import { GameStats } from './game-stats';
 import { HowToPlay } from './how-to-play';
+import { NextWordCountdown } from './next-word-countdown';
 import { SettingsDialog } from './settings-dialog';
 import { buildRows, keyFromEvent, messageFor, shareText, shareUrl } from './game-view';
 
@@ -36,6 +37,7 @@ const LAYOUTS: Record<Language, KeyboardLayout> = { fr: 'azerty', en: 'qwerty' }
     GameStats,
     HowToPlay,
     Keyboard,
+    NextWordCountdown,
     Notice,
     RouterLink,
     SettingsDialog,
