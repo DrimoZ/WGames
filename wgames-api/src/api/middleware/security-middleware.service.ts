@@ -1,25 +1,17 @@
 import helmet from "helmet";
 import cors from "cors";
+import { rateLimit } from "express-rate-limit";
+import type { RequestHandler } from "express";
 
 import { HttpNext, HttpRequest, HttpResponse } from "../util/http.type";
-import { InMemoryRateLimitStore } from "../util/rate-limit-store.class";
-import { RateLimiter } from "../util/rate-limiter.class";
 import { environmentConfigService } from '../../system/config/environment.config.service'
 import { idService } from '../../system/id-resolver/id.service'
-import { RateLimitRule } from "../util/rate-limit-rule.type";
 import { resolveClientIp } from "../util/client-ip.function";
 import { apiResponseBuilder } from "../util/response-builder.class";
 
 class SecurityMiddlewareFactory {
-    
-    private readonly _rateLimitStore = new InMemoryRateLimitStore();
-    private readonly _rateLimiter: RateLimiter;
 
-    private constructor() {
-        const { windowMs, maxRequests } = environmentConfigService.apiConfig.rateLimit;
-        const rules = this._buildRateLimitRules(windowMs, maxRequests);
-        this._rateLimiter = new RateLimiter(this._rateLimitStore, rules);
-    }
+    private constructor() {}
 
     public requestId() {
         return (req: HttpRequest, res: HttpResponse, next: HttpNext): void => {
@@ -85,82 +77,58 @@ class SecurityMiddlewareFactory {
         };
     }
 
-    public rateLimit() {
-        return (req: HttpRequest, res: HttpResponse, next: HttpNext): void => {
-            const decision = this._rateLimiter.evaluate(req);
-
-            if (!decision) {
-                next();
-                return;
-            }
-
-            res.setHeader("X-RateLimit-Limit", decision.limit.toString());
-            res.setHeader("X-RateLimit-Remaining", decision.remaining.toString());
-            res.setHeader("X-RateLimit-Reset", decision.resetUnixSeconds.toString());
-
-            if (decision.allowed) {
-                next();
-                return;
-            }
-
-            if (decision.retryAfterSeconds) {
-                res.setHeader("Retry-After", decision.retryAfterSeconds.toString());
-            }
-
-            const payload = apiResponseBuilder.error(
-                [{ code: "RATE_LIMIT_EXCEEDED", message: "Too many requests. Please try again later." }],
-                req.headers["x-request-id"] as string | undefined,
-            );
-
-            res.status(429).json(payload);
-        };
-    }
-
     /**
-     * Releases the rate limiter cleanup timer. Call it on shutdown.
+     * One limiter per rule, all per client IP. The stricter ones run last so the X-RateLimit headers
+     * show the closest limit.
      */
-    public destroy(): void {
-        this._rateLimiter.destroy();
-    }
+    public rateLimit(): RequestHandler[] {
+        const { windowMs, maxRequests, trustedProxies, authPathPrefix } = environmentConfigService.apiConfig.rateLimit;
 
-    private _buildRateLimitRules(windowMs: number, maxRequests: number): RateLimitRule[] {
-        const { trustedProxies, authPathPrefix } = environmentConfigService.apiConfig.rateLimit;
-
-        const getIp = (req: HttpRequest): string => resolveClientIp(req, trustedProxies);
+        const ip = (req: HttpRequest): string => resolveClientIp(req, trustedProxies);
 
         // Express routing ignores case and trailing slashes, so the limiter must too.
         const prefix = authPathPrefix.toLowerCase();
         const path = (req: HttpRequest): string => req.path.toLowerCase().replace(/\/+$/, "") || "/";
 
+        const limiter = (limit: number, appliesTo: (req: HttpRequest) => boolean, key: (req: HttpRequest) => string) =>
+            rateLimit({
+                windowMs,
+                limit,
+                standardHeaders: false,
+                legacyHeaders: true,
+                skip: req => !appliesTo(req),
+                keyGenerator: key,
+                // The client IP comes from resolveClientIp, not from Express' trust proxy setting.
+                validate: { trustProxy: false, xForwardedForHeader: false },
+                handler: (req, res) => {
+                    res.status(429).json(apiResponseBuilder.error(
+                        [{ code: "RATE_LIMIT_EXCEEDED", message: "Too many requests. Please try again later." }],
+                        req.headers["x-request-id"] as string | undefined,
+                    ));
+                },
+            });
+
         return [
-            {
-                // Brute-force protection on auth POSTs.
-                windowMs,
-                limit: Math.max(5, Math.floor(maxRequests / 3)),
-                keyResolver: req => `auth:${getIp(req)}:${path(req)}`,
-                applyIf: req => path(req).startsWith(prefix) && req.method === "POST",
-            },
-            {
-                // A person types a guess every few seconds at most. Keyed per IP, not per session,
-                // so starting new free games does not reset the count.
-                windowMs,
-                limit: Math.max(10, Math.floor(maxRequests / 4)),
-                keyResolver: req => `guess:${getIp(req)}`,
-                applyIf: req => req.method === "POST" && /\/sessions\/[^/]+\/guesses$/.test(path(req)),
-            },
-            {
-                // Auth POSTs count here too, the rule above is stricter so it trips first.
-                windowMs,
-                limit: Math.max(10, Math.floor(maxRequests / 2)),
-                keyResolver: req => `mutation:${getIp(req)}:${path(req)}`,
-                applyIf: req => ["POST", "PUT", "PATCH"].includes(req.method),
-            },
-            {
-                windowMs,
-                limit: maxRequests,
-                keyResolver: req => `global:${getIp(req)}`,
-                applyIf: req => path(req) !== "/health",
-            },
+            limiter(maxRequests, req => path(req) !== "/health", req => ip(req)),
+            // Auth POSTs count here too, their own rule is stricter so it trips first.
+            limiter(
+                Math.max(10, Math.floor(maxRequests / 2)),
+                req => ["POST", "PUT", "PATCH"].includes(req.method),
+                req => `${ip(req)}:${path(req)}`,
+            ),
+            // A person types a guess every few seconds at most. Keyed per IP, not per session,
+            // so starting new free games does not reset the count.
+            limiter(
+                Math.max(10, Math.floor(maxRequests / 4)),
+                req => req.method === "POST" && /\/sessions\/[^/]+\/guesses$/.test(path(req)),
+                req => ip(req),
+            ),
+            // Brute-force protection on auth POSTs.
+            limiter(
+                Math.max(5, Math.floor(maxRequests / 3)),
+                req => path(req).startsWith(prefix) && req.method === "POST",
+                req => `${ip(req)}:${path(req)}`,
+            ),
         ];
     }
 
