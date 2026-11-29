@@ -93,3 +93,10 @@ wg-board {
     font-size: var(--text-xl);
   }
 }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}

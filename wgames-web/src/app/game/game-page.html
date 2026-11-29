@@ -64,12 +64,31 @@
           />
         }
 
+        <div class="actions">
+          @if (current.status !== 'abandoned') {
+            <button
+              wgButton
+              [variant]="current.mode === 'daily' ? 'primary' : 'secondary'"
+              type="button"
+              (click)="share(current)"
+              i18n="@@share.button"
+            >
+              Share
+            </button>
+          }
+          @if (current.mode !== 'daily') {
+            <button wgButton variant="primary" type="button" (click)="load()" i18n="@@game.playAgain">
+              Play again
+            </button>
+          }
+        </div>
+
+        @if (shared(); as message) {
+          <wg-notice>{{ message }}</wg-notice>
+        }
+
         @if (current.mode === 'daily') {
           <p class="muted" i18n="@@game.nextWord">A new word comes at midnight.</p>
-        } @else {
-          <button wgButton variant="primary" type="button" (click)="load()" i18n="@@game.playAgain">
-            Play again
-          </button>
         }
       </section>
     }

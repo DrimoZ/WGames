@@ -1,6 +1,6 @@
-import type { LexiqSessionDto } from '@wgames/shared';
+import type { EvaluatedGuess, LexiqSessionDto } from '@wgames/shared';
 import { GameApiError } from './game-api';
-import { buildRows, keyFromEvent, messageFor } from './game-view';
+import { buildRows, keyFromEvent, messageFor, shareText } from './game-view';
 
 function session(overrides: Partial<LexiqSessionDto>): LexiqSessionDto {
   return {
@@ -110,5 +110,30 @@ describe('messageFor', () => {
 
   it('falls back on a generic message', () => {
     expect(messageFor(new Error('boom'))).toBe('Something went wrong, try again');
+  });
+});
+
+describe('shareText', () => {
+  const guesses: EvaluatedGuess[] = [
+    { guess: 'GIFLE', result: ['correct', 'absent', 'absent', 'absent', 'present'] },
+    { guess: 'GELER', result: ['correct', 'correct', 'correct', 'correct', 'correct'] },
+  ];
+
+  it('shows the grid number, language, score and marks, never the letters', () => {
+    const text = shareText(
+      session({ status: 'won', score: 2, attempts: 2, puzzleNumber: 42, guesses, answer: 'GELER' }),
+      'https://wgames.example',
+    );
+
+    expect(text).toBe('Lexiq #42 (FR) 2/6\n\n🟦⬜⬜⬜🔴\n🟦🟦🟦🟦🟦\n\nhttps://wgames.example');
+    expect(text).not.toContain('GELER');
+  });
+
+  it('scores a lost game X and names hard mode', () => {
+    const text = shareText(
+      session({ status: 'lost', mode: 'hardcore', puzzleNumber: null, language: 'en' }),
+      'u',
+    );
+    expect(text.split('\n')[0]).toBe('Lexiq hard (EN) X/6');
   });
 });

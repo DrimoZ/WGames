@@ -48,6 +48,9 @@
     "stats.winRate": "Victoires",
     "stats.currentStreak": "Série",
     "stats.bestStreak": "Meilleure série",
-    "stats.distribution": "Victoires par nombre d'essais"
+    "stats.distribution": "Victoires par nombre d'essais",
+    "share.button": "Partager",
+    "share.copied": "Résultat copié",
+    "share.failed": "Impossible de copier le résultat"
   }
 }

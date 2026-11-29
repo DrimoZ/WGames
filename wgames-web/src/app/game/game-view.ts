@@ -1,4 +1,4 @@
-import type { LexiqSessionDto } from '@wgames/shared';
+import type { LetterResult, LexiqSessionDto } from '@wgames/shared';
 import type { BoardTile } from '../ui/board/board';
 import type { KeyboardKey } from '../ui/keyboard/keyboard';
 import { GameApiError } from './game-api';
@@ -19,6 +19,21 @@ export function buildRows(session: LexiqSessionDto, typed: string): BoardTile[][
   }
   while (rows.length < session.maxAttempts) rows.push(empty());
   return rows;
+}
+
+const SHARE_MARKS: Record<LetterResult, string> = { correct: '🟦', present: '🔴', absent: '⬜' };
+
+/**
+ * The result to share, without the letters: "Lexiq #42 (FR) 4/6" then one line of marks per guess.
+ * Same on every interface language, it is read by friends who may use another one.
+ */
+export function shareText(session: LexiqSessionDto, url: string): string {
+  const name = session.mode === 'hardcore' ? 'Lexiq hard' : 'Lexiq';
+  const number = session.puzzleNumber === null ? '' : ` #${session.puzzleNumber}`;
+  const score = session.status === 'won' ? session.score : 'X';
+  const grid = session.guesses.map(({ result }) => result.map((state) => SHARE_MARKS[state]).join(''));
+
+  return [`${name}${number} (${session.language.toUpperCase()}) ${score}/${session.maxAttempts}`, '', ...grid, '', url].join('\n');
 }
 
 /** Reads a physical key: accented letters count as their base letter, like on the server. */
