@@ -1,33 +1,40 @@
-:host {
-  display: block;
+main {
+  display: grid;
+  gap: var(--space-6);
   max-inline-size: 64rem;
   margin-inline: auto;
   padding: var(--space-8) var(--page-gutter) var(--space-12);
 }
 
-.lead {
-  margin-block: var(--space-2) var(--space-6);
+.muted {
   color: var(--color-text-muted);
 }
 
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: var(--space-4);
-  margin-block-end: var(--space-6);
-}
-
-.choices {
-  display: flex;
-  flex-wrap: wrap;
+.head {
+  display: grid;
   gap: var(--space-2);
 
+  h1 {
+    font-size: clamp(var(--text-2xl), 6vw, 3.5rem);
+  }
+}
+
+.pickers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.segmented {
+  display: flex;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+
   button {
-    min-block-size: 2.5rem;
-    padding-inline: var(--space-3);
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-control);
+    min-block-size: 2.75rem;
+    padding-inline: var(--space-4);
+    border: none;
     background: transparent;
     color: var(--color-text);
     font: inherit;
@@ -35,82 +42,307 @@
     cursor: pointer;
   }
 
-  button:hover {
-    background: var(--color-surface-hover);
+  button + button {
+    border-inline-start: 1px solid var(--color-border-strong);
   }
 
   button[aria-pressed='true'] {
-    border-color: var(--color-action);
-    background: var(--color-action);
-    color: var(--color-on-action);
+    background: var(--color-surface-hover);
     font-weight: 700;
+    box-shadow: inset 0 -3px 0 var(--state-correct-bg);
   }
 }
 
-label {
-  display: grid;
-  gap: var(--space-1);
-  font-weight: 700;
-}
-
 select {
-  min-block-size: var(--control-height);
+  min-block-size: 2.75rem;
   padding-inline: var(--space-3);
-  border: var(--border-width) solid var(--color-border-strong);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-control);
   background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
-  font-weight: 400;
 }
 
 button:focus-visible,
 select:focus-visible,
-li a:focus-visible {
+a:focus-visible {
   outline: var(--focus-width) solid var(--color-focus);
   outline-offset: 2px;
 }
 
-ul {
+// Desktop: the month on the left, what is left to catch up on the right.
+.layout {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
-  gap: var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  gap: var(--space-6);
+  align-items: start;
 }
 
-li a {
-  display: grid;
-  gap: var(--space-1);
-  padding: var(--space-4);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-dialog);
-  background: var(--color-surface);
-  color: var(--color-text);
-  text-decoration: none;
-
-  &:hover {
-    border-color: var(--color-border-strong);
+@media (min-width: 60rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 17rem;
   }
 }
 
-strong {
-  font-size: var(--text-xl);
+.summary {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-6);
+
+  [wgButton] {
+    justify-self: start;
+  }
 }
 
-.day,
-.status {
+h2.small {
+  font-family: var(--font-text);
+  font-size: var(--text-md);
+  font-stretch: 100%;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.catch-up {
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+// The month: every past word is a tile to open, marked like letters in the game.
+.calendar {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-6);
+}
+
+.calendar-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-block-end: var(--space-2);
+}
+
+.month::first-letter {
+  text-transform: uppercase;
+}
+
+.arrows {
+  display: flex;
+  gap: var(--space-2);
+
+  button {
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  button:hover:not(:disabled) {
+    background: var(--color-surface-hover);
+  }
+
+  button:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  svg {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.weekdays,
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.weekdays {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
+  font-weight: 700;
+  text-align: center;
 }
 
-// The status is also written out: the highlight only repeats it.
-[data-status='won'] {
-  border-color: var(--state-correct-edge);
+.days {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 
-  .status {
+  li {
+    display: grid;
+    justify-self: center;
+    inline-size: 100%;
+    max-inline-size: 4.5rem;
+    aspect-ratio: 1;
+  }
+
+  a,
+  .none {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 2px;
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-tile);
     color: var(--color-text);
-    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+  }
+
+  a {
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  a:hover {
+    border-color: var(--color-text);
+    transform: translateY(-2px);
+  }
+
+  .day {
+    font-family: var(--font-title);
+    font-size: var(--text-lg);
+    font-stretch: 125%;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .number {
+    color: var(--color-text-muted);
+    font-size: 0.7rem;
+  }
+
+  // A word to play: the strong outline of a tile waiting for a letter.
+  .open {
+    border-color: var(--color-border-strong);
+    background: var(--color-surface-hover);
+  }
+
+  .playing {
+    border-style: dashed;
+    border-color: var(--color-text);
+  }
+
+  .won {
+    border-color: var(--state-correct-bg);
+    background: var(--state-correct-bg);
+    color: var(--state-correct-text);
+
+    .number {
+      color: inherit;
+    }
+  }
+
+  // Struck through, as a letter that is not in the word.
+  .lost {
+    color: var(--color-text-muted);
+    background: linear-gradient(
+      to top right,
+      transparent calc(50% - 1.5px),
+      var(--state-absent-mark) calc(50% - 1.5px) calc(50% + 1.5px),
+      transparent calc(50% + 1.5px)
+    );
+  }
+
+  // Today's word is played in the daily game: circled, as a letter in the word.
+  .today {
+    border-color: var(--state-present-mark);
+    border-radius: 50%;
+  }
+
+  .none {
+    border-color: transparent;
+    color: var(--color-text-muted);
+    opacity: 0.45;
+  }
+
+  .blank {
+    visibility: hidden;
+  }
+}
+
+.legend {
+  display: grid;
+  gap: var(--space-2);
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+
+  > span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  i {
+    inline-size: 1rem;
+    block-size: 1rem;
+    border: 2px solid var(--color-border);
+    border-radius: 4px;
+  }
+
+  .open {
+    border-color: var(--color-border-strong);
+    background: var(--color-surface-hover);
+  }
+
+  .won {
+    border-color: var(--state-correct-bg);
+    background: var(--state-correct-bg);
+  }
+
+  .lost {
+    background: linear-gradient(
+      to top right,
+      transparent calc(50% - 1px),
+      var(--state-absent-mark) calc(50% - 1px) calc(50% + 1px),
+      transparent calc(50% + 1px)
+    );
+  }
+
+  .today {
+    border-color: var(--state-present-mark);
+    border-radius: 50%;
+  }
+}
+
+@media (max-width: 35rem) {
+  .calendar {
+    padding: var(--space-4);
+  }
+
+  .days,
+  .weekdays {
+    gap: var(--space-1);
+  }
+
+  .days .number {
+    display: none;
+  }
+
+  .days .day {
+    font-size: var(--text-md);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .days a {
+    transition: none;
+  }
+
+  .days a:hover {
+    transform: none;
   }
 }
