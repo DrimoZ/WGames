@@ -100,3 +100,36 @@ export function messageFor(error: unknown): string {
       return $localize`:@@error.unknown:Something went wrong, try again`;
   }
 }
+
+/**
+ * Seconds left before the next word of the day, at midnight Paris time. A clock change during
+ * the night makes that day 23 or 25 hours long, which the wall clock alone would miss.
+ */
+export function secondsUntilParisMidnight(now: Date = new Date()): number {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Paris',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(now);
+  const part = (type: string) => Number(parts.find((p) => p.type === type)!.value);
+
+  const wallClockLeft = 86_400 - (part('hour') * 3600 + part('minute') * 60 + part('second'));
+  const later = new Date(now.getTime() + wallClockLeft * 1000);
+  return wallClockLeft + (parisOffsetMinutes(now) - parisOffsetMinutes(later)) * 60;
+}
+
+/** "05:12:33". */
+export function formatCountdown(seconds: number): string {
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${pad(Math.floor(seconds / 3600))}:${pad(Math.floor((seconds % 3600) / 60))}:${pad(seconds % 60)}`;
+}
+
+function parisOffsetMinutes(date: Date): number {
+  const name = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Paris', timeZoneName: 'longOffset' })
+    .formatToParts(date)
+    .find((p) => p.type === 'timeZoneName')!.value;
+  const [, sign, hours, minutes] = /GMT([+-])(\d{2}):(\d{2})/.exec(name) ?? ['', '+', '0', '0'];
+  return (sign === '-' ? -1 : 1) * (Number(hours) * 60 + Number(minutes));
+}

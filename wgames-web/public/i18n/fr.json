@@ -17,7 +17,7 @@
     "game.wonInOne": "Trouvé en 1 essai",
     "game.won": "Trouvé en {$INTERPOLATION} essais",
     "game.lost": "Le mot était {$INTERPOLATION}",
-    "game.nextWord": "Un nouveau mot arrive à minuit.",
+    "game.nextWordIn": "Prochain mot dans {$INTERPOLATION}",
     "game.playAgain": "Rejouer",
     "game.titleDaily": "Mot du jour n° {$number}",
     "game.titleHardcore": "Mode difficile",
