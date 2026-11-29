@@ -233,6 +233,23 @@
     "profile.factsOne": "1 mot du jour joué, {$INTERPOLATION} % trouvé",
     "streak.daysInARow": "{VAR_PLURAL, plural, =1 {jour d'affilée} other {jours d'affilée}}",
     "nav.streakOne": "Série de 1 jour",
-    "game.stakeStart": "Trouve ce mot pour lancer ta série."
+    "game.stakeStart": "Trouve ce mot pour lancer ta série.",
+    "rank.aboutDay": "Le mot du jour, au nombre d'essais puis au temps",
+    "rank.aboutWeek": "Les mots du jour trouvés ces 7 derniers jours",
+    "rank.aboutStreak": "Les jours d'affilée avec le mot trouvé, séries en cours",
+    "rank.wordOne": "1 mot",
+    "rank.words": "{$count} mots",
+    "rank.dayOne": "1 jour",
+    "rank.days": "{$count} jours",
+    "rank.guessOne": "1 essai",
+    "rank.guesses": "{$count} essais",
+    "rank.playersOne": "1 joueur classé",
+    "rank.players": "{$count} joueurs classés",
+    "rank.emptyWeek": "Aucun mot du jour trouvé cette semaine",
+    "rank.emptyStreak": "Aucune série en cours pour l'instant",
+    "rank.emptyDay": "Personne n'a encore trouvé le mot du jour",
+    "rank.emptyLead": "La première place est libre.",
+    "rank.ghost": "Toi ici ? Crée un compte pour apparaître au classement",
+    "home.playDaily": "Jouer le mot du jour"
   }
 }
