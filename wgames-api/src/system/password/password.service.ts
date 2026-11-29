@@ -1,5 +1,5 @@
 import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
-import { environmentConfigService } from "../config/environment.config.service";
+import { config } from "../config/config";
 
 // Stored as scrypt$N$r$p$keylen$salt$hash. Parameters live in the hash so they can change
 // without breaking existing passwords.
@@ -14,7 +14,7 @@ class PasswordService {
         this._assertPasswordPolicy(password);
 
         const { passwordHashKeylen, passwordScryptCost, passwordScryptBlockSize, passwordScryptParallelization } =
-            environmentConfigService.authenticationConfig;
+            config.auth;
 
         const salt = randomBytes(16).toString("base64url");
         const hash = await this._scryptAsync(password, salt, passwordHashKeylen, {

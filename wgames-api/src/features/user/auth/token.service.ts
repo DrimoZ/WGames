@@ -2,7 +2,7 @@ import { createHmac, randomBytes } from "node:crypto";
 import { SignJWT, jwtVerify, type JWTPayload } from "jose";
 import { AuthError } from "@wgames/shared";
 import { isJwtPayload, JwtPayload } from "../../../api/util/authenticated-request.type";
-import { environmentConfigService } from "../../../system/config/environment.config.service";
+import { config } from "../../../system/config/config";
 
 class TokenService {
     /**
@@ -10,7 +10,7 @@ class TokenService {
      */
     public async signAccessToken( payload: Omit<JwtPayload, "iat" | "exp">, ttlSecondsOverride?: number): Promise<string> {
         const { jwtSecret, jwtIssuer, jwtAudience, accessTokenTtlSeconds } =
-            environmentConfigService.authenticationConfig;
+            config.auth;
 
         const ttl = ttlSecondsOverride ?? accessTokenTtlSeconds;
 
@@ -28,7 +28,7 @@ class TokenService {
      */
     public async verifyAccessToken(token: string): Promise<JwtPayload> {
         const { jwtSecret, jwtIssuer, jwtAudience } =
-            environmentConfigService.authenticationConfig;
+            config.auth;
 
         try {
             const { payload } = await jwtVerify(token, this._encodeSecret(jwtSecret), {

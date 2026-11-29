@@ -4,7 +4,7 @@ import { rateLimit } from "express-rate-limit";
 import type { RequestHandler } from "express";
 
 import { HttpNext, HttpRequest, HttpResponse } from "../util/http.type";
-import { environmentConfigService } from '../../system/config/environment.config.service'
+import { config } from '../../system/config/config';
 import { idService } from '../../system/id-resolver/id.service'
 import { resolveClientIp } from "../util/client-ip.function";
 import { apiResponseBuilder } from "../util/response-builder.class";
@@ -36,7 +36,7 @@ class SecurityMiddlewareFactory {
     }
 
     public cors() {
-        const { allowedOrigins, allowCredentials } = environmentConfigService.apiConfig.cors;
+        const { allowedOrigins, allowCredentials } = config.api.cors;
 
         return cors({
             origin: (origin, callback) => {
@@ -79,7 +79,7 @@ class SecurityMiddlewareFactory {
      * show the closest limit.
      */
     public rateLimit(): RequestHandler[] {
-        const { windowMs, maxRequests, trustedProxies, authPathPrefix } = environmentConfigService.apiConfig.rateLimit;
+        const { windowMs, maxRequests, trustedProxies, authPathPrefix } = config.api.rateLimit;
 
         const ip = (req: HttpRequest): string => resolveClientIp(req, trustedProxies);
 

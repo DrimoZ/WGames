@@ -1,5 +1,5 @@
 import { LogLevelEnum } from "@wgames/shared";
-import { configService } from "../config/config.service";
+import { isProduction } from "../config/config";
 
 class LoggerService {
     
@@ -31,7 +31,7 @@ class LoggerService {
     }
 
     public debug(message: string, context?: string): void {
-        if (!configService.isProduction()) {
+        if (!isProduction()) {
             console.debug(
                 this._formatMessage(LogLevelEnum.DEBUG, message, context),
             );

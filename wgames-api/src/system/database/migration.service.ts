@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { runner } from 'node-pg-migrate';
 import { loggerService } from '../logger/logger.service.js';
-import { environmentConfigService } from '../config/environment.config.service.js';
+import { config } from '../config/config.js';
 
 // Up to a minute: enough for another process to finish the migrations and the word import.
 const LOCK_ATTEMPTS = 60;
@@ -16,7 +16,7 @@ export class MigrationError extends Error {
 
 class MigrationService {
     public async migrateUp(): Promise<void> {
-        const dbConfig = environmentConfigService.databaseConfig;
+        const dbConfig = config.database;
 
         if (!dbConfig.canConfigureDatabase || !dbConfig.profile) {
             loggerService.warn('Database is not configured — skipping migrations.', 'Migration');
