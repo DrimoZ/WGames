@@ -8,6 +8,16 @@ export const routes: Routes = [
     loadComponent: () => import('./game/game-page').then((m) => m.GamePage),
   },
   {
+    path: 'login',
+    title: () => $localize`:@@login.pageTitle:Sign in - WGames`,
+    loadComponent: () => import('./account/login-page').then((m) => m.LoginPage),
+  },
+  {
+    path: 'register',
+    title: () => $localize`:@@register.pageTitle:Create an account - WGames`,
+    loadComponent: () => import('./account/register-page').then((m) => m.RegisterPage),
+  },
+  {
     path: 'design',
     title: 'Design system - WGames',
     loadComponent: () => import('./design/design-page').then((m) => m.DesignPage),

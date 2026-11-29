@@ -1,5 +1,5 @@
 import type { EvaluatedGuess, LexiqSessionDto } from '@wgames/shared';
-import { GameApiError } from './game-api';
+import { ApiError } from '../core/api';
 import { buildRows, keyFromEvent, messageFor, shareText } from './game-view';
 
 function session(overrides: Partial<LexiqSessionDto>): LexiqSessionDto {
@@ -93,17 +93,17 @@ describe('keyFromEvent', () => {
 
 describe('messageFor', () => {
   it('turns API codes into short messages', () => {
-    expect(messageFor(new GameApiError('UNKNOWN_WORD'))).toBe('Not in our word list');
-    expect(messageFor(new GameApiError('WRONG_LENGTH', { expected: 7 }))).toBe(
+    expect(messageFor(new ApiError('UNKNOWN_WORD'))).toBe('Not in our word list');
+    expect(messageFor(new ApiError('WRONG_LENGTH', { expected: 7 }))).toBe(
       'The word has 7 letters',
     );
   });
 
   it('says which hint hard mode is missing', () => {
-    expect(messageFor(new GameApiError('HARD_MODE_VIOLATION', { letter: 'E', position: 4 }))).toBe(
+    expect(messageFor(new ApiError('HARD_MODE_VIOLATION', { letter: 'E', position: 4 }))).toBe(
       'E must stay in position 5',
     );
-    expect(messageFor(new GameApiError('HARD_MODE_VIOLATION', { letter: 'V' }))).toBe(
+    expect(messageFor(new ApiError('HARD_MODE_VIOLATION', { letter: 'V' }))).toBe(
       'Use the letter V',
     );
   });
