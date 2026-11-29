@@ -119,6 +119,8 @@
             } @else {
               <p class="muted" i18n="@@profile.noStats">No finished game here yet.</p>
             }
+          } @else {
+            <wg-skeleton [count]="2" />
           }
         </section>
 
@@ -172,6 +174,8 @@
                 <a routerLink="/" i18n="@@profile.goPlay">Pick a game</a>
               </p>
             }
+          } @else {
+            <wg-skeleton [count]="4" />
           }
         </section>
       </div>

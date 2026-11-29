@@ -9,6 +9,7 @@ import { modeName } from '../game/modes';
 import { NextWordCountdown } from '../game/next-word-countdown';
 import { STREAK_BADGES } from '../game/streak-badges';
 import { Today } from '../game/today';
+import { readWelcomed, Welcome } from './welcome';
 import { Button } from '../ui/button/button';
 import { Circled } from '../ui/circled/circled';
 
@@ -31,7 +32,7 @@ type Card = TodayGameDto & { name: string; finished: boolean; marks: LetterResul
 /** The day at a glance: what is left to play, the streak, and the rest of the games. */
 @Component({
   selector: 'wg-home-page',
-  imports: [Button, Circled, DailyRanking, NextWordCountdown, RouterLink],
+  imports: [Button, Circled, DailyRanking, NextWordCountdown, RouterLink, Welcome],
   templateUrl: './home-page.html',
   styleUrl: './home-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -66,6 +67,11 @@ export class HomePage {
   protected readonly total = computed(() => this.cards().length);
 
   protected readonly streak = computed(() => this.today.streak()?.currentStreak ?? 0);
+  protected readonly welcomed = signal(readWelcomed());
+  /** Someone who never finished a word of the day, and did not close the welcome. */
+  protected readonly showWelcome = computed(
+    () => !this.welcomed() && this.today.streak()?.played === 0 && this.today.done() === 0,
+  );
   protected readonly best = computed(() => this.today.streak()?.bestStreak ?? 0);
   protected readonly nextBadge = computed(() => STREAK_BADGES.find((days) => days > this.streak()) ?? null);
 

@@ -12,6 +12,9 @@
         }
       </span>
     </div>
+    @if (showWelcome()) {
+      <wg-welcome (closed)="welcomed.set(true)" />
+    }
   </header>
 
   <section class="dailies" aria-label="Daily challenges" i18n-aria-label="@@home.dailies">
