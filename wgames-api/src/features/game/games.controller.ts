@@ -6,8 +6,8 @@ import { gameRepository } from "./game.repository";
 import type { GameRow, GameSessionRow } from "./game-row.type";
 import type { BaseGameService } from "./base-game-service";
 import { lexiqService } from "./lexiq/lexiq.service";
-import { AppError, AuthError, isLanguage, LANGUAGES } from "@wgames/shared";
-import type { GameDto, GameEngine, GameHistoryEntryDto, Language, LeaderboardDto } from "@wgames/shared";
+import { AppError, AuthError, isLanguage, LANGUAGES, LEADERBOARD_PERIODS } from "@wgames/shared";
+import type { GameDto, GameEngine, GameHistoryEntryDto, Language, LeaderboardDto, LeaderboardPeriod } from "@wgames/shared";
 import { computeStats, type FinishedSession } from "./game-stats.function";
 import { parisDateKey } from "./paris-date.function";
 
@@ -80,18 +80,29 @@ class GamesController {
         } catch (error) { next(error); }
     };
 
-    /** Today's ranking of a daily game. Public: names are the ones players chose to show. */
+    /**
+     * Ranking of a daily game, `?period=` day (default), week (the last 7 days) or streak.
+     * Public: names are the ones players chose to show.
+     */
     public getLeaderboard = async (req: HttpRequest, res: HttpResponse, next: HttpNext): Promise<void> => {
         try {
             const game = await findGame(req);
             const language = requireLanguage(req.query["language"]);
+            const period = req.query["period"] ?? "day";
+            if (!LEADERBOARD_PERIODS.includes(period as LeaderboardPeriod)) {
+                throw AppError.badRequest(`The period must be one of: ${LEADERBOARD_PERIODS.join(", ")}.`, "INVALID_PERIOD");
+            }
             if (game.config["mode"] !== "daily") {
                 throw AppError.badRequest("Only daily games have a ranking.", "NOT_A_DAILY_GAME");
             }
 
             const userId = (req as Partial<AuthenticatedRequest>).user?.sub ?? null;
             const dateKey = parisDateKey();
-            const rows = await gameRepository.findDailyRanking(game.id, language, dateKey, LEADERBOARD_SIZE, userId);
+            // Noon UTC keeps the subtraction on the right calendar day.
+            const weekStart = new Date(Date.parse(`${dateKey}T12:00:00Z`) - 6 * 86_400_000).toISOString().slice(0, 10);
+            const rows = await gameRepository.findRanking(
+                period as LeaderboardPeriod, game.id, language, dateKey, weekStart, LEADERBOARD_SIZE, userId,
+            );
 
             const entries = rows.map((row) => ({
                 rank: row.rank,
@@ -101,6 +112,7 @@ class GamesController {
                 isMe: row.user_id === userId,
             }));
             const leaderboard: LeaderboardDto = {
+                period: period as LeaderboardPeriod,
                 dateKey,
                 players: rows[0]?.players ?? 0,
                 top: entries.filter((entry) => entry.rank <= LEADERBOARD_SIZE),

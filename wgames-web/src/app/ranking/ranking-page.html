@@ -1,0 +1,40 @@
+<main>
+  <h1 i18n="@@ranking.pageHeading">Rankings</h1>
+
+  <div class="layout">
+    <div class="filters">
+      <div class="choices" role="group" aria-label="Period" i18n-aria-label="@@ranking.period">
+        @for (option of periods; track option.value) {
+          <button type="button" [attr.aria-pressed]="option.value === period()" (click)="period.set(option.value)">
+            {{ option.label }}
+          </button>
+        }
+      </div>
+
+      <div class="choices" role="group" aria-label="Game" i18n-aria-label="@@profile.game">
+        @for (option of slugs; track option) {
+          <button type="button" [attr.aria-pressed]="option === slug()" (click)="slug.set(option)">
+            {{ modeName(option) }}
+          </button>
+        }
+      </div>
+
+      <label>
+        <span i18n="@@language.label">Language</span>
+        <select (change)="chooseLanguage($event)">
+          @for (option of languages; track option) {
+            <option [value]="option" [selected]="option === language()">{{ languageNames[option] }}</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    <section aria-live="polite">
+      @if (error(); as message) {
+        <wg-notice tone="error">{{ message }}</wg-notice>
+      } @else if (leaderboard(); as board) {
+        <wg-daily-ranking [leaderboard]="board" [signedIn]="auth.user() !== null" [heading]="false" />
+      }
+    </section>
+  </div>
+</main>

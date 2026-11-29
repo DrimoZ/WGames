@@ -1,5 +1,5 @@
 import { databaseService } from "../../system/database/database.service";
-import type { GameSessionStatus, Language } from "@wgames/shared";
+import type { GameSessionStatus, Language, LeaderboardPeriod } from "@wgames/shared";
 import type { CreateGameSessionRecord, DailyRankRow, GameRow, GameSessionRow, HistoryRow } from "./game-row.type";
 
 class GameRepository {
@@ -90,30 +90,58 @@ class GameRepository {
      * Winners of a daily game on one day, fewest guesses first, then fastest. Guests are left out.
      * @returns the first `limit` ranks, plus the given player's row when they are ranked lower.
      */
-    public async findDailyRanking(
+    /**
+     * A daily game's ranking in one language: the top `limit` and the given player wherever they are.
+     * Day: today's winners by guesses then time. Week: words found since `fromKey`, then fewer guesses,
+     * then less time. Streak: won days in a row, alive while the last win is today or yesterday.
+     */
+    public async findRanking(
+        period: LeaderboardPeriod,
         gameId: string,
         language: Language,
         dateKey: string,
+        fromKey: string,
         limit: number,
         userId: string | null,
     ): Promise<DailyRankRow[]> {
+        // ponytail: scans the game's won sessions on each call, a summary table if rankings get slow.
+        const scores = {
+            day: `SELECT user_id, score, EXTRACT(EPOCH FROM ended_at - started_at)::int AS duration_seconds,
+                         score AS guesses
+                  FROM wins WHERE date_key = $3`,
+            week: `SELECT user_id, COUNT(*)::int AS score,
+                          SUM(EXTRACT(EPOCH FROM ended_at - started_at))::int AS duration_seconds,
+                          SUM(score)::int AS guesses
+                   FROM wins WHERE date_key BETWEEN $6 AND $3
+                   GROUP BY user_id`,
+            streak: `SELECT user_id, COUNT(*)::int AS score, 0 AS duration_seconds, 0 AS guesses
+                     FROM (SELECT user_id, date_key::date AS day,
+                                  date_key::date - (ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY date_key))::int AS run
+                           FROM wins) days
+                     GROUP BY user_id, run
+                     HAVING MAX(day) >= $3::date - 1`,
+        }[period];
+        const best = period === "day" ? "sc.score" : "sc.score DESC";
+
         const result = await databaseService.query<DailyRankRow>(
-            `WITH ranked AS (
-                 SELECT s.user_id,
-                        u.display_name,
-                        s.score,
-                        EXTRACT(EPOCH FROM s.ended_at - s.started_at)::int AS duration_seconds,
-                        RANK() OVER (ORDER BY s.score, s.ended_at - s.started_at)::int AS rank,
-                        COUNT(*) OVER ()::int AS players
-                 FROM game_sessions s
+            `WITH wins AS (
+                 SELECT s.* FROM game_sessions s
                  JOIN users u ON u.id = s.user_id
-                 WHERE s.game_id = $1 AND s.language = $2 AND s.date_key = $3
-                   AND s.status = 'won' AND u.role <> 'GUEST'
+                 WHERE s.game_id = $1 AND s.language = $2 AND s.status = 'won' AND u.role <> 'GUEST'
+             ),
+             scores AS (${scores}),
+             ranked AS (
+                 SELECT sc.user_id, u.display_name, sc.score, sc.duration_seconds,
+                        RANK() OVER (ORDER BY ${best}, sc.guesses, sc.duration_seconds)::int AS rank,
+                        COUNT(*) OVER ()::int AS players
+                 FROM scores sc
+                 JOIN users u ON u.id = sc.user_id
              )
              SELECT * FROM ranked
              WHERE rank <= $4 OR user_id = $5
              ORDER BY rank, display_name`,
-            [gameId, language, dateKey, limit, userId],
+            // Postgres refuses a parameter the query does not use.
+            period === "week" ? [gameId, language, dateKey, limit, userId, fromKey] : [gameId, language, dateKey, limit, userId],
         );
         return result.rows;
     }

@@ -307,6 +307,28 @@ describe("leaderboard", () => {
         }
     });
 
+    it("ranks the week by words found and the current streaks", async () => {
+        const player = new Player();
+        const register = await player.call("POST", "/auth/register", {
+            email: uniqueEmail("week"),
+            password: "Correct-Horse-9",
+            displayName: "Week E2E",
+        });
+        player.token = register.body.data.accessToken;
+        const sessionId = (await player.start("lexiq-daily-5", "en")).body.data.id;
+        await player.guess(sessionId, await answerOf(sessionId));
+
+        for (const period of ["week", "streak"]) {
+            const board = (await player.call("GET", `/games/lexiq-daily-5/leaderboard?language=en&period=${period}`)).body.data;
+            assert.equal(board.period, period);
+            assert.equal(board.me.displayName, "Week E2E");
+            assert.equal(board.me.score, 1, period);
+        }
+
+        const reply = await player.call("GET", "/games/lexiq-daily-5/leaderboard?language=en&period=year");
+        assert.equal(errorCode(reply), "INVALID_PERIOD");
+    });
+
     it("only exists for daily games", async () => {
         const reply = await new Player().call("GET", "/games/lexiq-free-5/leaderboard?language=fr");
         assert.equal(reply.status, 400);
