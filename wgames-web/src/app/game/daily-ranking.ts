@@ -20,19 +20,29 @@ import type { LeaderboardDto, LeaderboardEntryDto } from '@wgames/shared';
                 <span i18n="@@ranking.you">(you)</span>
               }
             </span>
-            <span class="score" i18n="@@ranking.score">{{ entry.score }} guesses</span>
+            @if (entry.score === 1) {
+              <span class="score" i18n="@@ranking.scoreOne">1 guess</span>
+            } @else {
+              <span class="score" i18n="@@ranking.score">{{ entry.score }} guesses</span>
+            }
             <span class="time">{{ time(entry.durationSeconds) }}</span>
           </li>
         }
       </ol>
-      <p class="muted" i18n="@@ranking.players">{{ leaderboard().players }} players ranked today</p>
+      @if (leaderboard().players === 1) {
+        <p class="muted" i18n="@@ranking.playersOne">1 player ranked today</p>
+      } @else {
+        <p class="muted" i18n="@@ranking.players">{{ leaderboard().players }} players ranked today</p>
+      }
     } @else {
       <p class="muted" i18n="@@ranking.empty">No account has found today's word yet.</p>
     }
 
     @if (!signedIn()) {
       <p>
-        <a routerLink="/register" i18n="@@ranking.join">Create an account to appear in the ranking</a>
+        <a routerLink="/register" i18n="@@ranking.join"
+          >Create an account to appear in the ranking</a
+        >
       </p>
     }
   `,

@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, output } from '@angular/core';
+import { Auth } from '../core/auth';
 import { ThemePreference, ThemeService } from '../core/theme.service';
 import { Button } from '../ui/button/button';
 
@@ -54,6 +55,21 @@ import { Button } from '../ui/button/button';
           <span i18n="@@settings.highContrast">High contrast</span>
         </label>
 
+        @if (auth.user(); as user) {
+          <section class="account" aria-labelledby="settings-account">
+            <h3 id="settings-account" i18n="@@settings.account">Account</h3>
+            <p i18n="@@settings.signedInAs">Signed in as {{ user.displayName }}</p>
+            <button
+              wgButton
+              type="button"
+              (click)="dialog.close(); signOut.emit()"
+              i18n="@@account.signOut"
+            >
+              Sign out
+            </button>
+          </section>
+        }
+
         <form method="dialog">
           <button wgButton variant="primary" i18n="@@settings.close">Close</button>
         </form>
@@ -65,6 +81,10 @@ import { Button } from '../ui/button/button';
 })
 export class SettingsDialog {
   protected readonly theme = inject(ThemeService);
+  protected readonly auth = inject(Auth);
+
+  /** The page signs out, it also has to restart the game as a guest. */
+  readonly signOut = output<void>();
 
   protected readonly themes: { value: ThemePreference; label: string }[] = [
     { value: 'system', label: $localize`:@@settings.themeSystem:Same as the device` },

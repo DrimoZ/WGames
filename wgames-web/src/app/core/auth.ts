@@ -30,7 +30,9 @@ export class Auth {
   async restore(): Promise<void> {
     if (!readSignedIn()) return;
     if (!(await this.refresh())) return;
-    const user = await send(this.http.get<ReturnDto<UserDto>>(apiUrl('/auth/me'))).catch(() => null);
+    const user = await send(this.http.get<ReturnDto<UserDto>>(apiUrl('/auth/me'))).catch(
+      () => null,
+    );
     if (user) this.user.set(user);
     else this.close();
   }
@@ -61,9 +63,9 @@ export class Auth {
   }
 
   async logout(): Promise<void> {
-    await send(this.http.post<ReturnDto<unknown>>(apiUrl('/auth/logout'), null, { withCredentials: true })).catch(
-      () => undefined,
-    );
+    await send(
+      this.http.post<ReturnDto<unknown>>(apiUrl('/auth/logout'), null, { withCredentials: true }),
+    ).catch(() => undefined);
     this.close();
   }
 
@@ -81,7 +83,9 @@ export class Auth {
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         const { accessToken } = await send(
-          this.http.post<ReturnDto<Tokens>>(apiUrl('/auth/refresh'), null, { withCredentials: true }),
+          this.http.post<ReturnDto<Tokens>>(apiUrl('/auth/refresh'), null, {
+            withCredentials: true,
+          }),
         );
         this.token = accessToken;
         return true;
