@@ -34,13 +34,13 @@ describe("parseMarkGrid", () => {
 });
 
 describe("renderGridPng", () => {
-    it("draws a 1200x630 image with the right spot filled in blue", () => {
+    it("draws a 1200x630 image with the right spot filled in mustard", () => {
         const image = decode(renderGridPng([[2, 0, 1, 0, 0], [2, 2, 2, 2, 2]]));
         assert.equal(image.width, IMAGE_WIDTH);
         assert.equal(image.height, IMAGE_HEIGHT);
 
         // Corner: background. Middle of the bottom row: a right spot.
-        assert.deepEqual(image.pixel(5, 5), [0x15, 0x1a, 0x2b]);
-        assert.deepEqual(image.pixel(600, 315 + 60), [0x2f, 0x64, 0xc4]);
+        assert.deepEqual(image.pixel(5, 5), [0x17, 0x18, 0x1a]);
+        assert.deepEqual(image.pixel(600, 315 + 60), [0xe8, 0xb9, 0x31]);
     });
 });

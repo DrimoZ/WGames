@@ -61,6 +61,8 @@ p {
 a {
   color: var(--color-link);
   text-underline-offset: 0.2em;
+  text-decoration-color: var(--color-link-underline);
+  text-decoration-thickness: 2px;
 }
 
 button,

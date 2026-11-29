@@ -8,12 +8,12 @@ export const IMAGE_HEIGHT = 630;
 
 type Rgb = readonly [number, number, number];
 
-// The board's dark theme.
-const BACKGROUND: Rgb = [0x15, 0x1a, 0x2b];
-const EDGE: Rgb = [0x3a, 0x42, 0x66];
-const CORRECT: Rgb = [0x2f, 0x64, 0xc4];
-const PRESENT: Rgb = [0xff, 0x8a, 0x80];
-const ABSENT: Rgb = [0x8a, 0x91, 0xa2];
+// The board in its dark theme: slate, mustard, coral.
+const BACKGROUND: Rgb = [0x17, 0x18, 0x1a];
+const EDGE: Rgb = [0x34, 0x36, 0x3b];
+const CORRECT: Rgb = [0xe8, 0xb9, 0x31];
+const PRESENT: Rgb = [0xff, 0x7a, 0x59];
+const ABSENT: Rgb = [0x6c, 0x6f, 0x76];
 
 /**
  * Parses "00102.22222" (rows split by dots) into a grid.
