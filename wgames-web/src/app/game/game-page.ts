@@ -17,6 +17,7 @@ import { Notice } from '../ui/notice/notice';
 import { tileStateLabel } from '../ui/tile/tile';
 import { ApiError } from '../core/api';
 import { Auth } from '../core/auth';
+import { RouterLink } from '@angular/router';
 import { GameApi } from './game-api';
 import { DailyRanking } from './daily-ranking';
 import { GameStats } from './game-stats';
@@ -38,6 +39,7 @@ const LAYOUTS: Record<Language, KeyboardLayout> = { fr: 'azerty', en: 'qwerty' }
     Keyboard,
     NextWordCountdown,
     Notice,
+    RouterLink,
   ],
   templateUrl: './game-page.html',
   styleUrl: './game-page.scss',
@@ -55,6 +57,8 @@ export class GamePage {
 
   /** From the route, e.g. lexiq-daily-5. */
   readonly slug = input.required<string>();
+  /** From the query string: the past day of an archive game. */
+  readonly date = input<string>();
 
   protected readonly session = signal<LexiqSessionDto | null>(null);
   protected readonly typed = signal('');
@@ -76,6 +80,9 @@ export class GamePage {
     if (session.mode === 'daily') {
       return $localize`:@@game.titleDaily:Word of the day #${session.puzzleNumber}:number:`;
     }
+    if (session.mode === 'archive') {
+      return $localize`:@@game.titleArchive:Archive, word #${session.puzzleNumber}:number:`;
+    }
     return session.mode === 'hardcore'
       ? $localize`:@@game.titleHardcore:Hard mode`
       : $localize`:@@game.titleFree:Free play`;
@@ -95,6 +102,7 @@ export class GamePage {
   constructor() {
     effect(() => {
       const slug = this.slug();
+      this.date();
       untracked(() => this.load(slug));
     });
 
@@ -104,7 +112,8 @@ export class GamePage {
       const finished = session !== null && !this.playing();
       this.stats.set(null);
       this.leaderboard.set(null);
-      if (!finished) return;
+      // An archive replay counts for nothing: no stats or ranking under it.
+      if (!finished || session?.mode === 'archive') return;
       untracked(() => {
         this.api
           .stats(this.slug(), this.language)
@@ -126,7 +135,7 @@ export class GamePage {
     this.shared.set(null);
     this.typed.set('');
     try {
-      this.session.set(await this.api.start(slug, this.language));
+      this.session.set(await this.api.start(slug, this.language, this.date()));
     } catch (error) {
       this.session.set(null);
       this.loadError.set(messageFor(error));

@@ -8,32 +8,38 @@ import { NextWordCountdown } from '../game/next-word-countdown';
 import { Button } from '../ui/button/button';
 import { Tile, TileState } from '../ui/tile/tile';
 
-type Mode = { slug: string; name: string; about: string; tiles: TileState[] };
+type Mode = { link: string; name: string; about: string; tiles: TileState[] };
 
 const MODES: Mode[] = [
   {
-    slug: 'lexiq-daily-7',
+    link: '/play/lexiq-daily-7',
     name: modeName('lexiq-daily-7'),
     about: $localize`:@@home.daily7About:Same rules, a longer word.`,
     tiles: ['absent', 'correct', 'absent', 'present', 'absent', 'absent', 'correct'],
   },
   {
-    slug: 'lexiq-free-5',
+    link: '/play/lexiq-free-5',
     name: modeName('lexiq-free-5'),
     about: $localize`:@@home.free5About:As many words as you like.`,
     tiles: ['present', 'absent', 'correct', 'absent', 'absent'],
   },
   {
-    slug: 'lexiq-hardcore-5',
+    link: '/play/lexiq-hardcore-5',
     name: modeName('lexiq-hardcore-5'),
     about: $localize`:@@home.hard5About:Found letters must be used again, and only your last guess stays on the board.`,
     tiles: ['absent', 'absent', 'present', 'absent', 'correct'],
   },
   {
-    slug: 'lexiq-free-7',
+    link: '/play/lexiq-free-7',
     name: modeName('lexiq-free-7'),
     about: $localize`:@@home.free7About:Longer words, no limit.`,
     tiles: ['correct', 'absent', 'absent', 'present', 'absent', 'present', 'absent'],
+  },
+  {
+    link: '/archive',
+    name: modeName('lexiq-archive-5'),
+    about: $localize`:@@home.archiveAbout:Missed a day? Its word is still here.`,
+    tiles: ['correct', 'correct', 'present', 'absent', 'correct'],
   },
 ];
 

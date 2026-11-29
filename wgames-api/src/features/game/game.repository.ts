@@ -181,6 +181,29 @@ class GameRepository {
         return result.rows[0] ?? null;
     }
 
+    /** Scheduled words before `todayKey`, newest first, with the player's session of the archive game. */
+    public async findArchive(
+        gameId: string,
+        language: Language,
+        length: number,
+        todayKey: string,
+        userId: string | null,
+        limit: number,
+    ): Promise<{ date_key: string; number: number; status: GameSessionStatus | null }[]> {
+        const result = await databaseService.query<{ date_key: string; number: number; status: GameSessionStatus | null }>(
+            `SELECT to_char(d.date_key, 'YYYY-MM-DD') AS date_key, d.number, s.status
+             FROM daily_words d
+             LEFT JOIN game_sessions s
+                    ON s.game_id = $1 AND s.user_id = $5 AND s.language = d.language
+                   AND s.date_key = to_char(d.date_key, 'YYYY-MM-DD')
+             WHERE d.language = $2 AND d.length = $3 AND d.date_key < $4::date
+             ORDER BY d.date_key DESC
+             LIMIT $6`,
+            [gameId, language, length, todayKey, userId, limit],
+        );
+        return result.rows;
+    }
+
     /** A player's last finished games, every game and language, newest first. */
     public async findHistory(userId: string, limit: number): Promise<HistoryRow[]> {
         const result = await databaseService.query<HistoryRow>(

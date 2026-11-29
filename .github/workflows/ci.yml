@@ -64,7 +64,7 @@ jobs:
       - name: Database, words and word of the day
         run: |
           npm run words:import
-          npm run --workspace wgames-api words:schedule -- 7
+          npm run --workspace wgames-api words:schedule -- 7 3
 
       - name: Start the API
         run: |

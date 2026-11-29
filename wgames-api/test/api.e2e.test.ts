@@ -415,6 +415,43 @@ describe("history", () => {
     });
 });
 
+describe("archive", () => {
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
+
+    it("plays a past word of the day again, without touching the daily stats", async () => {
+        const player = new Player();
+        const { rows } = await db.query<{ day: string }>(
+            "SELECT to_char(MAX(date_key), 'YYYY-MM-DD') AS day FROM daily_words WHERE language = 'fr' AND length = 5 AND date_key < $1::date",
+            [today],
+        );
+        const day = rows[0]!.day;
+        assert.ok(day, "no past word scheduled: run words:schedule with days back");
+
+        const before = (await player.call("GET", "/games/lexiq-archive-5/archive?language=fr")).body.data;
+        const entry = before.find((item: any) => item.dateKey === day);
+        assert.equal(entry.status, null);
+        assert.ok(before.every((item: any) => item.dateKey < today));
+
+        const session = (await player.call("POST", "/games/lexiq-archive-5/sessions", { language: "fr", date: day })).body.data;
+        assert.equal(session.mode, "archive");
+        assert.equal(session.puzzleNumber, entry.puzzleNumber);
+        await player.guess(session.id, await answerOf(session.id));
+
+        const after = (await player.call("GET", "/games/lexiq-archive-5/archive?language=fr")).body.data;
+        assert.equal(after.find((item: any) => item.dateKey === day).status, "won");
+        assert.equal((await player.call("GET", "/games/lexiq-daily-5/stats?language=fr")).body.data.played, 0);
+    });
+
+    it("refuses today, a missing or a malformed day", async () => {
+        const player = new Player();
+        for (const date of [today, undefined, "yesterday"]) {
+            const reply = await player.call("POST", "/games/lexiq-archive-5/sessions", { language: "fr", date });
+            assert.equal(errorCode(reply), "INVALID_DATE", String(date));
+        }
+        assert.equal(errorCode(await player.call("GET", "/games/lexiq-free-5/archive?language=fr")), "NOT_AN_ARCHIVE_GAME");
+    });
+});
+
 describe("languages", () => {
     const player = new Player();
 

@@ -25,9 +25,9 @@
     <h2 id="more-title" i18n="@@home.more">More ways to play</h2>
 
     <ul>
-      @for (mode of modes; track mode.slug) {
+      @for (mode of modes; track mode.link) {
         <li>
-          <a [routerLink]="['/play', mode.slug]">
+          <a [routerLink]="mode.link">
             <span class="mini" aria-hidden="true">
               @for (state of mode.tiles; track $index) {
                 <wg-tile [state]="state" />

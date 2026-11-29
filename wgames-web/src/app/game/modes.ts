@@ -20,6 +20,10 @@ export function modeName(slug: string): string {
       return $localize`:@@mode.hard5:Hard mode`;
     case 'lexiq-free-7':
       return $localize`:@@mode.free7:Free play, 7 letters`;
+    case 'lexiq-archive-5':
+      return $localize`:@@mode.archive5:Archive`;
+    case 'lexiq-archive-7':
+      return $localize`:@@mode.archive7:Archive, 7 letters`;
     default:
       return slug;
   }
