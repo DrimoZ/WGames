@@ -38,6 +38,8 @@ function isIpInCidr(ip: string, cidr: string): boolean {
 }
 
 export function isTrustedProxy(ip: string, trustedProxies: TrustedProxy[]): boolean {
+    // A dual-stack server sees an IPv4 peer as ::ffff:a.b.c.d.
+    ip = ip.replace(/^::ffff:/i, "");
     for (const proxy of trustedProxies) {
         if (proxy.type === "ip" && proxy.value === ip) return true;
         if (proxy.type === "cidr" && isIpInCidr(ip, proxy.value)) return true;
