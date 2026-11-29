@@ -3,71 +3,72 @@
   --white: #ffffff;
   --black: #000000;
 
-  --paper-50: #f6f7f9;
-  --paper-100: #eceff4;
-  --paper-200: #dde1ea;
-  --paper-300: #c7ccd8;
+  // Light theme: a sheet of paper, black ink, a highlighter and a red pen.
+  --paper-50: #f7f7f5;
+  --paper-100: #efefec;
+  --paper-200: #e4e3de;
+  --paper-300: #d4d3cd;
+  --ink: #111111;
 
-  --night-950: #11151f;
-  --night-900: #151a2b;
-  --night-800: #1d2338;
-  --night-700: #2a3150;
-  --night-600: #3a4266;
+  // Dark theme: a slate, chalk, mustard and coral.
+  --slate-950: #0f1011;
+  --slate-900: #17181a;
+  --slate-800: #202124;
+  --slate-700: #2a2b2f;
+  --slate-600: #34363b;
+  --chalk: #ecebe6;
 
-  --ink-950: #141a2e;
-  --ink-700: #1d4e9e;
-  --ink-800: #163c7a;
-  --ink-500: #2f64c4;
-  --ink-400: #5b86d6;
-  --ink-200: #b8c9ee;
+  --highlighter: #ffe14d;
+  --highlighter-edge: #8f7400;
+  --mustard: #e8b931;
+  --mustard-edge: #b8860b;
 
-  --red-700: #b3261e;
-  --red-600: #c4302b;
-  --red-300: #ff8a80;
-  --red-200: #f2b8b5;
+  --pen-red: #d92d2d;
+  --coral: #ff7a59;
 
-  --graphite-700: #4a4f5c;
-  --graphite-600: #5d6372;
-  --graphite-500: #737a8a;
-  --graphite-400: #8a91a2;
-  --graphite-300: #a9afbd;
+  --graphite-700: #4a4945;
+  --graphite-600: #5f5e5a;
+  --graphite-500: #6c6f76;
+  --graphite-400: #8a8984;
+  --graphite-300: #a3a29c;
 }
 
 :root {
   color-scheme: light dark;
 
   // Surfaces and text
-  --color-bg: light-dark(var(--paper-50), var(--night-900));
-  --color-surface: light-dark(var(--white), var(--night-800));
-  --color-surface-hover: light-dark(var(--paper-100), var(--night-700));
-  --color-text: light-dark(var(--ink-950), #e9ecf4);
+  --color-bg: light-dark(var(--paper-50), var(--slate-900));
+  --color-surface: light-dark(var(--white), var(--slate-800));
+  --color-surface-hover: light-dark(var(--paper-100), var(--slate-700));
+  --color-text: light-dark(var(--ink), var(--chalk));
   --color-text-muted: light-dark(var(--graphite-600), var(--graphite-300));
-  --color-border: light-dark(var(--paper-300), var(--night-600));
-  --color-border-strong: light-dark(var(--graphite-500), var(--graphite-400));
-  --color-link: light-dark(var(--ink-700), var(--ink-200));
-  --color-focus: light-dark(var(--ink-700), var(--ink-200));
-  --color-selection: light-dark(var(--ink-200), var(--night-600));
+  --color-border: light-dark(var(--paper-300), var(--slate-600));
+  --color-border-strong: light-dark(var(--graphite-400), var(--graphite-500));
+  --color-link: var(--color-text);
+  --color-link-underline: light-dark(var(--highlighter-edge), var(--mustard));
+  --color-focus: light-dark(var(--ink), var(--mustard));
+  --color-selection: light-dark(var(--highlighter), #4a3d14);
 
-  // Actions use the dark ink, not the result blue, so "blue" keeps meaning "right place"
-  --color-action: light-dark(var(--ink-950), #e9ecf4);
-  --color-action-hover: light-dark(var(--night-700), var(--white));
-  --color-on-action: light-dark(var(--white), var(--night-900));
+  // Actions are plain ink or chalk, so the highlighter keeps meaning "right place"
+  --color-action: light-dark(var(--ink), var(--chalk));
+  --color-action-hover: light-dark(var(--graphite-700), var(--white));
+  --color-on-action: light-dark(var(--white), var(--slate-900));
 
-  --color-danger: light-dark(var(--red-600), var(--red-300));
-  --color-on-danger: light-dark(var(--white), var(--night-900));
+  --color-danger: light-dark(var(--pen-red), var(--coral));
+  --color-on-danger: light-dark(var(--white), var(--slate-900));
 
-  // Notebook ruling, used by .ruled
-  --color-rule: light-dark(#dbe2f3, #232a42);
-  --color-margin: light-dark(#f0b9b6, #4a2b35);
+  // Paper ruling, used by .ruled
+  --color-rule: light-dark(var(--paper-200), var(--slate-700));
+  --color-margin: light-dark(#f2b8b5, #4a2a24);
 
-  // Letter results
-  --state-correct-bg: light-dark(var(--ink-700), var(--ink-500));
-  --state-correct-edge: light-dark(var(--ink-800), var(--ink-700));
-  --state-correct-text: var(--white);
-  --state-present-mark: light-dark(var(--red-600), var(--red-300));
+  // Letter results: highlighted, circled in red, struck through
+  --state-correct-bg: light-dark(var(--highlighter), var(--mustard));
+  --state-correct-edge: light-dark(var(--highlighter-edge), var(--mustard-edge));
+  --state-correct-text: light-dark(var(--ink), var(--slate-900));
+  --state-present-mark: light-dark(var(--pen-red), var(--coral));
   --state-absent-mark: light-dark(var(--graphite-400), var(--graphite-500));
   --state-absent-text: light-dark(var(--graphite-600), var(--graphite-400));
-  --state-absent-border: light-dark(var(--paper-200), var(--night-700));
+  --state-absent-border: light-dark(var(--paper-200), var(--slate-700));
 
   // Tiles
   --tile-bg: var(--color-surface);
@@ -78,10 +79,10 @@
   --mark-width: 6;
 
   // Keys
-  --key-bg: light-dark(var(--paper-200), var(--night-700));
-  --key-edge: light-dark(var(--paper-300), var(--night-950));
+  --key-bg: light-dark(var(--paper-200), var(--slate-700));
+  --key-edge: light-dark(var(--paper-300), var(--slate-950));
   --key-text: var(--color-text);
-  --key-absent-bg: light-dark(var(--paper-50), var(--night-800));
+  --key-absent-bg: light-dark(var(--paper-50), var(--slate-800));
   --key-absent-text: var(--state-absent-text);
   --mark-ring: 3px;
 
@@ -159,10 +160,11 @@
   --color-rule: transparent;
   --color-margin: transparent;
 
-  --state-correct-bg: light-dark(#003d99, #8fb3ff);
+  --state-correct-bg: light-dark(var(--black), #ffd400);
   --state-correct-edge: var(--state-correct-bg);
   --state-correct-text: light-dark(var(--white), var(--black));
   --state-present-mark: light-dark(#a00000, #ff9b94);
+  --color-focus: light-dark(var(--black), #ffd400);
   --color-danger: var(--state-present-mark);
   --state-absent-mark: var(--color-text);
   --state-absent-text: light-dark(var(--graphite-700), var(--paper-300));

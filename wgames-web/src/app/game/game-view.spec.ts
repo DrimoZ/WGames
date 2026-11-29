@@ -133,7 +133,7 @@ describe('shareText', () => {
       'https://wgames.example',
     );
 
-    expect(text).toBe('Lexiq #42 (FR) 2/6\n\n🟦⬜⬜⬜🔴\n🟦🟦🟦🟦🟦\n\nhttps://wgames.example');
+    expect(text).toBe('Lexiq #42 (FR) 2/6\n\n🟨⬜⬜⬜🔴\n🟨🟨🟨🟨🟨\n\nhttps://wgames.example');
     expect(text).not.toContain('GELER');
   });
 

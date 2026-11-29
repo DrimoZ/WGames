@@ -21,7 +21,7 @@ export function buildRows(session: LexiqSessionDto, typed: string): BoardTile[][
   return rows;
 }
 
-const SHARE_MARKS: Record<LetterResult, string> = { correct: '🟦', present: '🔴', absent: '⬜' };
+const SHARE_MARKS: Record<LetterResult, string> = { correct: '🟨', present: '🔴', absent: '⬜' };
 
 /**
  * The result to share, without the letters: "Lexiq #42 (FR) 4/6" then one line of marks per guess.
