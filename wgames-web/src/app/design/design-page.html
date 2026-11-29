@@ -94,6 +94,18 @@
     </div>
   </section>
 
+  <section aria-labelledby="marks-title">
+    <h2 id="marks-title">Marks in the interface</h2>
+    <p>The three marks of the game, reused so they always mean the same thing.</p>
+
+    <div class="row">
+      <span class="display marks-number"><wg-circled>12</wg-circled></span>
+      <span class="swipe">Found in 3</span>
+    </div>
+    <p>While something loads:</p>
+    <wg-skeleton [count]="3" />
+  </section>
+
   <section aria-labelledby="colors-title">
     <h2 id="colors-title">Colors</h2>
     <p>Components only use these role colors, never a raw value.</p>
@@ -111,7 +123,8 @@
 
   <section aria-labelledby="type-title">
     <h2 id="type-title">Typography</h2>
-    <p>Atkinson Hyperlegible Next, designed for low-vision readers: I, l and 1 never look alike.</p>
+    <p>Atkinson Hyperlegible Next for the text, designed for low-vision readers: I, l and 1 never look alike.</p>
+    <p class="display display-sample">Archivo, at its widest and blackest, for titles, letters and big numbers</p>
 
     <ul class="type-scale">
       @for (size of textSizes; track size) {
