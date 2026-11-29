@@ -100,3 +100,21 @@ wg-board {
   justify-content: center;
   gap: var(--space-2);
 }
+
+// Wide screens: once the game is over, the result sits next to the board instead of far below it.
+@media (min-width: 60rem) {
+  :host([data-finished]) {
+    grid-template-columns: minmax(0, var(--game-max-width)) minmax(0, 24rem);
+    grid-template-rows: auto 1fr;
+    column-gap: var(--space-12);
+    max-inline-size: calc(var(--game-max-width) + 24rem + var(--space-12) + 2 * var(--page-gutter));
+  }
+
+  :host([data-finished]) .top {
+    grid-column: 1 / -1;
+  }
+
+  :host([data-finished]) .bottom {
+    align-self: center;
+  }
+}

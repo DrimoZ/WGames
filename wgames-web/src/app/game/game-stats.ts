@@ -27,7 +27,7 @@ import type { GameStatsDto } from '@wgames/shared';
     <h3 i18n="@@stats.distribution">Wins by number of guesses</h3>
     <ol class="distribution">
       @for (count of stats().distribution; track $index) {
-        <li [class.current]="$index + 1 === highlight()">
+        <li [class.current]="$index + 1 === highlight()" [class.empty]="count === 0">
           <span class="guesses">{{ $index + 1 }}</span>
           <span class="bar" [style.--share]="count / widest()">{{ count }}</span>
           @if ($index + 1 === highlight()) {
