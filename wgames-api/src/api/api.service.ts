@@ -12,8 +12,10 @@ import { heartbeatService } from "../system/heartbeat/heartbeat.service";
 import { refreshTokenRepository } from "../features/user/auth/refresh-token.repository";
 import { dailyWordRepository } from "../features/game/lexiq/daily-word.repository";
 import { parisDateKey } from "../features/game/paris-date.function";
+import { userRepository } from "../features/user/user.repository";
 
 const GRACEFUL_SHUTDOWN_TIMEOUT_MS = 8_000;
+const INACTIVE_GUEST_DAYS = 30;
 const API_PREFIX = "/api/v1";
 const DAILY_WORDS_DAYS_AHEAD = 30;
 const LOW_UNUSED_ANSWERS = 60;
@@ -59,6 +61,16 @@ class ApiService implements RuntimeTarget {
             24, "hour",
             new Date(),
             "refresh-token-cleanup",
+        );
+
+        heartbeatService.addRecurringTask(
+            async () => {
+                const deleted = await userRepository.deleteInactiveGuests(INACTIVE_GUEST_DAYS);
+                loggerService.info(`[Auth] Cleanup: ${deleted} inactive guests removed.`, "Auth");
+            },
+            24, "hour",
+            new Date(),
+            "guest-cleanup",
         );
 
         heartbeatService.addTimeout(scheduleDailyWords, 0, "daily-word-schedule");
