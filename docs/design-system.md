@@ -10,7 +10,7 @@ The `/design` page of the front shows everything below in context, with the them
 | --- | --- |
 | `wgames-web/src/styles/tokens.scss` | Every value: colors, type, spacing, sizes, durations |
 | `wgames-web/src/styles/base.scss` | Reset, base typography, focus, `.ruled`, reduced motion |
-| `wgames-web/src/app/ui/` | Components: `Tile`, `Key`, `Board`, `Keyboard`, `Button`, `Notice` |
+| `wgames-web/src/app/ui/` | Components: `Tile`, `Key`, `Board`, `Keyboard`, `Button`, `Notice`, `Circled`, `Skeleton` |
 | `wgames-web/src/app/core/theme.service.ts` | Light, dark or system theme, high contrast |
 
 ## Rules
@@ -38,6 +38,23 @@ The `/design` page of the front shows everything below in context, with the them
 ```
 
 `wg-board` sizes its tiles to fit its own width and the screen height, for any number of letters and rows. A page with more than the keyboard under the board can give it `--board-reserved-height` (290px by default). Outside a board, a tile is `--tile-size` (52px).
+
+```html
+<wg-circled>12</wg-circled>      <!-- a number worth looking at, circled with the red pen -->
+<wg-skeleton [count]="4" />       <!-- grey bars while something loads, announced as "Loading…" -->
+```
+
+## Page patterns
+
+The pages share a few shapes, so a player learns them once:
+
+- **Cards** (`.card`) hold one thing each: a daily game, the streak, a calendar, the account settings. On desktop the page puts its main content on the left and a rail of cards on the right; on phones they stack.
+- **Calendars** (profile, archive) are one tile per day, marked like the game: filled when the word was found, struck through when not, dashed when not played or started, today outlined or circled.
+- **Pickers**: periods are pill tabs, a game or a length is a segmented control underlined with the highlighter, the language is a plain select. The pressed one says so with `aria-pressed`.
+- **Rankings** stand on a podium (second, first, third), then a list; the player's own line stays visible apart and says "(you)".
+- **Empty states** invite to act ("The first place is free", a button to play) instead of a grey line.
+- **Loading** is always `wg-skeleton`, errors always `wg-notice tone="error"`.
+- Guests see the same pages, empty, with what an account would keep.
 
 ## Typography
 

@@ -3,8 +3,10 @@ import type { EvaluatedGuess } from '@wgames/shared';
 import { ThemePreference, ThemeService } from '../core/theme.service';
 import { Board, BoardTile } from '../ui/board/board';
 import { Button } from '../ui/button/button';
+import { Circled } from '../ui/circled/circled';
 import { Keyboard, keyStatesFrom } from '../ui/keyboard/keyboard';
 import { Notice } from '../ui/notice/notice';
+import { Skeleton } from '../ui/skeleton/skeleton';
 import { Tile } from '../ui/tile/tile';
 
 // Target word: LIVRE. The second guess shows how a repeated letter is scored.
@@ -28,7 +30,7 @@ const BOARD: BoardTile[][] = [
  */
 @Component({
   selector: 'wg-design-page',
-  imports: [Board, Button, Keyboard, Notice, Tile],
+  imports: [Board, Button, Circled, Keyboard, Notice, Skeleton, Tile],
   templateUrl: './design-page.html',
   styleUrl: './design-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
