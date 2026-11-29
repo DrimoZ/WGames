@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import type { GameStatsDto } from '@wgames/shared';
 import { APP_LANGUAGE } from '../core/language';
 import { GameApi } from '../game/game-api';
+import { modeName } from '../game/modes';
 import { NextWordCountdown } from '../game/next-word-countdown';
 import { Button } from '../ui/button/button';
 import { Tile, TileState } from '../ui/tile/tile';
@@ -12,25 +13,25 @@ type Mode = { slug: string; name: string; about: string; tiles: TileState[] };
 const MODES: Mode[] = [
   {
     slug: 'lexiq-daily-7',
-    name: $localize`:@@home.daily7:Word of the day, 7 letters`,
+    name: modeName('lexiq-daily-7'),
     about: $localize`:@@home.daily7About:Same rules, a longer word.`,
     tiles: ['absent', 'correct', 'absent', 'present', 'absent', 'absent', 'correct'],
   },
   {
     slug: 'lexiq-free-5',
-    name: $localize`:@@home.free5:Free play`,
+    name: modeName('lexiq-free-5'),
     about: $localize`:@@home.free5About:As many words as you like.`,
     tiles: ['present', 'absent', 'correct', 'absent', 'absent'],
   },
   {
     slug: 'lexiq-hardcore-5',
-    name: $localize`:@@home.hard5:Hard mode`,
-    about: $localize`:@@home.hard5About:Only your last guess stays on the board.`,
+    name: modeName('lexiq-hardcore-5'),
+    about: $localize`:@@home.hard5About:Found letters must be used again, and only your last guess stays on the board.`,
     tiles: ['absent', 'absent', 'present', 'absent', 'correct'],
   },
   {
     slug: 'lexiq-free-7',
-    name: $localize`:@@home.free7:Free play, 7 letters`,
+    name: modeName('lexiq-free-7'),
     about: $localize`:@@home.free7About:Longer words, no limit.`,
     tiles: ['correct', 'absent', 'absent', 'present', 'absent', 'present', 'absent'],
   },

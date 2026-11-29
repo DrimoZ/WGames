@@ -56,3 +56,10 @@
 
   padding-inline: var(--space-3);
 }
+
+:host([data-variant='danger']) {
+  --button-bg: var(--color-danger);
+  --button-bg-hover: var(--color-danger);
+  --button-border: var(--color-danger);
+  --button-text: var(--color-on-danger);
+}

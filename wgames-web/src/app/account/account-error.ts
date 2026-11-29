@@ -14,6 +14,9 @@ export function accountMessage(error: unknown): string {
     case 'PASSWORD_POLICY_LENGTH':
     case 'PASSWORD_POLICY_COMPLEXITY':
       return $localize`:@@account.weakPassword:Use at least 12 characters with a lowercase letter, an uppercase letter and a digit`;
+    case 'PASSWORD_INVALID':
+    case 'PASSWORD_REQUIRED':
+      return $localize`:@@account.wrongPassword:Wrong password`;
     case 'RATE_LIMITED':
       return $localize`:@@error.rateLimited:Slow down a little, then try again`;
     case 'NETWORK':

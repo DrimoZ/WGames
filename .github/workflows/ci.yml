@@ -35,6 +35,8 @@ jobs:
       FORCE_LOCAL: "true"
       DB_LOCAL_URL: postgresql://app_user:ci_password@localhost:5432/wgames
       JWT_SECRET: ci-only-secret-not-used-anywhere-else
+      # The e2e players say who they are in X-Forwarded-For, each with its own rate limits.
+      HTTP_TRUSTED_PROXIES: 127.0.0.1
 
     steps:
       - uses: actions/checkout@v4
@@ -76,6 +78,9 @@ jobs:
 
       - name: API end-to-end tests
         run: npm run test:e2e
+        env:
+          # IPv4, the only kind HTTP_TRUSTED_PROXIES takes; localhost may resolve to ::1.
+          API_URL: http://127.0.0.1:8080/api/v1
 
       - name: API log
         if: failure()

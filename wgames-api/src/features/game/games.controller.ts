@@ -7,7 +7,7 @@ import type { GameRow, GameSessionRow } from "./game-row.type";
 import type { BaseGameService } from "./base-game-service";
 import { lexiqService } from "./lexiq/lexiq.service";
 import { AppError, AuthError, isLanguage, LANGUAGES } from "@wgames/shared";
-import type { GameDto, GameEngine, Language, LeaderboardDto } from "@wgames/shared";
+import type { GameDto, GameEngine, GameHistoryEntryDto, Language, LeaderboardDto } from "@wgames/shared";
 import { computeStats, type FinishedSession } from "./game-stats.function";
 import { parisDateKey } from "./paris-date.function";
 
@@ -16,6 +16,7 @@ const SERVICES: Record<GameEngine, BaseGameService> = {
 };
 
 const LEADERBOARD_SIZE = 10;
+const HISTORY_SIZE = 20;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -57,6 +58,25 @@ class GamesController {
                 parisDateKey(),
             );
             res.status(200).json(apiResponseBuilder.success(stats, getRequestId(req)));
+        } catch (error) { next(error); }
+    };
+
+    /** The signed in player's last finished games, `?limit=` up to 50. */
+    public getHistory = async (req: HttpRequest, res: HttpResponse, next: HttpNext): Promise<void> => {
+        try {
+            const limit = Math.min(Math.max(Number(req.query["limit"]) || HISTORY_SIZE, 1), 50);
+            const rows = await gameRepository.findHistory(playerId(req), limit);
+            const entries: GameHistoryEntryDto[] = rows.map((row) => ({
+                sessionId: row.id,
+                slug: row.slug,
+                language: row.language,
+                status: row.status,
+                score: row.score,
+                puzzleNumber: row.puzzle_number,
+                answer: row.answer,
+                endedAt: row.ended_at.toISOString(),
+            }));
+            res.status(200).json(apiResponseBuilder.success(entries, getRequestId(req)));
         } catch (error) { next(error); }
     };
 

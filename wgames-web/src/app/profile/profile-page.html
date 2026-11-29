@@ -1,0 +1,185 @@
+<ng-template #message let-form>
+  @if (feedback(); as note) {
+    @if (note.form === form) {
+      <wg-notice [tone]="note.error ? 'error' : 'neutral'">{{ note.text }}</wg-notice>
+    }
+  }
+</ng-template>
+
+<main>
+  @if (auth.user(); as user) {
+    <header class="who">
+      <span class="avatar" aria-hidden="true">{{ initial() }}</span>
+      <div>
+        <h1>{{ user.displayName }}</h1>
+        <p class="muted" i18n="@@profile.memberSince">Playing since {{ memberSince() }}</p>
+      </div>
+      @if (daily(); as streaks) {
+        <dl class="streaks">
+          <div>
+            <dt i18n="@@stats.currentStreak">Streak</dt>
+            <dd>{{ streaks.currentStreak }}</dd>
+          </div>
+          <div>
+            <dt i18n="@@stats.bestStreak">Best streak</dt>
+            <dd>{{ streaks.bestStreak }}</dd>
+          </div>
+        </dl>
+      }
+    </header>
+
+    <div class="columns">
+      <div class="results">
+        <section aria-labelledby="stats-title">
+          <h2 id="stats-title" i18n="@@profile.stats">Stats</h2>
+
+          <div class="filters">
+            <div class="modes" role="group" aria-label="Game" i18n-aria-label="@@profile.game">
+              @for (option of slugs; track option) {
+                <button type="button" [attr.aria-pressed]="option === slug()" (click)="slug.set(option)">
+                  {{ modeName(option) }}
+                </button>
+              }
+            </div>
+            <label>
+              <span i18n="@@language.label">Language</span>
+              <select (change)="chooseLanguage($event)">
+                @for (option of languages; track option) {
+                  <option [value]="option" [selected]="option === language()">
+                    {{ languageNames[option] }}
+                  </option>
+                }
+              </select>
+            </label>
+          </div>
+
+          @if (stats(); as playerStats) {
+            @if (playerStats.played) {
+              <wg-game-stats [stats]="playerStats" />
+            } @else {
+              <p class="muted" i18n="@@profile.noStats">No finished game here yet.</p>
+            }
+          }
+        </section>
+
+        <section aria-labelledby="history-title">
+          <h2 id="history-title" i18n="@@profile.history">Last games</h2>
+          @if (history(); as games) {
+            @if (games.length) {
+              <ol class="history">
+                @for (game of games; track game.sessionId) {
+                  <li>
+                    <span class="muted">{{ dayOf(game) }}</span>
+                    <span>
+                      {{ modeName(game.slug) }}
+                      @if (game.puzzleNumber) {
+                        #{{ game.puzzleNumber }}
+                      }
+                      @if (game.language !== language()) {
+                        <abbr class="tag" [title]="languageNames[game.language]">{{ game.language }}</abbr>
+                      }
+                    </span>
+                    <span class="answer" [attr.lang]="game.language">{{ game.answer }}</span>
+                    @switch (game.status) {
+                      @case ('won') {
+                        <span class="result won" i18n="@@profile.won">Found in {{ game.score }}</span>
+                      }
+                      @case ('lost') {
+                        <span class="result" i18n="@@profile.lost">Not found</span>
+                      }
+                      @default {
+                        <span class="result" i18n="@@profile.abandoned">Gave up</span>
+                      }
+                    }
+                  </li>
+                }
+              </ol>
+            } @else {
+              <p class="muted">
+                <span i18n="@@profile.noHistory">Your finished games will show up here.</span>
+                {{ ' ' }}
+                <a routerLink="/" i18n="@@profile.goPlay">Pick a game</a>
+              </p>
+            }
+          }
+        </section>
+      </div>
+
+      <aside aria-labelledby="account-title">
+        <h2 id="account-title" i18n="@@settings.account">Account</h2>
+
+        <form (submit)="saveName($event)">
+          <label>
+            <span i18n="@@register.name">Name shown to other players</span>
+            <input name="displayName" autocomplete="nickname" required minlength="2" maxlength="80" [value]="user.displayName" />
+          </label>
+          <ng-container *ngTemplateOutlet="message; context: { $implicit: 'name' }" />
+          <button wgButton type="submit" [disabled]="busy() === 'name'" i18n="@@profile.saveName">Save the name</button>
+        </form>
+
+        <form (submit)="saveEmail($event)">
+          <label>
+            <span i18n="@@account.email">Email</span>
+            <input name="email" type="email" autocomplete="email" required [value]="user.email" />
+          </label>
+          <label>
+            <span i18n="@@profile.currentPassword">Current password</span>
+            <input name="currentPassword" type="password" autocomplete="current-password" required />
+          </label>
+          <ng-container *ngTemplateOutlet="message; context: { $implicit: 'email' }" />
+          <button wgButton type="submit" [disabled]="busy() === 'email'" i18n="@@profile.saveEmail">Change the email</button>
+        </form>
+
+        <form (submit)="savePassword($event)">
+          <label>
+            <span i18n="@@profile.currentPassword">Current password</span>
+            <input name="currentPassword" type="password" autocomplete="current-password" required />
+          </label>
+          <label>
+            <span i18n="@@profile.newPassword">New password</span>
+            <input
+              name="newPassword"
+              type="password"
+              autocomplete="new-password"
+              required
+              minlength="12"
+              aria-describedby="password-hint"
+            />
+            <span id="password-hint" class="hint" i18n="@@register.passwordHint">
+              At least 12 characters, with a lowercase letter, an uppercase letter and a digit.
+            </span>
+          </label>
+          <ng-container *ngTemplateOutlet="message; context: { $implicit: 'password' }" />
+          <button wgButton type="submit" [disabled]="busy() === 'password'" i18n="@@profile.savePassword">Change the password</button>
+        </form>
+
+        <details>
+          <summary i18n="@@profile.delete">Delete my account</summary>
+          <form (submit)="deleteAccount($event)">
+            <p i18n="@@profile.deleteWarning">Your games, stats and ranking go with it. This cannot be undone.</p>
+            <label>
+              <span i18n="@@profile.currentPassword">Current password</span>
+              <input name="currentPassword" type="password" autocomplete="current-password" required />
+            </label>
+            <ng-container *ngTemplateOutlet="message; context: { $implicit: 'delete' }" />
+            <button wgButton variant="danger" type="submit" [disabled]="busy() === 'delete'" i18n="@@profile.deleteConfirm">
+              Delete for good
+            </button>
+          </form>
+        </details>
+      </aside>
+    </div>
+  } @else {
+    <section class="guest">
+      <h1 i18n="@@profile.guestTitle">Keep your progress</h1>
+      <p class="muted" i18n="@@profile.guestLead">
+        With an account, your streaks, stats and history follow you on every device. The games you played
+        here come with you.
+      </p>
+      <div class="actions">
+        <a wgButton variant="primary" routerLink="/register" i18n="@@profile.register">Create an account</a>
+        <a wgButton routerLink="/login" i18n="@@account.signIn">Sign in</a>
+      </div>
+    </section>
+  }
+</main>

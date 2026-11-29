@@ -1,0 +1,249 @@
+:host {
+  display: block;
+  max-inline-size: 72rem;
+  margin-inline: auto;
+  padding: var(--space-8) var(--page-gutter) var(--space-12);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+  padding-block-end: var(--space-8);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  inline-size: 4.5rem;
+  aspect-ratio: 1;
+  border-radius: var(--radius-tile);
+  background: var(--state-correct-bg);
+  color: var(--state-correct-text);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+}
+
+.streaks {
+  display: flex;
+  gap: var(--space-6);
+  margin: 0 0 0 auto;
+
+  div {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+  }
+
+  dt {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  dd {
+    margin: 0;
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.columns {
+  display: grid;
+  gap: var(--space-12);
+  padding-block-start: var(--space-8);
+}
+
+.results {
+  display: grid;
+  align-content: start;
+  gap: var(--space-12);
+}
+
+section {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-4);
+}
+
+.modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+
+  button {
+    min-block-size: 2.5rem;
+    padding-inline: var(--space-3);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--text-sm);
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: var(--color-surface-hover);
+  }
+
+  button[aria-pressed='true'] {
+    border-color: var(--color-action);
+    background: var(--color-action);
+    color: var(--color-on-action);
+    font-weight: 700;
+  }
+}
+
+.history {
+  display: grid;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr) auto auto;
+    align-items: baseline;
+    gap: var(--space-3);
+    padding-block: var(--space-3);
+    border-block-end: 1px solid var(--color-border);
+  }
+}
+
+.tag {
+  margin-inline-start: var(--space-1);
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 4px;
+  font-size: var(--text-sm);
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.answer {
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.result {
+  min-inline-size: 7rem;
+  color: var(--color-text-muted);
+  text-align: end;
+}
+
+// Not by color alone: a win is also the only result in bold.
+.result.won {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+aside {
+  display: grid;
+  align-content: start;
+  gap: var(--space-6);
+}
+
+form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+aside > form + form,
+details {
+  padding-block-start: var(--space-6);
+  border-block-start: 1px solid var(--color-border);
+}
+
+label {
+  display: grid;
+  gap: var(--space-1);
+  font-weight: 700;
+}
+
+input,
+select {
+  min-block-size: var(--control-height);
+  padding-inline: var(--space-3);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 400;
+}
+
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible,
+.modes button:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+form button {
+  justify-self: start;
+}
+
+summary {
+  color: var(--color-danger);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+details form {
+  margin-block-start: var(--space-4);
+}
+
+.guest {
+  justify-items: start;
+  max-inline-size: 36rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+// Phones: the result goes under the game name, so the answer keeps its room.
+@media (max-width: 35rem) {
+  .history li {
+    grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+  }
+
+  .history .result {
+    grid-column: 2 / -1;
+    min-inline-size: 0;
+    text-align: start;
+  }
+
+  .streaks {
+    margin-inline-start: 0;
+  }
+}
+
+// Wide screens: results on the left, the account settings beside them.
+@media (min-width: 60rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+  }
+}

@@ -15,13 +15,18 @@ after(() => db.end());
 
 type Reply = { status: number; body: any };
 
+/** Somewhere on the internet: the CI API trusts the loopback proxy, so each player gets its own rate limits. */
+const randomIp = () => `10.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}.${1 + Math.floor(Math.random() * 254)}`;
+
 /** A browser stand-in: keeps its cookies, and a Bearer token once signed in. */
 class Player {
     private readonly cookies = new Map<string, string>();
     token: string | null = null;
 
+    constructor(private readonly ip = randomIp()) {}
+
     async call(method: string, path: string, body?: unknown): Promise<Reply> {
-        const headers: Record<string, string> = { "Content-Type": "application/json" };
+        const headers: Record<string, string> = { "Content-Type": "application/json", "X-Forwarded-For": this.ip };
         if (this.cookies.size) headers["Cookie"] = [...this.cookies].map(([name, value]) => `${name}=${value}`).join("; ");
         if (this.token) headers["Authorization"] = `Bearer ${this.token}`;
 
@@ -352,6 +357,42 @@ describe("free and hard games", () => {
     });
 });
 
+describe("history", () => {
+    it("lists an account's finished games, newest first, with the answers", async () => {
+        const player = new Player();
+        const register = await player.call("POST", "/auth/register", {
+            email: uniqueEmail("history"),
+            password: "Correct-Horse-9",
+            displayName: "History E2E",
+        });
+        player.token = register.body.data.accessToken;
+
+        const free = (await player.start("lexiq-free-5")).body.data;
+        await player.call("POST", `/sessions/${free.id}/abandon`);
+        const daily = (await player.start("lexiq-daily-5")).body.data;
+        const answer = await answerOf(daily.id);
+        await player.guess(daily.id, answer);
+        await player.start("lexiq-free-7");
+
+        const history = (await player.call("GET", "/users/me/games")).body.data;
+        assert.deepEqual(history.map((entry: any) => [entry.slug, entry.status, entry.score]), [
+            ["lexiq-daily-5", "won", 1],
+            ["lexiq-free-5", "abandoned", null],
+        ]);
+        assert.equal(history[0].answer, answer);
+        assert.equal(history[0].puzzleNumber, daily.puzzleNumber);
+        assert.equal(history[1].puzzleNumber, null);
+
+        assert.equal((await player.call("GET", "/users/me/games?limit=1")).body.data.length, 1);
+    });
+
+    it("is for accounts only", async () => {
+        const guest = new Player();
+        await guest.start("lexiq-free-5");
+        assert.equal((await guest.call("GET", "/users/me/games")).status, 401);
+    });
+});
+
 describe("languages", () => {
     const player = new Player();
 
@@ -419,9 +460,11 @@ describe("shared results", () => {
 
 describe("rate limit", () => {
     it("stops password guessing on login after a few attempts a minute", async () => {
+        // Fresh browsers, one IP: the limit follows the address, not the cookies.
+        const ip = randomIp();
         const attempts = [];
         for (let i = 0; i < 12; i++) {
-            attempts.push((await new Player().call("POST", "/auth/login", { email: uniqueEmail("guess"), password: "Wrong-Horse-9" })).status);
+            attempts.push((await new Player(ip).call("POST", "/auth/login", { email: uniqueEmail("guess"), password: "Wrong-Horse-9" })).status);
         }
         assert.ok(attempts.includes(429), String(attempts));
     });

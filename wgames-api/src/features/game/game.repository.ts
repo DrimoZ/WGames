@@ -1,6 +1,6 @@
 import { databaseService } from "../../system/database/database.service";
 import type { GameSessionStatus, Language } from "@wgames/shared";
-import type { CreateGameSessionRecord, DailyRankRow, GameRow, GameSessionRow } from "./game-row.type";
+import type { CreateGameSessionRecord, DailyRankRow, GameRow, GameSessionRow, HistoryRow } from "./game-row.type";
 
 class GameRepository {
     public async findAll(): Promise<GameRow[]> {
@@ -151,6 +151,22 @@ class GameRepository {
             [sessionId],
         );
         return result.rows[0] ?? null;
+    }
+
+    /** A player's last finished games, every game and language, newest first. */
+    public async findHistory(userId: string, limit: number): Promise<HistoryRow[]> {
+        const result = await databaseService.query<HistoryRow>(
+            `SELECT s.id, g.slug, s.language, s.status, s.score, s.ended_at,
+                    s.state->>'answer' AS answer,
+                    (s.state->>'puzzleNumber')::int AS puzzle_number
+             FROM game_sessions s
+             JOIN games g ON g.id = s.game_id
+             WHERE s.user_id = $1 AND s.status != 'playing'
+             ORDER BY s.ended_at DESC
+             LIMIT $2`,
+            [userId, limit],
+        );
+        return result.rows;
     }
 }
 

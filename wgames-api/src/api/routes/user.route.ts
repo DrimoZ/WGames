@@ -2,6 +2,7 @@ import { Router } from "express";
 import { UserRoleEnum } from "@wgames/shared";
 import { requireAuth, requireRole } from "../middleware/auth.middleware";
 import { usersController } from "../../features/user/user.controller";
+import { gamesController } from "../../features/game/games.controller";
 
 const usersRouter = Router();
 
@@ -9,6 +10,7 @@ usersRouter.get(    "/me",          requireAuth(), usersController.getMe);
 usersRouter.patch(  "/me",          requireAuth(), usersController.updateMe);
 usersRouter.patch(  "/me/password", requireAuth(), usersController.changeMyPassword);
 usersRouter.delete( "/me",          requireAuth(), usersController.deleteMe);
+usersRouter.get(    "/me/games",    requireAuth(), gamesController.getHistory);
 
 const requireAdmin = [requireAuth(), requireRole(UserRoleEnum.ADMIN)];
 
