@@ -12,7 +12,8 @@
   color: var(--tile-text);
   font-family: var(--font-letter);
   font-size: calc(var(--tile-size) * 0.56);
-  font-weight: 700;
+  font-weight: 800;
+  font-stretch: 110%;
   line-height: 1;
   text-transform: uppercase;
   user-select: none;
@@ -32,7 +33,9 @@
   border-color: var(--state-correct-bg);
   background: var(--state-correct-bg);
   color: var(--state-correct-text);
-  animation: ink var(--duration-reveal) var(--ease-out) var(--reveal-delay) both;
+  animation:
+    flip var(--duration-reveal) var(--ease-out) var(--reveal-delay) both,
+    ink var(--duration-reveal) var(--ease-out) var(--reveal-delay) both;
 }
 
 :host([data-state='absent']) {
@@ -79,5 +82,40 @@
 @keyframes press {
   50% {
     transform: scale(1.06);
+  }
+}
+
+:host([data-state='present']),
+:host([data-state='absent']) {
+  animation: flip var(--duration-reveal) var(--ease-out) var(--reveal-delay) both;
+}
+
+// The winning row hops once, letter after letter, when the reveal is over.
+:host([data-state='correct'][data-celebrate]) {
+  animation:
+    flip var(--duration-reveal) var(--ease-out) var(--reveal-delay) both,
+    ink var(--duration-reveal) var(--ease-out) var(--reveal-delay) both,
+    hop 420ms var(--ease-out) calc(var(--reveal-stagger) * 5 + var(--reveal-order) * 90ms) both;
+}
+
+@keyframes flip {
+  0% {
+    transform: rotateX(0);
+  }
+  50% {
+    transform: rotateX(90deg);
+  }
+  100% {
+    transform: rotateX(0);
+  }
+}
+
+@keyframes hop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  45% {
+    transform: translateY(-28%);
   }
 }

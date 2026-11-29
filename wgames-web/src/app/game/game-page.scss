@@ -1,32 +1,73 @@
-// Title, board and keyboard share what the app bar leaves of the screen: the board takes the rest.
+// Phones and tablets: one column, the board takes what the bar, the title and the keyboard leave.
+// Wide screens: information on the left, the game in the middle, what is at stake or the result on the right.
 :host {
-  --board-reserved-height: calc(250px + var(--bar-height, 0px));
+  --board-reserved-height: calc(290px + var(--bar-height, 0px));
 
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  gap: var(--space-3);
+  grid-template-areas:
+    'top'
+    'play';
+  grid-template-rows: auto 1fr;
+  gap: var(--space-2);
   min-block-size: calc(100dvh - var(--bar-height, 0px));
   max-inline-size: var(--game-max-width);
   margin-inline: auto;
-  padding: var(--space-3) var(--page-gutter) var(--space-4);
+  padding: var(--space-2) var(--page-gutter) var(--space-4);
+  box-sizing: border-box;
 }
 
 .top {
+  grid-area: top;
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
+}
+
+.back {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: 12px;
+  color: var(--color-text);
+
+  svg {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.heading {
+  display: grid;
+  flex: 1;
+  justify-items: center;
+  gap: 2px;
+  text-align: center;
 }
 
 .title {
-  margin-inline-end: auto;
   font-size: var(--text-lg);
 }
 
-.muted {
-  color: var(--color-text-muted);
+.mode {
+  display: none;
+}
+
+.guess-line {
+  font-size: var(--text-sm);
+}
+
+.info {
+  display: none;
 }
 
 .play {
+  grid-area: play;
   display: grid;
   align-content: center;
   justify-items: center;
@@ -37,10 +78,14 @@ wg-board {
   inline-size: 100%;
 }
 
+wg-keyboard {
+  margin-block-start: var(--space-2);
+}
+
 .status {
   display: grid;
   place-items: center;
-  min-block-size: var(--control-height);
+  min-block-size: 2.75rem;
 }
 
 .problem {
@@ -49,44 +94,368 @@ wg-board {
   gap: var(--space-4);
 }
 
-.bottom {
-  display: grid;
-  justify-items: center;
+.pips {
+  display: flex;
+  gap: 5px;
+
+  i {
+    inline-size: 2rem;
+    block-size: 6px;
+    border-radius: 3px;
+    background: var(--color-surface-hover);
+  }
+
+  .used {
+    background: var(--color-text);
+  }
+
+  .current {
+    background: var(--state-correct-bg);
+  }
+}
+
+.phone-pips {
+  inline-size: 100%;
+
+  i {
+    flex: 1;
+  }
+}
+
+// What is at stake while playing only fits on wide screens.
+.side {
+  display: none;
+}
+
+// Phones: the result is a sheet over the board, lowered to a handle when the player wants the grid.
+:host([data-finished]) .side {
+  display: block;
 }
 
 .result {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 20;
+  display: grid;
+  gap: var(--space-4);
+  justify-items: center;
+  max-block-size: 70dvh;
+  overflow-y: auto;
+  padding: 0 var(--page-gutter) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -12px 40px rgb(0 0 0 / 0.35);
+  text-align: center;
+  animation: rise 360ms var(--ease-out) both;
+}
+
+.result.lowered {
+  max-block-size: 4.5rem;
+  overflow: hidden;
+}
+
+.handle {
   display: grid;
   justify-items: center;
-  gap: var(--space-3);
-  padding-block: var(--space-4);
-  text-align: center;
+  gap: var(--space-2);
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding: var(--space-3) 0 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
 
-  h2 {
-    font-size: var(--text-xl);
+  span[aria-hidden] {
+    inline-size: 2.75rem;
+    block-size: 5px;
+    border-radius: 3px;
+    background: var(--color-border-strong);
   }
+}
+
+.headline {
+  font-size: var(--text-2xl);
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--space-2);
+  gap: var(--space-3);
 }
 
-// Wide screens: once the game is over, the result sits next to the board instead of far below it.
-@media (min-width: 60rem) {
-  :host([data-finished]) {
-    grid-template-columns: minmax(0, var(--game-max-width)) minmax(0, 24rem);
+.streak-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-weight: 700;
+
+  wg-circled {
+    font-size: var(--text-3xl);
+  }
+}
+
+.next {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  inline-size: 100%;
+  padding: var(--space-4) var(--space-5);
+  border: 2px solid var(--color-border);
+  border-radius: 16px;
+  box-sizing: border-box;
+  color: var(--color-text);
+  text-align: start;
+  text-decoration: none;
+
+  > span:first-child {
+    display: grid;
+    flex: 1;
+    gap: 2px;
+  }
+
+  .go {
+    font-weight: 700;
+  }
+
+  &:hover {
+    border-color: var(--color-border-strong);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(40%);
+    opacity: 0;
+  }
+}
+
+// ---------------------------------------------------------------- wide screens
+@media (min-width: 75rem) {
+  :host {
+    --board-reserved-height: calc(330px + var(--bar-height, 0px));
+
+    grid-template-areas:
+      'top play side'
+      'info play side';
+    grid-template-columns: 17rem minmax(0, 1fr) 22rem;
     grid-template-rows: auto 1fr;
-    column-gap: var(--space-12);
-    max-inline-size: calc(var(--game-max-width) + 24rem + var(--space-12) + 2 * var(--page-gutter));
+    column-gap: 2.5rem;
+    row-gap: var(--space-6);
+    align-items: start;
+    max-inline-size: 80rem;
+    padding: var(--space-8);
   }
 
-  :host([data-finished]) .top {
-    grid-column: 1 / -1;
+  .top {
+    align-items: flex-start;
   }
 
-  :host([data-finished]) .bottom {
-    align-self: center;
+  .back {
+    display: none;
+  }
+
+  .heading {
+    justify-items: start;
+    text-align: start;
+  }
+
+  .mode {
+    display: block;
+  }
+
+  .title {
+    font-size: var(--text-2xl);
+  }
+
+  .guess-line,
+  .phone-pips {
+    display: none;
+  }
+
+  .top wg-how-to-play {
+    margin-inline-start: auto;
+  }
+
+  .info {
+    grid-area: info;
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .attempts {
+    display: grid;
+    gap: var(--space-2);
+    font-weight: 700;
+  }
+
+  .legend {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-5);
+
+    p {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    wg-tile {
+      --tile-size: 2.25rem;
+
+      flex: none;
+    }
+  }
+
+  .hint {
+    line-height: 1.7;
+  }
+
+  kbd {
+    padding: 1px 7px;
+    border-radius: 6px;
+    background: var(--color-surface-hover);
+    box-shadow: 0 2px 0 var(--color-edge);
+    color: var(--color-text);
+    font: 700 var(--text-sm) var(--font-text);
+  }
+
+  .play {
+    align-content: start;
+    padding-block-start: var(--space-4);
+  }
+
+  .side,
+  :host([data-finished]) .side {
+    grid-area: side;
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .result {
+    position: static;
+    max-block-size: none;
+    overflow: visible;
+    padding: var(--space-8);
+    border-radius: var(--radius-card);
+    box-shadow: none;
+    animation: none;
+  }
+
+  .handle {
+    display: none;
+  }
+
+  .headline {
+    font-size: 2.2rem;
+  }
+
+  .stake {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-5) var(--space-6);
+    line-height: 1.4;
+
+    wg-circled {
+      flex: none;
+      font-size: var(--text-3xl);
+    }
+  }
+
+  .checklist {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-5) var(--space-6);
+
+    ul {
+      display: grid;
+      gap: var(--space-1);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    a {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-2);
+      border-radius: 10px;
+      color: var(--color-text);
+      text-decoration: none;
+    }
+
+    a:hover {
+      background: var(--color-surface-hover);
+    }
+
+    a.current {
+      font-weight: 700;
+    }
+
+    span {
+      flex: 1;
+    }
+
+    i {
+      inline-size: 1.25rem;
+      aspect-ratio: 1;
+      border: 2px solid var(--color-border-strong);
+      border-radius: 5px;
+    }
+
+    i[data-status='playing'] {
+      border-color: var(--state-correct-bg);
+    }
+
+    i[data-status='won'],
+    i[data-status='lost'],
+    i[data-status='abandoned'] {
+      border-color: var(--state-correct-bg);
+      background: var(--state-correct-bg);
+    }
+  }
+
+  .label {
+    font-family: var(--font-text);
+    font-size: var(--text-md);
+    font-stretch: 100%;
+    color: var(--color-text-muted);
+  }
+
+  .sound {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-4) var(--space-6);
+
+    button {
+      display: flex;
+      inline-size: 3.25rem;
+      block-size: 1.9rem;
+      padding: 3px;
+      border: 2px solid var(--color-border-strong);
+      border-radius: 999px;
+      background: var(--color-surface-hover);
+    }
+
+    button span {
+      inline-size: 1.25rem;
+      block-size: 1.25rem;
+      border-radius: 50%;
+      background: var(--color-text-muted);
+      transition: transform var(--duration-fast) var(--ease-out);
+    }
+
+    // Not by color alone: the knob also moves.
+    button[aria-checked='true'] {
+      border-color: var(--state-correct-bg);
+      background: var(--state-correct-bg);
+
+      span {
+        background: var(--state-correct-text);
+        transform: translateX(1.3rem);
+      }
+    }
   }
 }

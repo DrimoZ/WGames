@@ -4,6 +4,7 @@ import { Auth } from '../core/auth';
 import { APP_LANGUAGE, chooseLanguage, LANGUAGE_NAMES } from '../core/language';
 import { ThemePreference, ThemeService } from '../core/theme.service';
 import { Button } from '../ui/button/button';
+import { Sound } from './sound';
 
 /** Theme and contrast, from a gear button in the game header. A native dialog keeps focus and Escape right. */
 @Component({
@@ -71,6 +72,10 @@ import { Button } from '../ui/button/button';
           />
           <span i18n="@@settings.highContrast">High contrast</span>
         </label>
+        <label>
+          <input type="checkbox" [checked]="sound.enabled()" (change)="sound.toggle()" />
+          <span i18n="@@settings.sound">Sounds</span>
+        </label>
 
         @if (auth.user(); as user) {
           <section class="account" aria-labelledby="settings-account">
@@ -98,6 +103,7 @@ import { Button } from '../ui/button/button';
 })
 export class SettingsDialog {
   protected readonly theme = inject(ThemeService);
+  protected readonly sound = inject(Sound);
   protected readonly auth = inject(Auth);
   protected readonly language = inject(APP_LANGUAGE);
   protected readonly languages = Object.keys(LANGUAGE_NAMES) as Language[];

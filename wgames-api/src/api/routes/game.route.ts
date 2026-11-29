@@ -5,6 +5,8 @@ import { resolvePlayer } from "../middleware/resolve-player.middleware";
 const gamesRouter = Router();
 
 gamesRouter.get("/",      gamesController.listGames);
+// Before /:slug, which would take "today" for a game.
+gamesRouter.get("/today", resolvePlayer(), gamesController.getToday);
 gamesRouter.get("/:slug", gamesController.getGame);
 gamesRouter.get("/:slug/stats", resolvePlayer(), gamesController.getStats);
 gamesRouter.get("/:slug/leaderboard", resolvePlayer(), gamesController.getLeaderboard);

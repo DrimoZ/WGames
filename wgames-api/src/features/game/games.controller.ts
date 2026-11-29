@@ -7,9 +7,10 @@ import type { GameRow, GameSessionRow } from "./game-row.type";
 import type { BaseGameService } from "./base-game-service";
 import { lexiqService } from "./lexiq/lexiq.service";
 import { AppError, AuthError, isLanguage, LANGUAGES, LEADERBOARD_PERIODS } from "@wgames/shared";
-import type { ArchiveEntryDto, GameDto, GameEngine, GameHistoryEntryDto, Language, LeaderboardDto, LeaderboardPeriod } from "@wgames/shared";
+import type { ArchiveEntryDto, TodayDto, TodayGameDto, LetterResult, GameDto, GameEngine, GameHistoryEntryDto, Language, LeaderboardDto, LeaderboardPeriod } from "@wgames/shared";
 import { computeStats, type FinishedSession } from "./game-stats.function";
 import { parisDateKey } from "./paris-date.function";
+import { dailyWordRepository } from "./lexiq/daily-word.repository";
 
 const SERVICES: Record<GameEngine, BaseGameService> = {
     lexiq: lexiqService,
@@ -80,6 +81,40 @@ class GamesController {
                 endedAt: row.ended_at.toISOString(),
             }));
             res.status(200).json(apiResponseBuilder.success(entries, getRequestId(req)));
+        } catch (error) { next(error); }
+    };
+
+    /** Where the player stands on each daily game today. Reads only: it starts no game and makes no guest. */
+    public getToday = async (req: HttpRequest, res: HttpResponse, next: HttpNext): Promise<void> => {
+        try {
+            const language = requireLanguage(req.query["language"]);
+            const userId = (req as Partial<AuthenticatedRequest>).user?.sub ?? null;
+            const dateKey = parisDateKey();
+            const dailies = (await gameRepository.findAll()).filter((game) => game.status === "active" && game.config["mode"] === "daily");
+
+            const games = await Promise.all(dailies.map(async (game): Promise<TodayGameDto> => {
+                const wordLength = Number(game.config["wordLength"]);
+                const [word, session] = await Promise.all([
+                    dailyWordRepository.findForDate(language, wordLength, dateKey),
+                    userId ? gameRepository.findDailySession(game.id, userId, language, dateKey) : null,
+                ]);
+                // ponytail: reads the Lexiq state directly, a per-engine summary when a second engine has daily games.
+                const guesses = (session?.state["guesses"] as { result: LetterResult[] }[] | undefined) ?? [];
+                const finished = session !== null && session.status !== "playing";
+                return {
+                    slug: game.slug,
+                    wordLength,
+                    maxAttempts: Number(game.config["maxAttempts"]),
+                    puzzleNumber: word?.number ?? null,
+                    status: session?.status ?? null,
+                    score: session?.score ?? null,
+                    attempts: guesses.length,
+                    marks: finished ? guesses.map((guess) => guess.result) : null,
+                };
+            }));
+
+            const today: TodayDto = { dateKey, games };
+            res.status(200).json(apiResponseBuilder.success(today, getRequestId(req)));
         } catch (error) { next(error); }
     };
 

@@ -1,6 +1,6 @@
 // The top bar is the same everywhere; the tab bar only exists on phones, outside a game.
 :host {
-  --bar-height: 3.5rem;
+  --bar-height: 4rem;
 
   display: block;
   min-block-size: 100dvh;
@@ -10,20 +10,51 @@
   position: sticky;
   top: 0;
   z-index: 10;
-  display: flex;
-  align-items: center;
-  gap: var(--space-6);
-  block-size: var(--bar-height);
-  padding-inline: max(var(--page-gutter), calc((100% - 72rem) / 2));
   border-block-end: 1px solid var(--color-border);
   background: var(--color-bg);
 }
 
+.inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  max-inline-size: 80rem;
+  block-size: var(--bar-height);
+  margin-inline: auto;
+  padding-inline: var(--space-8);
+}
+
 .brand {
-  font-size: var(--text-lg);
-  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   color: var(--color-text);
+  font-size: var(--text-lg);
   text-decoration: none;
+  text-transform: uppercase;
+}
+
+// Four tiles: the game's three marks in a square.
+.mark {
+  display: grid;
+  grid-template-columns: repeat(2, 0.8rem);
+  gap: 3px;
+
+  i {
+    aspect-ratio: 1;
+    border: 1.5px solid var(--color-border-strong);
+    border-radius: 3px;
+  }
+
+  .c {
+    border-color: var(--state-correct-bg);
+    background: var(--state-correct-bg);
+  }
+
+  .p {
+    border-color: var(--state-present-mark);
+    border-radius: 50%;
+  }
 }
 
 .primary {
@@ -34,7 +65,7 @@
   a {
     display: inline-flex;
     align-items: center;
-    min-block-size: 2.5rem;
+    min-block-size: 2.75rem;
     padding-inline: var(--space-3);
     color: var(--color-text-muted);
     font-weight: 700;
@@ -55,24 +86,50 @@
 .tools {
   display: flex;
   align-items: center;
+  gap: var(--space-3);
+}
+
+.streak {
+  display: inline-flex;
+  align-items: center;
   gap: var(--space-2);
+  min-block-size: 2.75rem;
+  padding: 0 var(--space-4) 0 var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 700;
+  text-decoration: none;
+
+  .count {
+    display: grid;
+    place-items: center;
+    min-inline-size: 2.1rem;
+    block-size: 2.1rem;
+    padding-inline: var(--space-1);
+    border-radius: 999px;
+    background: var(--state-correct-bg);
+    color: var(--state-correct-text);
+    font-size: var(--text-sm);
+    box-sizing: border-box;
+  }
 }
 
 .account {
-  font-size: var(--text-sm);
   font-weight: 700;
 }
 
 .avatar {
   display: grid;
-  text-decoration: none;
   place-items: center;
-  inline-size: 2rem;
-  block-size: 2rem;
-  border-radius: 50%;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: 10px;
   background: var(--state-correct-bg);
   color: var(--state-correct-text);
-  font-weight: 700;
+  font-size: var(--text-lg);
+  text-decoration: none;
 }
 
 .tabs {
@@ -80,6 +137,15 @@
 }
 
 @media (max-width: 47.99rem) {
+  :host {
+    --bar-height: 3.5rem;
+  }
+
+  .inner {
+    gap: var(--space-3);
+    padding-inline: var(--page-gutter);
+  }
+
   .primary {
     display: none;
   }
@@ -88,8 +154,12 @@
     margin-inline-end: auto;
   }
 
+  .streak {
+    padding-inline-end: var(--space-3);
+  }
+
   :host(:not([data-playing])) {
-    padding-block-end: 4rem;
+    padding-block-end: 4.25rem;
 
     // The tab bar already has it.
     .account {
@@ -102,7 +172,7 @@
       z-index: 10;
       display: flex;
       justify-content: space-around;
-      block-size: calc(4rem + env(safe-area-inset-bottom, 0px));
+      block-size: calc(4.25rem + env(safe-area-inset-bottom, 0px));
       padding-block-end: env(safe-area-inset-bottom, 0px);
       border-block-start: 1px solid var(--color-border);
       background: var(--color-bg);
@@ -113,7 +183,7 @@
       place-items: center;
       align-content: center;
       gap: 2px;
-      min-inline-size: 5rem;
+      min-inline-size: 4.5rem;
       color: var(--color-text-muted);
       font-size: var(--text-sm);
       font-weight: 700;
@@ -137,5 +207,18 @@
       fill: var(--state-correct-bg);
       stroke: var(--color-text);
     }
+  }
+}
+
+// Narrow phones: the streak chip keeps only its number.
+@media (max-width: 30rem) {
+  .streak span:not(.count) {
+    display: none;
+  }
+
+  .streak {
+    padding: 0;
+    border: 0;
+    background: none;
   }
 }

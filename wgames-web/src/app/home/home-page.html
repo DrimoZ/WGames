@@ -1,40 +1,149 @@
 <main>
-  <section class="daily" aria-labelledby="daily-title">
-    <div class="word" aria-hidden="true">
-      @for (tile of hero; track $index) {
-        <wg-tile [letter]="tile.letter" [state]="tile.state" [revealOrder]="$index" />
-      }
+  <header class="head">
+    <div>
+      <p class="muted">{{ date }}</p>
+      <h1 i18n="@@home.today">Today</h1>
     </div>
-
-    <div class="pitch">
-      <h1 id="daily-title">Lexiq</h1>
-      <p class="lead" i18n="@@home.lead">One word a day, six tries to find it.</p>
-
-      <a wgButton variant="primary" routerLink="/play/lexiq-daily-5" i18n="@@home.playDaily">Play today's word</a>
-
-      <div class="facts">
-        @if (stats()?.currentStreak; as streak) {
-          <p i18n="@@home.streak">Days in a row: {{ streak }}</p>
+    <div class="progress">
+      <span i18n="@@home.progress">{{ today.done() }} of {{ total() }} daily challenges</span>
+      <span class="segments" aria-hidden="true">
+        @for (card of cards(); track card.slug) {
+          <i [class.on]="card.finished"></i>
         }
-        <wg-next-word-countdown />
-      </div>
+      </span>
     </div>
-  </section>
+  </header>
 
-  <section class="more" aria-labelledby="more-title">
-    <h2 id="more-title" i18n="@@home.more">More ways to play</h2>
-
-    <ul>
-      @for (mode of modes; track mode.link) {
-        <li>
-          <a [routerLink]="mode.link">
-            <span class="mini" aria-hidden="true">
-              @for (state of mode.tiles; track $index) {
-                <wg-tile [state]="state" />
+  <section class="dailies" aria-label="Daily challenges" i18n-aria-label="@@home.dailies">
+    @for (card of cards(); track card.slug) {
+      <article class="card daily" [class.next]="!card.finished">
+        <div class="cover">
+          @if (card.finished) {
+            <span class="chip" i18n="@@home.done">Done</span>
+            <span class="marks" role="img" [attr.aria-label]="card.name" [style.--cols]="card.wordLength">
+              @for (row of card.marks; track $index) {
+                @for (mark of row; track $index) {
+                  <i [class]="mark"></i>
+                }
               }
             </span>
-            <strong>{{ mode.name }}</strong>
-            <span class="about">{{ mode.about }}</span>
+          } @else {
+            <span class="blanks" aria-hidden="true" [style.--cols]="card.wordLength">
+              @for (i of card.blanks; track i) {
+                <i></i>
+              }
+            </span>
+          }
+        </div>
+        <div class="body">
+          <h2>{{ card.name }}</h2>
+          @if (card.puzzleNumber) {
+            <p class="muted" i18n="@@home.dailyNumber">Word of the day #{{ card.puzzleNumber }}, {{ card.wordLength }} letters</p>
+          }
+          <p class="state">
+            @switch (card.status) {
+              @case ('won') {
+                <span class="swipe" i18n="@@home.foundIn">Found in {{ card.score }}</span>
+              }
+              @case ('lost') {
+                <span i18n="@@home.notFound">Not found this time</span>
+              }
+              @case ('abandoned') {
+                <span i18n="@@home.gaveUp">Gave up</span>
+              }
+              @case ('playing') {
+                <span i18n="@@home.attempt">Guess {{ card.attempts + 1 }} of {{ card.maxAttempts }}</span>
+              }
+              @default {
+                <span i18n="@@home.toPlay">{{ card.maxAttempts }} guesses for a {{ card.wordLength }}-letter word</span>
+              }
+            }
+          </p>
+          @if (card.finished) {
+            <a wgButton [routerLink]="['/play', card.slug]" i18n="@@home.review">Look at my game</a>
+          } @else if (card.status === 'playing') {
+            <a wgButton variant="primary" [routerLink]="['/play', card.slug]" i18n="@@home.resume">Resume</a>
+          } @else {
+            <a wgButton variant="primary" [routerLink]="['/play', card.slug]" i18n="@@home.play">Play</a>
+          }
+        </div>
+      </article>
+    }
+
+    <article class="card catchup">
+      <div class="text">
+        @if (missed().length === 0) {
+          <h2 class="small" i18n="@@home.missedNone">Nothing to catch up on this week</h2>
+        } @else if (missed().length === 1) {
+          <h2 class="small" i18n="@@home.missedOne">1 word missed this week</h2>
+        } @else {
+          <h2 class="small" i18n="@@home.missed">{{ missed().length }} words missed this week</h2>
+        }
+        <p class="muted" i18n="@@home.missedLead">Past words count for no streak and no ranking.</p>
+      </div>
+      @if (missed().length) {
+        <span class="days" aria-hidden="true">
+          @for (entry of missed().slice(0, 3); track entry.dateKey) {
+            <span><small>{{ dayOf(entry) }}</small><strong>#{{ entry.puzzleNumber }}</strong></span>
+          }
+        </span>
+      }
+      <a wgButton routerLink="/archive" i18n="@@home.openArchive">Open the archive</a>
+    </article>
+  </section>
+
+  <aside class="rail">
+    <section class="card streak" aria-labelledby="streak-title">
+      <h2 id="streak-title" class="label" i18n="@@home.yourStreak">Your streak</h2>
+      <p class="count">
+        <wg-circled class="display">{{ streak() }}</wg-circled>
+        <span i18n="@@home.daysInARow">days in a row</span>
+      </p>
+      <ol class="week" aria-hidden="true">
+        @for (day of week(); track $index) {
+          <li [class.won]="day.won" [class.today]="day.today"><small>{{ day.label }}</small><i></i></li>
+        }
+      </ol>
+      @if (nextBadge(); as next) {
+        <div class="badge">
+          <div class="badge-line">
+            <span i18n="@@home.nextBadge">{{ next }}-day badge</span>
+            <span class="muted" i18n="@@home.daysLeft">{{ next - streak() }} to go</span>
+          </div>
+          <span class="bar" aria-hidden="true"><i [style.inline-size.%]="(streak() / next) * 100"></i></span>
+        </div>
+      }
+      <p class="muted small-text" i18n="@@home.record">Record: {{ best() }} days</p>
+    </section>
+
+    <section class="card countdown">
+      <wg-next-word-countdown />
+    </section>
+
+    @if (ranking(); as board) {
+      <section class="card ranking">
+        <wg-daily-ranking [leaderboard]="board" [signedIn]="auth.user() !== null" />
+        <a routerLink="/ranking" i18n="@@home.seeRanking">See the full ranking</a>
+      </section>
+    }
+  </aside>
+
+  <section class="practice" aria-labelledby="practice-title">
+    <div class="practice-head">
+      <h2 id="practice-title" i18n="@@home.practice">Practice</h2>
+      <p class="muted" i18n="@@home.practiceLead">No limit, just for fun.</p>
+    </div>
+    <ul>
+      @for (game of practice; track game.slug) {
+        <li>
+          <a class="card" [routerLink]="['/play', game.slug]">
+            <span class="mini" aria-hidden="true">
+              @for (i of game.tiles; track i) {
+                <i [class.c]="i === 2"></i>
+              }
+            </span>
+            <strong>{{ game.name }}</strong>
+            <span class="muted">{{ game.about }}</span>
           </a>
         </li>
       }

@@ -53,6 +53,7 @@
   --color-action: light-dark(var(--ink), var(--chalk));
   --color-action-hover: light-dark(var(--graphite-700), var(--white));
   --color-on-action: light-dark(var(--white), var(--slate-900));
+  --color-edge: light-dark(var(--graphite-400), var(--slate-950));
 
   --color-danger: light-dark(var(--pen-red), var(--coral));
   --color-on-danger: light-dark(var(--white), var(--slate-900));
@@ -92,14 +93,18 @@
 
   // Typography
   --font-text: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
-  --font-title: var(--font-text);
-  --font-letter: var(--font-text);
+  // Archivo, wide and black, for titles, letters and big numbers.
+  --font-display: 'Archivo Variable', var(--font-text);
+  --font-title: var(--font-display);
+  --font-letter: var(--font-display);
 
   --text-sm: 0.875rem;
   --text-md: 1rem;
   --text-lg: 1.25rem;
   --text-xl: 1.75rem;
   --text-2xl: 2.5rem;
+  --text-3xl: 3.25rem;
+  --text-4xl: 4.5rem;
 
   --leading-tight: 1.15;
   --leading-normal: 1.5;
@@ -125,11 +130,14 @@
   // Sizes
   --page-gutter: var(--space-4);
   --game-max-width: 500px;
-  --control-height: 48px;
-  --key-height: 54px;
+  --control-height: 50px;
+  --key-height: 58px;
   --key-max-width: 48px;
   --key-gap: 6px;
-  --key-depth: 2px;
+  --key-depth: 3px;
+  // Buttons stand on an edge, like the keys.
+  --button-depth: 4px;
+  --radius-card: 20px;
   --tile-gap: 6px;
   // Tiles shown on their own. Inside a board, wg-board sizes them to fit the screen.
   --tile-size: 52px;

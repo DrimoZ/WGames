@@ -24,6 +24,10 @@ import { GameStats } from './game-stats';
 import { HowToPlay } from './how-to-play';
 import { NextWordCountdown } from './next-word-countdown';
 import { newBadge } from './streak-badges';
+import { Sound } from './sound';
+import { Today } from './today';
+import { Circled } from '../ui/circled/circled';
+import { Tile } from '../ui/tile/tile';
 import { buildRows, keyFromEvent, messageFor, shareText, shareUrl } from './game-view';
 
 const LAYOUTS: Record<Language, KeyboardLayout> = { fr: 'azerty', en: 'qwerty' };
@@ -33,6 +37,7 @@ const LAYOUTS: Record<Language, KeyboardLayout> = { fr: 'azerty', en: 'qwerty' }
   imports: [
     Board,
     Button,
+    Circled,
     DailyRanking,
     GameStats,
     HowToPlay,
@@ -40,6 +45,7 @@ const LAYOUTS: Record<Language, KeyboardLayout> = { fr: 'azerty', en: 'qwerty' }
     NextWordCountdown,
     Notice,
     RouterLink,
+    Tile,
   ],
   templateUrl: './game-page.html',
   styleUrl: './game-page.scss',
@@ -54,6 +60,10 @@ export class GamePage {
   protected readonly auth = inject(Auth);
   protected readonly language = inject(APP_LANGUAGE);
   protected readonly keyboardLayout = LAYOUTS[this.language];
+  protected readonly sound = inject(Sound);
+  protected readonly today = inject(Today);
+  /** On phones the result is a sheet over the board, which the player can lower to look at the grid. */
+  protected readonly sheetOpen = signal(true);
 
   /** From the route, e.g. lexiq-daily-5. */
   readonly slug = input.required<string>();
@@ -74,6 +84,37 @@ export class GamePage {
   });
   protected readonly keyStates = computed(() => keyStatesFrom(this.session()?.guesses ?? []));
   protected readonly playing = computed(() => this.session()?.status === 'playing');
+  protected readonly finished = computed(() => this.session() !== null && !this.playing());
+  protected readonly winRow = computed(() => {
+    const session = this.session();
+    return session?.status === 'won' ? session.guesses.length - 1 : null;
+  });
+  /** One mark per allowed guess: used, the one being typed, the ones left. */
+  protected readonly pips = computed(() => {
+    const session = this.session();
+    if (!session) return [];
+    return Array.from({ length: session.maxAttempts }, (_, i) =>
+      i < session.attempts ? 'used' : i === session.attempts && this.playing() ? 'current' : 'left',
+    );
+  });
+  protected readonly currentGuess = computed(() =>
+    Math.min((this.session()?.attempts ?? 0) + 1, this.session()?.maxAttempts ?? 1),
+  );
+  /** The other daily game left to play today, offered once this one is over. */
+  protected readonly next = computed(() => {
+    const game = this.today
+      .games()
+      ?.find((item) => item.slug !== this.slug() && (item.status === null || item.status === 'playing'));
+    return game ? { slug: game.slug, name: game.wordLength === 5 ? 'Lexiq' : `Lexiq ${game.wordLength}` } : null;
+  });
+  protected readonly checklist = computed(() =>
+    (this.today.games() ?? []).map((game) => ({
+      slug: game.slug,
+      name: game.wordLength === 5 ? 'Lexiq' : `Lexiq ${game.wordLength}`,
+      status: game.slug === this.slug() && this.playing() ? 'playing' : game.status,
+    })),
+  );
+  protected readonly streak = computed(() => this.today.streak()?.currentStreak ?? 0);
   protected readonly title = computed(() => {
     const session = this.session();
     if (!session) return '';
@@ -115,6 +156,8 @@ export class GamePage {
       // An archive replay counts for nothing: no stats or ranking under it.
       if (!finished || session?.mode === 'archive') return;
       untracked(() => {
+        this.sheetOpen.set(true);
+        this.today.refresh();
         this.api
           .stats(this.slug(), this.language)
           .then((stats) => this.stats.set(stats))
@@ -153,6 +196,7 @@ export class GamePage {
       this.typed.update((typed) => typed.slice(0, -1));
     } else if (this.typed().length < session.wordLength) {
       this.typed.update((typed) => typed + key);
+      this.sound.key();
     }
   }
 
@@ -199,6 +243,9 @@ export class GamePage {
       this.typed.set('');
       this.session.set(next);
       this.announce(next);
+      const stagger = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--reveal-stagger')) || 250;
+      this.sound.reveal(next.guesses.at(-1)?.result ?? [], stagger);
+      if (next.status === 'won') this.sound.win(stagger * next.wordLength + 300);
     } catch (error) {
       if (error instanceof ApiError && error.code === 'SESSION_CHANGED') {
         this.typed.set('');
@@ -212,6 +259,7 @@ export class GamePage {
 
   private refuse(message: string, session: LexiqSessionDto): void {
     this.notice.set(message);
+    this.sound.refuse();
     // Cleared first so the same row can shake twice in a row.
     this.shakeRow.set(null);
     requestAnimationFrame(() => this.shakeRow.set(session.attempts));

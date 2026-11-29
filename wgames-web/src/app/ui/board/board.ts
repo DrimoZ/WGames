@@ -19,7 +19,12 @@ export type BoardTile = { letter: string; state: TileState };
           [class.shake]="r === shakeRow()"
         >
           @for (tile of row; track $index; let i = $index) {
-            <wg-tile [letter]="tile.letter" [state]="tile.state" [revealOrder]="i" />
+            <wg-tile
+              [letter]="tile.letter"
+              [state]="tile.state"
+              [revealOrder]="i"
+              [celebrate]="r === winRow()"
+            />
           }
         </div>
       }
@@ -34,7 +39,7 @@ export type BoardTile = { letter: string; state: TileState };
     .board {
       /* Declared here, not on :root, so --cols and --rows come from this board. */
       --tile-size: min(
-        62px,
+        72px,
         calc((100cqi - (var(--cols) - 1) * var(--tile-gap)) / var(--cols)),
         calc(
           (100dvh - var(--board-reserved-height, 290px) - (var(--rows) - 1) * var(--tile-gap)) /
@@ -74,6 +79,8 @@ export class Board {
   readonly cols = input(5);
   /** Row to shake, to show a refused guess. */
   readonly shakeRow = input<number | null>(null);
+  /** The row that found the word, celebrated once revealed. */
+  readonly winRow = input<number | null>(null);
 
   protected rowLabel(index: number): string {
     return $localize`:@@board.row:Guess ${index + 1}:index: of ${this.rows().length}:total:`;
