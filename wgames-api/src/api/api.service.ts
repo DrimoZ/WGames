@@ -81,8 +81,6 @@ class ApiService implements RuntimeTarget {
         this._isShuttingDown = true;
         loggerService.info("[ApiService] Graceful shutdown started.", "HTTP");
 
-        securityMiddlewareFactory.destroy();
-
         // Stops accepting connections right away, in-flight requests get until the timeout to finish.
         await this._closeServer();
 

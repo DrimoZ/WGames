@@ -49,7 +49,7 @@ If `x-request-id` is missing or invalid, the server generates one and returns it
 
 ### Rate limiting
 
-Four levels, applied in order (the first one that blocks wins):
+Four limits, counted per client IP with [express-rate-limit](https://github.com/express-rate-limit/express-rate-limit) in memory. A request must pass every limit that applies to it:
 
 | Rule | Limit | Target |
 |---|---|---|
