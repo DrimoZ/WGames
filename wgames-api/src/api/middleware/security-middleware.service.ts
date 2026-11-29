@@ -126,6 +126,12 @@ class SecurityMiddlewareFactory {
                 req => path(req).startsWith(prefix) && req.method === "POST",
                 req => `${ip(req)}:${path(req)}`,
             ),
+            // Password guessing: logging in and creating accounts get the tightest limit.
+            limiter(
+                Math.max(5, Math.floor(maxRequests / 10)),
+                req => req.method === "POST" && [`${prefix}/login`, `${prefix}/register`].includes(path(req)),
+                req => `${ip(req)}:${path(req)}`,
+            ),
         ];
     }
 }
