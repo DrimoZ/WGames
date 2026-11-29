@@ -2,6 +2,8 @@ export type TrustedProxy = | { type: "ip"; value: string } | { type: "cidr"; val
 
 export type ApiConfig = {
     port: number;
+    /** Where players play, shared links lead there. */
+    webUrl: string;
     cors: {
         allowedOrigins: string[];
         allowCredentials: boolean;

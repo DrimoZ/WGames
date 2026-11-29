@@ -22,7 +22,7 @@ import { GameApi } from './game-api';
 import { DailyRanking } from './daily-ranking';
 import { GameStats } from './game-stats';
 import { SettingsDialog } from './settings-dialog';
-import { buildRows, keyFromEvent, messageFor, shareText } from './game-view';
+import { buildRows, keyFromEvent, messageFor, shareText, shareUrl } from './game-view';
 
 const LAYOUTS: Record<Language, KeyboardLayout> = { fr: 'azerty', en: 'qwerty' };
 
@@ -151,7 +151,7 @@ export class GamePage {
 
   /** Share sheet on phones, clipboard elsewhere: a desktop share dialog is rarely what people want. */
   protected async share(session: LexiqSessionDto): Promise<void> {
-    const text = shareText(session, location.origin);
+    const text = shareText(session, shareUrl(session, this.slug()));
     this.shared.set(null);
     try {
       if (navigator.share && matchMedia('(pointer: coarse)').matches) {

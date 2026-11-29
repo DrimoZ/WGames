@@ -1,6 +1,6 @@
 import type { EvaluatedGuess, LexiqSessionDto } from '@wgames/shared';
 import { ApiError } from '../core/api';
-import { buildRows, keyFromEvent, messageFor, shareText } from './game-view';
+import { buildRows, keyFromEvent, messageFor, shareText, shareUrl } from './game-view';
 
 function session(overrides: Partial<LexiqSessionDto>): LexiqSessionDto {
   return {
@@ -127,6 +127,12 @@ describe('shareText', () => {
 
     expect(text).toBe('Lexiq #42 (FR) 2/6\n\n🟦⬜⬜⬜🔴\n🟦🟦🟦🟦🟦\n\nhttps://wgames.example');
     expect(text).not.toContain('GELER');
+  });
+
+  it('links to a preview made of marks only', () => {
+    const url = shareUrl(session({ status: 'won', puzzleNumber: 42, guesses, answer: 'GELER' }), 'lexiq-daily-5');
+    expect(url).toMatch(/\/share\/lexiq-daily-5\?n=42&lang=fr&g=20001\.22222$/);
+    expect(url).not.toContain('GELER');
   });
 
   it('scores a lost game X and names hard mode', () => {

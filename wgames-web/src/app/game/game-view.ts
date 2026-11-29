@@ -1,7 +1,7 @@
 import type { LetterResult, LexiqSessionDto } from '@wgames/shared';
 import type { BoardTile } from '../ui/board/board';
 import type { KeyboardKey } from '../ui/keyboard/keyboard';
-import { ApiError } from '../core/api';
+import { ApiError, apiUrl } from '../core/api';
 
 /** Played rows, then the row being typed, then empty rows up to the last attempt. */
 export function buildRows(session: LexiqSessionDto, typed: string): BoardTile[][] {
@@ -34,6 +34,17 @@ export function shareText(session: LexiqSessionDto, url: string): string {
   const grid = session.guesses.map(({ result }) => result.map((state) => SHARE_MARKS[state]).join(''));
 
   return [`${name}${number} (${session.language.toUpperCase()}) ${score}/${session.maxAttempts}`, '', ...grid, '', url].join('\n');
+}
+
+const MARK_DIGITS: Record<LetterResult, string> = { absent: '0', present: '1', correct: '2' };
+
+/** Link to the shared result: its preview shows the score and the marks, opening it leads to the game. */
+export function shareUrl(session: LexiqSessionDto, slug: string): string {
+  const params = new URLSearchParams();
+  if (session.puzzleNumber !== null) params.set('n', String(session.puzzleNumber));
+  params.set('lang', session.language);
+  params.set('g', session.guesses.map(({ result }) => result.map((state) => MARK_DIGITS[state]).join('')).join('.'));
+  return apiUrl(`/share/${slug}?${params}`);
 }
 
 /** Reads a physical key: accented letters count as their base letter, like on the server. */

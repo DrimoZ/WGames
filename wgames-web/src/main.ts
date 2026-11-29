@@ -1,5 +1,6 @@
 /// <reference types="@angular/localize" />
 
+import { isDevMode } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { loadTranslations } from '@angular/localize';
 import { appConfig } from './app/app.config';
@@ -27,3 +28,8 @@ async function start(): Promise<void> {
 }
 
 start().catch((err) => console.error(err));
+
+// Not in development: a cached shell would hide every code change.
+if (!isDevMode() && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch((err) => console.error(err));
+}

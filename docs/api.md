@@ -640,6 +640,22 @@ Today's ranking of a daily game in one language: the accounts that found the wor
 
 ---
 
+## Share routes: `/api/v1/share`
+
+Not JSON: they serve link previews for shared results.
+
+### GET `/api/v1/share/:slug?n=42&lang=fr&g=00102.22222`
+
+A small HTML page with Open Graph tags: the title is the score (`Lexiq #42 (FR) 2/6`, `X` when the last row is not the word) and the image is the grid of marks. It redirects people to the game on `WEB_URL`. `g` holds one row per guess, split by dots: `0` not in the word, `1` wrong spot, `2` right spot. Never the letters. `n` is optional (free modes have no grid number).
+
+**Response** `200` HTML. `404 SHARE_NOT_FOUND` for an unknown game, a language that is not supported or a `g` that is not 1 to 10 rows of 3 to 10 marks.
+
+### GET `/api/v1/share/image.png?g=00102.22222`
+
+The same grid as a 1200x630 PNG, drawn like the board. Cached for a year: the image only depends on its URL.
+
+---
+
 ## Sessions routes: `/api/v1/sessions`
 
 **Access** Player: Bearer token or `gid` cookie. Without one: `401`. A session that belongs to someone else: `403 SESSION_ACCESS_DENIED`. Unknown or malformed id: `404 SESSION_NOT_FOUND`.
