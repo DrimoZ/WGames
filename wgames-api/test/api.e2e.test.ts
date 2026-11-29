@@ -418,6 +418,14 @@ describe("shared results", () => {
 });
 
 describe("rate limit", () => {
+    it("stops password guessing on login after a few attempts a minute", async () => {
+        const attempts = [];
+        for (let i = 0; i < 12; i++) {
+            attempts.push((await new Player().call("POST", "/auth/login", { email: uniqueEmail("guess"), password: "Wrong-Horse-9" })).status);
+        }
+        assert.ok(attempts.includes(429), String(attempts));
+    });
+
     it("stops guesses from one IP before 60 a minute", async () => {
         const player = new Player();
         const session = (await player.start("lexiq-free-7")).body.data;

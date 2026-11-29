@@ -29,7 +29,9 @@ class ShareController {
             const title = `${name}${puzzle} (${language.toUpperCase()}) ${won ? grid.length : "X"}/${Number(game.config["maxAttempts"])}`;
 
             const playUrl = `${config.api.webUrl}/play/${encodeURIComponent(game.slug)}?lang=${language}`;
-            const imageUrl = `${req.protocol}://${req.get("host")}${req.baseUrl}/image.png?g=${req.query["g"]}`;
+            // Behind a shared cache, a forged Host header must not end up in the page: API_URL wins when set.
+            const apiBase = config.api.publicUrl ?? `${req.protocol}://${req.get("host")}${req.baseUrl.replace(/\/share$/, "")}`;
+            const imageUrl = `${apiBase}/share/image.png?g=${req.query["g"]}`;
 
             res.type("html").send(`<!doctype html>
 <html lang="${language}">

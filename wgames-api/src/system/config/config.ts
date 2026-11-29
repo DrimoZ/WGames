@@ -122,6 +122,8 @@ function parseApiConfig(): ApiConfig {
         }),
         // The front is the first allowed origin unless said otherwise.
         webUrl: (process.env.WEB_URL?.trim() || cors.allowedOrigins[0] || "http://localhost:4200").replace(/\/$/, ""),
+        // Public address of this API with its /api/v1 prefix, for absolute links. Without it, the request host.
+        publicUrl: process.env.API_URL?.trim().replace(/\/$/, "") || null,
         cors,
         rateLimit: {
             windowMs: parseInteger({
@@ -266,7 +268,7 @@ function parseAuthConfig(): AuthenticationConfig {
         }),
         passwordScryptParallelization: parseInteger({
             raw: process.env.PASSWORD_SCRYPT_PARALLELIZATION,
-            fallback: 1,
+            fallback: 5,
             variable: "PASSWORD_SCRYPT_PARALLELIZATION",
             min: 1,
             max: 16,

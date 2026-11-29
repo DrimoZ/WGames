@@ -114,6 +114,27 @@ wgames-web/src/app/
 - **Session.** The access token stays in memory. At start-up a browser that signed in before gets a new one from the refresh cookie before the first game request. An interceptor sends it and refreshes it once when it expires.
 - **Design.** Tokens and rules are in [design-system.md](design-system.md).
 
+## Security
+
+Reviewed in #58. What protects what:
+
+| Area | Measure |
+| --- | --- |
+| Passwords | scrypt N=2^14, r=8, p=5 (OWASP's level for 16 MiB), parameters stored in each hash so they can be raised later. Unknown emails still pay for a hash. |
+| Access tokens | HS256, 15 minutes, checked against the database on every request (role and `tokens_valid_after`), so a password change, a logout everywhere or a guest becoming an account cuts the old ones. |
+| Refresh tokens | 48 random bytes, only their hash stored, rotated on each use, theft detection by family, `HttpOnly`, `Secure`, `SameSite=Strict` cookie scoped to `/api/v1/auth`. |
+| Account changes | Email, password and deletion ask for the current password. |
+| Brute force | 10 logins or sign ups a minute per IP, stricter than the other limits. |
+| SQL | Parameterized queries only. |
+| Shared pages | Input reduced to digits by a strict pattern, everything escaped; the public API address comes from `API_URL`, not from the request's `Host`. |
+| Errors | 500s say nothing about the cause; details only go to the logs. |
+
+Known limits, accepted for now:
+
+- The refresh token hash uses a fixed HMAC key. Harmless: the tokens themselves are random and long, the hash only avoids storing them as is.
+- Display names are not unique, so two players can show the same name in the ranking.
+- Rate limits live in memory, per API instance. Several instances would need a shared store.
+
 ## Adding a game
 
 1. Add the engine name to `GameEngine` in `wgames-shared` and its session DTO.
