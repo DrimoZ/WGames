@@ -9,7 +9,7 @@ body:
   type: json
   content: |-
     {
-      "email": "theomille@gmail.com",
-      "displayName": "Théo Mille",
-      "password": "StrongP@ssword#1"
+      "email": "player@example.com",
+      "displayName": "Player One",
+      "password": "Correct-Horse-9"
     }

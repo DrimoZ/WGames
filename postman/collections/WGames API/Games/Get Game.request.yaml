@@ -1,0 +1,5 @@
+$kind: http-request
+name: Get Game
+method: GET
+url: '{{baseUrl}}/api/v1/games/{{gameSlug}}'
+order: 1100

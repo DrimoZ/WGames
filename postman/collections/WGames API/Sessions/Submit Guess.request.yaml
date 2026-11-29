@@ -1,19 +1,18 @@
 $kind: http-request
-name: Submit Lexiq Guess
+name: Submit Guess
 method: POST
-url: '{{baseUrl}}/api/v1/games/{{gameId}}/guess'
-order: 1400
+url: '{{baseUrl}}/api/v1/sessions/{{sessionId}}/guesses'
+order: 1100
 auth:
   type: bearer
   credentials:
     - key: token
       value: '{{accessToken}}'
 headers:
-  X-Anonymous-Session-Id: '{{anonymousSessionId}}'
   Content-Type: application/json
 body:
   type: json
   content: |-
     {
-        "guess": "CRANE"
+        "guess": "PLUME"
     }

@@ -4,15 +4,11 @@ values:
     value: 'http://localhost:8080'
     type: default
     enabled: true
-  - key: nodeEnv
-    value: development
+  - key: gameSlug
+    value: lexiq-daily-5
     type: default
     enabled: true
-  - key: gameId
-    value: ''
-    type: default
-    enabled: true
-  - key: anonymousSessionId
-    value: ''
+  - key: language
+    value: fr
     type: default
     enabled: true

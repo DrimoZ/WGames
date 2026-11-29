@@ -1,0 +1,19 @@
+$kind: http-request
+name: Start or Resume Game
+description: Creates a guest (gid cookie) when there is no access token. The session id is saved in sessionId.
+method: POST
+url: '{{baseUrl}}/api/v1/games/{{gameSlug}}/sessions'
+order: 1200
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{accessToken}}'
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+        "language": "{{language}}"
+    }

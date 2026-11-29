@@ -1,8 +1,8 @@
 $kind: http-request
-name: List My Games
+name: Me
 method: GET
-url: '{{baseUrl}}/api/v1/games'
-order: 1200
+url: '{{baseUrl}}/api/v1/auth/me'
+order: 6000
 auth:
   type: bearer
   credentials:

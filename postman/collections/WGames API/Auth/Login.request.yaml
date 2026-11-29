@@ -9,6 +9,6 @@ body:
   type: json
   content: |-
     {
-        "email": "theomille@gmail.com",
-        "password": "StrongP@ssword#1"
+        "email": "player@example.com",
+        "password": "Correct-Horse-9"
     }

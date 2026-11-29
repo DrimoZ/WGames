@@ -1,5 +1,0 @@
-$kind: http-request
-name: Runtime Metrics
-method: GET
-url: '{{baseUrl}}/api/v1/metrics'
-order: 4000

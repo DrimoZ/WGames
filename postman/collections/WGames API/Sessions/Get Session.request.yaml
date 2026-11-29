@@ -1,0 +1,10 @@
+$kind: http-request
+name: Get Session
+method: GET
+url: '{{baseUrl}}/api/v1/sessions/{{sessionId}}'
+order: 1000
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{accessToken}}'
