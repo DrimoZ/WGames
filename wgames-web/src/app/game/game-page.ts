@@ -20,13 +20,14 @@ import { ApiError } from '../core/api';
 import { Auth } from '../core/auth';
 import { GameApi } from './game-api';
 import { GameStats } from './game-stats';
+import { SettingsDialog } from './settings-dialog';
 import { buildRows, keyFromEvent, messageFor, shareText } from './game-view';
 
 const LAYOUTS: Record<Language, KeyboardLayout> = { fr: 'azerty', en: 'qwerty' };
 
 @Component({
   selector: 'wg-game-page',
-  imports: [Board, Button, GameStats, Keyboard, Notice, RouterLink],
+  imports: [Board, Button, GameStats, Keyboard, Notice, RouterLink, SettingsDialog],
   templateUrl: './game-page.html',
   styleUrl: './game-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -121,6 +122,8 @@ export class GamePage {
 
   protected onKeydown(event: KeyboardEvent): void {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
+    // Typing in the settings dialog must not reach the board.
+    if (event.target instanceof Element && event.target.closest('dialog')) return;
     // Let a focused button (Try again, Play again...) handle its own Enter.
     if (event.key === 'Enter' && event.target instanceof HTMLButtonElement) return;
 

@@ -30,6 +30,9 @@ import type { GameStatsDto } from '@wgames/shared';
         <li [class.current]="$index + 1 === highlight()">
           <span class="guesses">{{ $index + 1 }}</span>
           <span class="bar" [style.--share]="count / widest()">{{ count }}</span>
+          @if ($index + 1 === highlight()) {
+            <span class="visually-hidden" i18n="@@stats.thisGame">, this game</span>
+          }
         </li>
       }
     </ol>

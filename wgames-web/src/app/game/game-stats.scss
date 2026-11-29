@@ -63,7 +63,10 @@ h3 {
     text-align: end;
   }
 
+  // Not by color alone: the bar of this game also gets a thick outline.
   .current .bar {
+    outline: 2px solid var(--color-text);
+    outline-offset: 1px;
     background: var(--state-correct-bg);
     color: var(--state-correct-text);
   }

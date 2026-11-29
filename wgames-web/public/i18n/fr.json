@@ -74,6 +74,15 @@
     "register.passwordHint": "Au moins 12 caractères, avec une minuscule, une majuscule et un chiffre.",
     "register.submit": "Créer mon compte",
     "register.haveAccount": "Déjà un compte ?",
-    "register.login": "Se connecter"
+    "register.login": "Se connecter",
+    "stats.thisGame": ", cette partie",
+    "settings.open": "Réglages",
+    "settings.title": "Réglages",
+    "settings.theme": "Thème",
+    "settings.themeSystem": "Comme l'appareil",
+    "settings.themeLight": "Clair",
+    "settings.themeDark": "Sombre",
+    "settings.highContrast": "Contraste élevé",
+    "settings.close": "Fermer"
   }
 }
