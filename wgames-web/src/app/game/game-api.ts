@@ -1,6 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import type { GameStatsDto, Language, LeaderboardDto, ReturnDto, LexiqSessionDto } from '@wgames/shared';
+import type {
+  GameStatsDto,
+  Language,
+  LeaderboardDto,
+  ReturnDto,
+  LexiqSessionDto,
+} from '@wgames/shared';
 import { apiUrl, send } from '../core/api';
 
 @Injectable({ providedIn: 'root' })

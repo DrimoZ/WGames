@@ -31,9 +31,17 @@ export function shareText(session: LexiqSessionDto, url: string): string {
   const name = session.mode === 'hardcore' ? 'Lexiq hard' : 'Lexiq';
   const number = session.puzzleNumber === null ? '' : ` #${session.puzzleNumber}`;
   const score = session.status === 'won' ? session.score : 'X';
-  const grid = session.guesses.map(({ result }) => result.map((state) => SHARE_MARKS[state]).join(''));
+  const grid = session.guesses.map(({ result }) =>
+    result.map((state) => SHARE_MARKS[state]).join(''),
+  );
 
-  return [`${name}${number} (${session.language.toUpperCase()}) ${score}/${session.maxAttempts}`, '', ...grid, '', url].join('\n');
+  return [
+    `${name}${number} (${session.language.toUpperCase()}) ${score}/${session.maxAttempts}`,
+    '',
+    ...grid,
+    '',
+    url,
+  ].join('\n');
 }
 
 const MARK_DIGITS: Record<LetterResult, string> = { absent: '0', present: '1', correct: '2' };
@@ -43,7 +51,12 @@ export function shareUrl(session: LexiqSessionDto, slug: string): string {
   const params = new URLSearchParams();
   if (session.puzzleNumber !== null) params.set('n', String(session.puzzleNumber));
   params.set('lang', session.language);
-  params.set('g', session.guesses.map(({ result }) => result.map((state) => MARK_DIGITS[state]).join('')).join('.'));
+  params.set(
+    'g',
+    session.guesses
+      .map(({ result }) => result.map((state) => MARK_DIGITS[state]).join(''))
+      .join('.'),
+  );
   return apiUrl(`/share/${slug}?${params}`);
 }
 

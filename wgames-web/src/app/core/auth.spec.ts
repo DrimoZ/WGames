@@ -5,7 +5,14 @@ import { firstValueFrom } from 'rxjs';
 import { apiUrl } from './api';
 import { Auth, authInterceptor } from './auth';
 
-const user = { id: 'u1', email: 'a@b.c', displayName: 'Ada', role: 'USER', createdAt: '', updatedAt: '' };
+const user = {
+  id: 'u1',
+  email: 'a@b.c',
+  displayName: 'Ada',
+  role: 'USER',
+  createdAt: '',
+  updatedAt: '',
+};
 
 describe('authInterceptor', () => {
   let http: HttpClient;
@@ -14,7 +21,9 @@ describe('authInterceptor', () => {
 
   async function signIn(): Promise<void> {
     const login = auth.login('a@b.c', 'pw');
-    backend.expectOne(apiUrl('/auth/login')).flush({ data: { user, accessToken: 'old', expiresIn: 900 } });
+    backend
+      .expectOne(apiUrl('/auth/login'))
+      .flush({ data: { user, accessToken: 'old', expiresIn: 900 } });
     await login;
   }
 
@@ -27,7 +36,10 @@ describe('authInterceptor', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(withInterceptors([authInterceptor])), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(withInterceptors([authInterceptor])),
+        provideHttpClientTesting(),
+      ],
     });
     http = TestBed.inject(HttpClient);
     backend = TestBed.inject(HttpTestingController);
@@ -50,9 +62,12 @@ describe('authInterceptor', () => {
     const first = stats();
     const second = stats();
 
-    for (const request of backend.match(apiUrl('/games/lexiq-daily-5/stats'))) request.flush(null, expired);
+    for (const request of backend.match(apiUrl('/games/lexiq-daily-5/stats')))
+      request.flush(null, expired);
     await flushAsync();
-    backend.expectOne(apiUrl('/auth/refresh')).flush({ data: { accessToken: 'new', expiresIn: 900 } });
+    backend
+      .expectOne(apiUrl('/auth/refresh'))
+      .flush({ data: { accessToken: 'new', expiresIn: 900 } });
     await flushAsync();
 
     const replays = backend.match(apiUrl('/games/lexiq-daily-5/stats'));
@@ -72,7 +87,9 @@ describe('authInterceptor', () => {
     await flushAsync();
     backend.expectOne(apiUrl('/auth/refresh')).flush(null, expired);
     await flushAsync();
-    backend.expectOne(apiUrl('/auth/refresh')).flush({ data: { accessToken: 'new', expiresIn: 900 } });
+    backend
+      .expectOne(apiUrl('/auth/refresh'))
+      .flush({ data: { accessToken: 'new', expiresIn: 900 } });
     await flushAsync();
 
     const replay = backend.expectOne(apiUrl('/games/lexiq-daily-5/stats'));

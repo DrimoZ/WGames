@@ -200,7 +200,9 @@ export class GamePage {
   private announce(session: LexiqSessionDto): void {
     const last = session.guesses.at(-1);
     const row = last
-      ? [...last.guess].map((letter, i) => `${letter} ${tileStateLabel(last.result[i]!)}`).join(', ')
+      ? [...last.guess]
+          .map((letter, i) => `${letter} ${tileStateLabel(last.result[i]!)}`)
+          .join(', ')
       : '';
     const end =
       session.status === 'won'

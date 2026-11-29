@@ -130,7 +130,10 @@ describe('shareText', () => {
   });
 
   it('links to a preview made of marks only', () => {
-    const url = shareUrl(session({ status: 'won', puzzleNumber: 42, guesses, answer: 'GELER' }), 'lexiq-daily-5');
+    const url = shareUrl(
+      session({ status: 'won', puzzleNumber: 42, guesses, answer: 'GELER' }),
+      'lexiq-daily-5',
+    );
     expect(url).toMatch(/\/share\/lexiq-daily-5\?n=42&lang=fr&g=20001\.22222$/);
     expect(url).not.toContain('GELER');
   });
