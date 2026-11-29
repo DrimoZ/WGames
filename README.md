@@ -37,10 +37,15 @@ npm run start:web   # http://localhost:4200
 | `npm run start:web` | Start the front |
 | `npm run build:web` | Production build of the front |
 | `npm run test:web` | Front tests |
-| `npm run test:api` | API tests |
+| `npm run test:api` | API unit tests |
+| `npm run test:e2e` | API end-to-end tests, against a running API and its database |
 | `npm run typecheck` | TypeScript check of the API |
 | `npm run words:import` | Load the French and English word lists into the database |
 | `npm run words:schedule -- 365` | Schedule the word of the day further ahead (the API keeps 30 days) |
+
+## Continuous integration
+
+Every pull request and every push to `main` runs [`.github/workflows/ci.yml`](.github/workflows/ci.yml) on a clean machine with its own PostgreSQL: install, typecheck, API and front tests, front build, then the API is started and the end-to-end tests play real games against it. A red run means something broke; the API log is printed when a step fails.
 
 ## Documentation
 

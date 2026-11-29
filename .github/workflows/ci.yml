@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# A new push on the same branch cancels the run it makes obsolete.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: app_user
+          POSTGRES_PASSWORD: ci_password
+          POSTGRES_DB: wgames
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U app_user -d wgames"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # Throwaway values for this job only, they override wgames-api/.env.example.
+    env:
+      FORCE_LOCAL: "true"
+      DB_LOCAL_URL: postgresql://app_user:ci_password@localhost:5432/wgames
+      JWT_SECRET: ci-only-secret-not-used-anywhere-else
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: cp wgames-api/.env.example wgames-api/.env
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: API unit tests
+        run: npm run test:api
+
+      - name: Front tests
+        run: npm run test:web
+
+      - name: Front build
+        run: npm run build:web
+
+      - name: Database, words and word of the day
+        run: |
+          npm run words:import
+          npm run --workspace wgames-api words:schedule -- 7
+
+      - name: Start the API
+        run: |
+          npm run start:api > api.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:8080/api/v1/games > /dev/null && exit 0
+            sleep 2
+          done
+          cat api.log
+          exit 1
+
+      - name: API end-to-end tests
+        run: npm run test:e2e
+
+      - name: API log
+        if: failure()
+        run: cat api.log

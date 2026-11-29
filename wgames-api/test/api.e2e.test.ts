@@ -1,0 +1,322 @@
+import "dotenv/config";
+import assert from "node:assert/strict";
+import { after, describe, it } from "node:test";
+import pg from "pg";
+
+/**
+ * Runs against a live API and its database:
+ *   npm run start:api   then   npm run test:e2e
+ * The database is only read, to know the answers the API keeps to itself.
+ */
+
+const API = process.env["API_URL"] ?? "http://localhost:8080/api/v1";
+const db = new pg.Pool({ connectionString: process.env["DB_LOCAL_URL"] });
+after(() => db.end());
+
+type Reply = { status: number; body: any };
+
+/** A browser stand-in: keeps its cookies, and a Bearer token once signed in. */
+class Player {
+    private readonly cookies = new Map<string, string>();
+    token: string | null = null;
+
+    async call(method: string, path: string, body?: unknown): Promise<Reply> {
+        const headers: Record<string, string> = { "Content-Type": "application/json" };
+        if (this.cookies.size) headers["Cookie"] = [...this.cookies].map(([name, value]) => `${name}=${value}`).join("; ");
+        if (this.token) headers["Authorization"] = `Bearer ${this.token}`;
+
+        const response = await fetch(API + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+        for (const cookie of response.headers.getSetCookie()) {
+            const [pair] = cookie.split(";");
+            const [name, value] = pair!.split("=");
+            if (value) this.cookies.set(name!, value);
+            else this.cookies.delete(name!);
+        }
+        return { status: response.status, body: await response.json() };
+    }
+
+    cookie(name: string): string | undefined {
+        return this.cookies.get(name);
+    }
+
+    setCookie(name: string, value: string): void {
+        this.cookies.set(name, value);
+    }
+
+    start(slug: string, language: string = "fr") {
+        return this.call("POST", `/games/${slug}/sessions`, { language });
+    }
+
+    guess(sessionId: string, guess: string) {
+        return this.call("POST", `/sessions/${sessionId}/guesses`, { guess });
+    }
+}
+
+const errorCode = (reply: Reply) => reply.body.errors?.[0]?.code;
+
+async function answerOf(sessionId: string): Promise<string> {
+    const { rows } = await db.query<{ answer: string }>("SELECT state->>'answer' AS answer FROM game_sessions WHERE id = $1", [sessionId]);
+    return rows[0]!.answer;
+}
+
+/** Valid words of the answer's length that are not the answer, in a stable order. */
+async function wrongWords(answer: string, language = "fr", count = 1, extra = ""): Promise<string[]> {
+    const { rows } = await db.query<{ word: string }>(
+        `SELECT word FROM words WHERE language = $1 AND length = $2 AND word <> $3 ${extra} ORDER BY word LIMIT $4`,
+        [language, answer.length, answer, count],
+    );
+    return rows.map(row => row.word);
+}
+
+const uniqueEmail = (tag: string) => `e2e_${tag}_${Date.now()}_${Math.floor(Math.random() * 1e6)}@test.dev`;
+
+describe("auth", () => {
+    const player = new Player();
+    const email = uniqueEmail("auth");
+    const password = "Correct-Horse-9";
+
+    it("registers and sets the refresh cookie", async () => {
+        const reply = await player.call("POST", "/auth/register", { email, password, displayName: "E2E" });
+        assert.equal(reply.status, 201);
+        assert.equal(reply.body.data.user.role, "USER");
+        assert.ok(reply.body.data.accessToken);
+        assert.ok(player.cookie("rt"));
+    });
+
+    it("refuses the same email twice", async () => {
+        const reply = await new Player().call("POST", "/auth/register", { email, password, displayName: "E2E" });
+        assert.equal(reply.status, 409);
+    });
+
+    it("refuses a wrong password with the same answer as an unknown email", async () => {
+        const wrongPassword = await new Player().call("POST", "/auth/login", { email, password: "Wrong-Horse-9" });
+        const unknownEmail = await new Player().call("POST", "/auth/login", { email: uniqueEmail("nobody"), password });
+        assert.equal(wrongPassword.status, 400);
+        assert.equal(errorCode(wrongPassword), "INVALID_CREDENTIALS");
+        assert.deepEqual(wrongPassword.body.errors, unknownEmail.body.errors);
+    });
+
+    it("logs in and reads the profile with the access token", async () => {
+        const login = await player.call("POST", "/auth/login", { email, password });
+        assert.equal(login.status, 200);
+        player.token = login.body.data.accessToken;
+
+        const me = await player.call("GET", "/auth/me");
+        assert.equal(me.status, 200);
+        assert.equal(me.body.data.email, email);
+    });
+
+    it("rotates the refresh token and refuses a reused one", async () => {
+        const stale = new Player();
+        stale.setCookie("rt", player.cookie("rt")!);
+
+        const refreshed = await player.call("POST", "/auth/refresh");
+        assert.equal(refreshed.status, 200);
+        assert.ok(refreshed.body.data.accessToken);
+
+        assert.equal((await stale.call("POST", "/auth/refresh")).status, 401);
+    });
+
+    it("revokes the refresh token on logout, server side", async () => {
+        const device = new Player();
+        await device.call("POST", "/auth/login", { email, password });
+        const copy = new Player();
+        copy.setCookie("rt", device.cookie("rt")!);
+
+        assert.equal((await device.call("POST", "/auth/logout")).status, 200);
+        assert.equal((await copy.call("POST", "/auth/refresh")).status, 401);
+    });
+
+    it("refuses a session route without any player", async () => {
+        const reply = await new Player().call("GET", "/sessions/00000000-0000-0000-0000-000000000000");
+        assert.equal(reply.status, 401);
+    });
+});
+
+describe("guests", () => {
+    it("lists games without creating a guest", async () => {
+        const visitor = new Player();
+        const reply = await visitor.call("GET", "/games");
+        assert.equal(reply.status, 200);
+        assert.ok(reply.body.data.length > 0);
+        assert.equal(visitor.cookie("gid"), undefined);
+    });
+
+    it("keeps a guest's games when they register", async () => {
+        const guest = new Player();
+        const started = await guest.start("wordle-free-5");
+        assert.ok(guest.cookie("gid"));
+        const sessionId = started.body.data.id;
+
+        const registered = await guest.call("POST", "/auth/register", {
+            email: uniqueEmail("guest"),
+            password: "Correct-Horse-9",
+            displayName: "Former guest",
+        });
+        assert.equal(registered.status, 201);
+        assert.equal(guest.cookie("gid"), undefined);
+
+        guest.token = registered.body.data.accessToken;
+        const resumed = await guest.call("GET", `/sessions/${sessionId}`);
+        assert.equal(resumed.status, 200);
+        assert.equal(resumed.body.data.id, sessionId);
+    });
+});
+
+describe("daily game", () => {
+    const player = new Player();
+    let sessionId = "";
+    let answer = "";
+    let wrong = "";
+
+    it("starts with a guest cookie, a grid number and a hidden answer", async () => {
+        const reply = await player.start("wordle-daily-5");
+        assert.equal(reply.status, 200);
+        assert.ok(player.cookie("gid"));
+        const session = reply.body.data;
+        assert.equal(session.status, "playing");
+        assert.equal(session.answer, null);
+        assert.ok(Number.isInteger(session.puzzleNumber));
+        sessionId = session.id;
+        answer = await answerOf(sessionId);
+        [wrong] = (await wrongWords(answer)) as [string];
+    });
+
+    it("resumes the same session", async () => {
+        assert.equal((await player.start("wordle-daily-5")).body.data.id, sessionId);
+        assert.equal((await player.call("GET", `/sessions/${sessionId}`)).body.data.id, sessionId);
+    });
+
+    it("refuses malformed guesses with a reason", async () => {
+        const short = await player.guess(sessionId, "ab");
+        assert.equal(short.status, 400);
+        assert.equal(errorCode(short), "WRONG_LENGTH");
+        assert.equal(short.body.errors[0].details.expected, 5);
+
+        assert.equal(errorCode(await player.guess(sessionId, "12345")), "INVALID_GUESS");
+        assert.equal(errorCode(await player.guess(sessionId, "zzzzz")), "UNKNOWN_WORD");
+    });
+
+    it("scores a valid guess whatever the case, and keeps the answer hidden", async () => {
+        const reply = await player.guess(sessionId, wrong.toLowerCase());
+        assert.equal(reply.status, 200);
+        assert.equal(reply.body.data.attempts, 1);
+        assert.equal(reply.body.data.guesses[0].result.length, 5);
+        assert.equal(reply.body.data.answer, null);
+
+        assert.equal(errorCode(await player.guess(sessionId, wrong)), "ALREADY_GUESSED");
+    });
+
+    it("wins with the answer and reveals it", async () => {
+        const reply = await player.guess(sessionId, answer);
+        assert.equal(reply.body.data.status, "won");
+        assert.equal(reply.body.data.score, 2);
+        assert.equal(reply.body.data.answer, answer);
+    });
+
+    it("cannot be played again the same day", async () => {
+        assert.equal(errorCode(await player.guess(sessionId, wrong)), "SESSION_FINISHED");
+        const again = await player.start("wordle-daily-5");
+        assert.equal(again.body.data.id, sessionId);
+        assert.equal(again.body.data.status, "won");
+    });
+
+    it("is hidden from other players", async () => {
+        const other = new Player();
+        await other.start("wordle-free-5");
+        const reply = await other.call("GET", `/sessions/${sessionId}`);
+        assert.equal(reply.status, 403);
+        assert.equal(errorCode(reply), "SESSION_ACCESS_DENIED");
+    });
+});
+
+describe("free and hard games", () => {
+    const player = new Player();
+
+    it("resumes the unfinished game, gives up, then deals a new word", async () => {
+        const first = (await player.start("wordle-free-5")).body.data;
+        assert.equal(first.dateKey, null);
+        assert.equal(first.puzzleNumber, null);
+        assert.equal((await player.start("wordle-free-5")).body.data.id, first.id);
+
+        const abandoned = await player.call("POST", `/sessions/${first.id}/abandon`);
+        assert.equal(abandoned.body.data.status, "abandoned");
+        assert.equal(typeof abandoned.body.data.answer, "string");
+        assert.equal(errorCode(await player.call("POST", `/sessions/${first.id}/abandon`)), "SESSION_FINISHED");
+
+        assert.notEqual((await player.start("wordle-free-5")).body.data.id, first.id);
+    });
+
+    it("loses after the last attempt and reveals the answer", async () => {
+        const session = (await player.start("wordle-free-5")).body.data;
+        const answer = await answerOf(session.id);
+        let reply: Reply | undefined;
+        for (const word of await wrongWords(answer, "fr", session.maxAttempts)) reply = await player.guess(session.id, word);
+
+        assert.equal(reply!.body.data.status, "lost");
+        assert.equal(reply!.body.data.score, null);
+        assert.equal(reply!.body.data.answer, answer);
+    });
+
+    it("hard mode keeps found letters in place", async () => {
+        const session = (await player.start("wordle-hardcore-5")).body.data;
+        const answer = await answerOf(session.id);
+        const first = answer[0]!;
+        const [sameStart] = await wrongWords(answer, "fr", 1, `AND word LIKE '${first}%'`);
+        const [otherStart] = await wrongWords(answer, "fr", 1, `AND word NOT LIKE '${first}%'`);
+
+        await player.guess(session.id, sameStart!);
+        const reply = await player.guess(session.id, otherStart!);
+        assert.equal(errorCode(reply), "HARD_MODE_VIOLATION");
+        assert.equal(reply.body.errors[0].details.letter, first);
+        assert.equal(reply.body.errors[0].details.position, 0);
+    });
+});
+
+describe("languages", () => {
+    const player = new Player();
+
+    it("requires a supported language", async () => {
+        assert.equal(errorCode(await player.call("POST", "/games/wordle-free-5/sessions", {})), "UNSUPPORTED_LANGUAGE");
+        assert.equal(errorCode(await player.start("wordle-free-5", "de")), "UNSUPPORTED_LANGUAGE");
+    });
+
+    it("plays the English word of the day as its own game, with English words only", async () => {
+        const french = (await player.start("wordle-daily-5", "fr")).body.data;
+        const english = (await player.start("wordle-daily-5", "en")).body.data;
+        assert.notEqual(english.id, french.id);
+        assert.equal(english.language, "en");
+
+        const answer = await answerOf(english.id);
+        const { rows } = await db.query<{ word: string }>(
+            "SELECT word FROM words WHERE language = 'fr' AND length = 5 EXCEPT SELECT word FROM words WHERE language = 'en' LIMIT 1",
+        );
+        assert.equal(errorCode(await player.guess(english.id, rows[0]!.word)), "UNKNOWN_WORD");
+        assert.equal((await player.guess(english.id, answer)).body.data.status, "won");
+
+        assert.equal((await player.start("wordle-daily-5", "fr")).body.data.id, french.id);
+    });
+});
+
+describe("bad input", () => {
+    const player = new Player();
+
+    it("answers 404, not 500, to a malformed id or an unknown game", async () => {
+        await player.start("wordle-free-5");
+        assert.equal((await player.call("GET", "/sessions/not-a-uuid")).status, 404);
+        assert.equal((await player.start("nope")).status, 404);
+    });
+});
+
+// Last: it uses up the guess budget of this IP for a minute.
+describe("rate limit", () => {
+    it("stops guesses from one IP before 60 a minute", async () => {
+        const player = new Player();
+        const session = (await player.start("wordle-free-7")).body.data;
+        const statuses: number[] = [];
+        for (let i = 0; i < 60 && !statuses.includes(429); i++) {
+            statuses.push((await player.guess(session.id, "zzzzzzz")).status);
+        }
+        assert.ok(statuses.includes(429), `no 429 in ${statuses.length} guesses`);
+    });
+});
