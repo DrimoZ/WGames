@@ -6,36 +6,91 @@
   }
 </ng-template>
 
+<ng-template #calendar>
+  <section class="card calendar" aria-labelledby="calendar-title">
+    <div class="calendar-head">
+      <h2 id="calendar-title" class="month">{{ monthLabel() }}</h2>
+      <div class="arrows">
+        <button type="button" (click)="shiftMonth(-1)" aria-label="Previous month" i18n-aria-label="@@calendar.previous">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        </button>
+        <button
+          type="button"
+          (click)="shiftMonth(1)"
+          [disabled]="isCurrentMonth()"
+          aria-label="Next month"
+          i18n-aria-label="@@calendar.next"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="weekdays" aria-hidden="true">
+      @for (name of weekdays; track $index) {
+        <span>{{ name }}</span>
+      }
+    </div>
+    <ol class="days">
+      @for (cell of cells(); track $index) {
+        @if (cell) {
+          <li [class]="cell.state" [class.today]="cell.today" [attr.aria-label]="cell.label">
+            <span aria-hidden="true">{{ cell.day }}</span>
+          </li>
+        } @else {
+          <li class="blank" aria-hidden="true"></li>
+        }
+      }
+    </ol>
+
+    @if (auth.user()) {
+      <p class="legend" aria-hidden="true">
+        <span><i class="won"></i><span i18n="@@calendar.legendWon">Found</span></span>
+        <span><i class="lost"></i><span i18n="@@calendar.legendLost">Not found</span></span>
+        <span><i class="missed"></i><span i18n="@@calendar.legendMissed">Not played</span></span>
+      </p>
+    } @else {
+      <p class="muted" i18n="@@calendar.guest">With an account, every word of the day you play fills a day.</p>
+    }
+  </section>
+</ng-template>
+
 <main>
   @if (auth.user(); as user) {
-    <header class="who">
+    <header class="card player">
       <span class="avatar" aria-hidden="true">{{ initial() }}</span>
-      <div>
+      <div class="identity">
         <h1>{{ user.displayName }}</h1>
         <p class="muted" i18n="@@profile.memberSince">Playing since {{ memberSince() }}</p>
+        @if (daily(); as stats) {
+          @if (stats.played === 1) {
+            <p class="facts" i18n="@@profile.factsOne">1 word of the day played, {{ winRate() }}% found</p>
+          } @else if (stats.played) {
+            <p class="facts" i18n="@@profile.facts">{{ stats.played }} words of the day played, {{ winRate() }}% found</p>
+          }
+        }
       </div>
-      @if (daily(); as streaks) {
-        <dl class="streaks">
-          <div>
-            <dt i18n="@@stats.currentStreak">Streak</dt>
-            <dd>{{ streaks.currentStreak }}</dd>
-          </div>
-          <div>
-            <dt i18n="@@stats.bestStreak">Best streak</dt>
-            <dd>{{ streaks.bestStreak }}</dd>
-          </div>
-        </dl>
+      @if (daily(); as stats) {
+        <div class="streak">
+          <p class="count">
+            <wg-circled>{{ stats.currentStreak }}</wg-circled>
+            <span i18n="@@streak.daysInARow">{stats.currentStreak, plural, =1 {day in a row} other {days in a row}}</span>
+          </p>
+          <p class="muted" i18n="@@profile.record">Record: {{ stats.bestStreak }}</p>
+        </div>
       }
     </header>
 
     <div class="columns">
       <div class="results">
-        <section aria-labelledby="badges-title">
+        <ng-container *ngTemplateOutlet="calendar" />
+
+        <section class="card padded" aria-labelledby="badges-title">
           <h2 id="badges-title" i18n="@@badges.title">Badges</h2>
           <wg-streak-badges [best]="bestStreak()" />
         </section>
 
-        <section aria-labelledby="stats-title">
+        <section class="card padded" aria-labelledby="stats-title">
           <h2 id="stats-title" i18n="@@profile.stats">Stats</h2>
 
           <div class="filters">
@@ -67,22 +122,33 @@
           }
         </section>
 
-        <section aria-labelledby="history-title">
+        <section class="card padded" aria-labelledby="history-title">
           <h2 id="history-title" i18n="@@profile.history">Last games</h2>
           @if (history(); as games) {
             @if (games.length) {
               <ol class="history">
                 @for (game of games; track game.sessionId) {
                   <li>
-                    <span class="muted">{{ dayOf(game) }}</span>
-                    <span>
-                      {{ modeName(game.slug) }}
-                      @if (game.puzzleNumber) {
-                        #{{ game.puzzleNumber }}
+                    <span class="mini" aria-hidden="true" [style.--cols]="game.answer.length">
+                      @for (row of game.marks; track $index) {
+                        @for (mark of row; track $index) {
+                          <i [class]="mark"></i>
+                        }
                       }
-                      @if (game.language !== language()) {
-                        <abbr class="tag" [title]="languageNames[game.language]">{{ game.language }}</abbr>
-                      }
+                    </span>
+                    <span class="what">
+                      <strong>
+                        {{ modeName(game.slug) }}
+                        @if (game.puzzleNumber) {
+                          #{{ game.puzzleNumber }}
+                        }
+                      </strong>
+                      <span class="muted">
+                        {{ dayOf(game) }}
+                        @if (game.language !== language()) {
+                          <abbr class="tag" [title]="languageNames[game.language]">{{ game.language }}</abbr>
+                        }
+                      </span>
                     </span>
                     <span class="answer" [attr.lang]="game.language">{{ game.answer }}</span>
                     @switch (game.status) {
@@ -110,7 +176,7 @@
         </section>
       </div>
 
-      <aside aria-labelledby="account-title">
+      <aside class="card padded account" aria-labelledby="account-title">
         <h2 id="account-title" i18n="@@settings.account">Account</h2>
 
         <form (submit)="saveName($event)">
@@ -175,16 +241,47 @@
       </aside>
     </div>
   } @else {
-    <section class="guest">
-      <h1 i18n="@@profile.guestTitle">Keep your progress</h1>
-      <p class="muted" i18n="@@profile.guestLead">
-        With an account, your streaks, stats and history follow you on every device. The games you played
-        here come with you.
-      </p>
-      <div class="actions">
-        <a wgButton variant="primary" routerLink="/register" i18n="@@profile.register">Create an account</a>
-        <a wgButton routerLink="/login" i18n="@@account.signIn">Sign in</a>
+    <header class="card player">
+      <span class="avatar empty" aria-hidden="true">?</span>
+      <div class="identity">
+        <h1 i18n="@@profile.guestTitle">Keep your progress</h1>
+        <p class="muted" i18n="@@profile.guestLead">
+          With an account, your streaks, stats and history follow you on every device. The games you played
+          here come with you.
+        </p>
+        <div class="actions">
+          <a wgButton variant="primary" routerLink="/register" i18n="@@profile.register">Create an account</a>
+          <a wgButton routerLink="/login" i18n="@@account.signIn">Sign in</a>
+        </div>
       </div>
-    </section>
+    </header>
+
+    <div class="columns">
+      <div class="results">
+        <ng-container *ngTemplateOutlet="calendar" />
+        <section class="card padded" aria-labelledby="badges-title">
+          <h2 id="badges-title" i18n="@@badges.title">Badges</h2>
+          <wg-streak-badges [best]="0" />
+        </section>
+      </div>
+
+      <aside class="card padded perks" aria-labelledby="perks-title">
+        <h2 id="perks-title" i18n="@@profile.perksTitle">What an account keeps</h2>
+        <ul>
+          <li>
+            <i class="correct" aria-hidden="true"></i>
+            <span i18n="@@profile.perkStreak">Your streak and your record, on every device</span>
+          </li>
+          <li>
+            <i class="present" aria-hidden="true"></i>
+            <span i18n="@@profile.perkCalendar">A calendar of every word of the day you played</span>
+          </li>
+          <li>
+            <i class="absent" aria-hidden="true"></i>
+            <span i18n="@@profile.perkRanking">Your name in the rankings</span>
+          </li>
+        </ul>
+      </aside>
+    </div>
   }
 </main>

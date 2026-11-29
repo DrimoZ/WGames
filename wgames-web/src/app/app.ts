@@ -35,7 +35,10 @@ export class App {
   protected readonly initial = computed(() => this.auth.user()?.displayName.charAt(0).toUpperCase() ?? '');
   protected readonly streak = computed(() => this.today.streak()?.currentStreak ?? 0);
   protected readonly streakLabel = computed(
-    () => $localize`:@@nav.streak:${this.streak()}:days:-day streak`,
+    () =>
+      this.streak() === 1
+        ? $localize`:@@nav.streakOne:1-day streak`
+        : $localize`:@@nav.streak:${this.streak()}:days:-day streak`,
   );
 
   constructor() {

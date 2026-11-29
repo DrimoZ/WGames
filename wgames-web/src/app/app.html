@@ -15,7 +15,7 @@
       @if (streak()) {
         <a class="streak" routerLink="/profile" [attr.aria-label]="streakLabel()">
           <span class="count display" aria-hidden="true">{{ streak() }}</span>
-          <span aria-hidden="true" i18n="@@nav.days">days</span>
+          <span aria-hidden="true" i18n="@@nav.days">{streak(), plural, =1 {day} other {days}}</span>
         </a>
       }
       <wg-settings-dialog (signOut)="signOut()" />

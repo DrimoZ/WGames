@@ -11,6 +11,7 @@ usersRouter.patch(  "/me",          requireAuth(), usersController.updateMe);
 usersRouter.patch(  "/me/password", requireAuth(), usersController.changeMyPassword);
 usersRouter.delete( "/me",          requireAuth(), usersController.deleteMe);
 usersRouter.get(    "/me/games",    requireAuth(), gamesController.getHistory);
+usersRouter.get(    "/me/calendar", requireAuth(), gamesController.getCalendar);
 
 const requireAdmin = [requireAuth(), requireRole(UserRoleEnum.ADMIN)];
 

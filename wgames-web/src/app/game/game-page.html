@@ -128,7 +128,7 @@
         @if (current.mode === 'daily' && stats(); as playerStats) {
           <p class="streak-line">
             <wg-circled class="display">{{ playerStats.currentStreak }}</wg-circled>
-            <span i18n="@@home.daysInARow">days in a row</span>
+            <span i18n="@@streak.daysInARow">{playerStats.currentStreak, plural, =1 {day in a row} other {days in a row}}</span>
           </p>
         }
 
@@ -161,7 +161,11 @@
       @if (current.mode === 'daily') {
         <section class="card stake">
           <wg-circled class="display">{{ streak() }}</wg-circled>
-          <p i18n="@@game.stake">Find this word and your streak goes to <strong>{{ streak() + 1 }} days</strong>.</p>
+          @if (streak()) {
+            <p i18n="@@game.stake">Find this word and your streak goes to <strong>{{ streak() + 1 }} days</strong>.</p>
+          } @else {
+            <p i18n="@@game.stakeStart">Find this word to start a streak.</p>
+          }
         </section>
       } @else {
         <section class="card stake">

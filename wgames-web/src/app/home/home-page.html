@@ -97,7 +97,7 @@
       <h2 id="streak-title" class="label" i18n="@@home.yourStreak">Your streak</h2>
       <p class="count">
         <wg-circled class="display">{{ streak() }}</wg-circled>
-        <span i18n="@@home.daysInARow">days in a row</span>
+        <span i18n="@@streak.daysInARow">{streak(), plural, =1 {day in a row} other {days in a row}}</span>
       </p>
       <ol class="week" aria-hidden="true">
         @for (day of week(); track $index) {
@@ -113,7 +113,7 @@
           <span class="bar" aria-hidden="true"><i [style.inline-size.%]="(streak() / next) * 100"></i></span>
         </div>
       }
-      <p class="muted small-text" i18n="@@home.record">Record: {{ best() }} days</p>
+      <p class="muted small-text" i18n="@@profile.record">Record: {{ best() }}</p>
     </section>
 
     <section class="card countdown">

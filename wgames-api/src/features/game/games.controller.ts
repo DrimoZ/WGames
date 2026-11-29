@@ -7,7 +7,7 @@ import type { GameRow, GameSessionRow } from "./game-row.type";
 import type { BaseGameService } from "./base-game-service";
 import { lexiqService } from "./lexiq/lexiq.service";
 import { AppError, AuthError, isLanguage, LANGUAGES, LEADERBOARD_PERIODS } from "@wgames/shared";
-import type { ArchiveEntryDto, TodayDto, TodayGameDto, LetterResult, GameDto, GameEngine, GameHistoryEntryDto, Language, LeaderboardDto, LeaderboardPeriod } from "@wgames/shared";
+import type { ArchiveEntryDto, CalendarDayDto, TodayDto, TodayGameDto, LetterResult, GameDto, GameEngine, GameHistoryEntryDto, Language, LeaderboardDto, LeaderboardPeriod } from "@wgames/shared";
 import { computeStats, type FinishedSession } from "./game-stats.function";
 import { parisDateKey } from "./paris-date.function";
 import { dailyWordRepository } from "./lexiq/daily-word.repository";
@@ -78,9 +78,29 @@ class GamesController {
                 score: row.score,
                 puzzleNumber: row.puzzle_number,
                 answer: row.answer,
+                marks: (row.guesses ?? []).map((guess) => guess.result),
                 endedAt: row.ended_at.toISOString(),
             }));
             res.status(200).json(apiResponseBuilder.success(entries, getRequestId(req)));
+        } catch (error) { next(error); }
+    };
+
+    /** The signed in player's daily games of a month, `?month=YYYY-MM` (this month in Paris by default). */
+    public getCalendar = async (req: HttpRequest, res: HttpResponse, next: HttpNext): Promise<void> => {
+        try {
+            const language = requireLanguage(req.query["language"]);
+            const month = req.query["month"] ?? parisDateKey().slice(0, 7);
+            if (typeof month !== "string" || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
+                throw AppError.badRequest("The month must be YYYY-MM.", "INVALID_MONTH");
+            }
+            const rows = await gameRepository.findCalendar(playerId(req), language, `${month}-01`, `${month}-31`);
+            const days: CalendarDayDto[] = rows.map((row) => ({
+                dateKey: row.date_key,
+                slug: row.slug,
+                status: row.status,
+                score: row.score,
+            }));
+            res.status(200).json(apiResponseBuilder.success(days, getRequestId(req)));
         } catch (error) { next(error); }
     };
 
