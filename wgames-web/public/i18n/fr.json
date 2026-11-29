@@ -105,6 +105,20 @@
     "settings.signedInAs": "Connecté en tant que {$INTERPOLATION}",
     "ranking.players": "{$INTERPOLATION} joueurs classés aujourd'hui",
     "ranking.empty": "Aucun compte n'a encore trouvé le mot du jour.",
-    "ranking.join": "Crée un compte pour apparaître au classement"
+    "ranking.join": "Crée un compte pour apparaître au classement",
+    "nav.label": "Principale",
+    "nav.play": "Jouer",
+    "home.lead": "Un mot par jour, six essais pour le trouver.",
+    "home.playDaily": "Jouer le mot du jour",
+    "home.streak": "Jours d'affilée : {$INTERPOLATION}",
+    "home.more": "Autres façons de jouer",
+    "home.daily7": "Mot du jour, 7 lettres",
+    "home.daily7About": "Les mêmes règles, un mot plus long.",
+    "home.free5": "Partie libre",
+    "home.free5About": "Autant de mots que tu veux.",
+    "home.hard5": "Mode difficile",
+    "home.hard5About": "Seul ton dernier essai reste affiché.",
+    "home.free7": "Partie libre, 7 lettres",
+    "home.free7About": "Des mots plus longs, sans limite."
   }
 }

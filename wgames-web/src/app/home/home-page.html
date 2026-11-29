@@ -1,0 +1,43 @@
+<main>
+  <section class="daily" aria-labelledby="daily-title">
+    <div class="word" aria-hidden="true">
+      @for (tile of hero; track $index) {
+        <wg-tile [letter]="tile.letter" [state]="tile.state" [revealOrder]="$index" />
+      }
+    </div>
+
+    <div class="pitch">
+      <h1 id="daily-title">Lexiq</h1>
+      <p class="lead" i18n="@@home.lead">One word a day, six tries to find it.</p>
+
+      <a wgButton variant="primary" routerLink="/play/lexiq-daily-5" i18n="@@home.playDaily">Play today's word</a>
+
+      <div class="facts">
+        @if (stats()?.currentStreak; as streak) {
+          <p i18n="@@home.streak">Days in a row: {{ streak }}</p>
+        }
+        <wg-next-word-countdown />
+      </div>
+    </div>
+  </section>
+
+  <section class="more" aria-labelledby="more-title">
+    <h2 id="more-title" i18n="@@home.more">More ways to play</h2>
+
+    <ul>
+      @for (mode of modes; track mode.slug) {
+        <li>
+          <a [routerLink]="['/play', mode.slug]">
+            <span class="mini" aria-hidden="true">
+              @for (state of mode.tiles; track $index) {
+                <wg-tile [state]="state" />
+              }
+            </span>
+            <strong>{{ mode.name }}</strong>
+            <span class="about">{{ mode.about }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+</main>

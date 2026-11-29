@@ -15,7 +15,6 @@ import { Button } from '../ui/button/button';
 import { Keyboard, KeyboardKey, KeyboardLayout, keyStatesFrom } from '../ui/keyboard/keyboard';
 import { Notice } from '../ui/notice/notice';
 import { tileStateLabel } from '../ui/tile/tile';
-import { RouterLink } from '@angular/router';
 import { ApiError } from '../core/api';
 import { Auth } from '../core/auth';
 import { GameApi } from './game-api';
@@ -23,7 +22,6 @@ import { DailyRanking } from './daily-ranking';
 import { GameStats } from './game-stats';
 import { HowToPlay } from './how-to-play';
 import { NextWordCountdown } from './next-word-countdown';
-import { SettingsDialog } from './settings-dialog';
 import { buildRows, keyFromEvent, messageFor, shareText, shareUrl } from './game-view';
 
 const LAYOUTS: Record<Language, KeyboardLayout> = { fr: 'azerty', en: 'qwerty' };
@@ -39,8 +37,6 @@ const LAYOUTS: Record<Language, KeyboardLayout> = { fr: 'azerty', en: 'qwerty' }
     Keyboard,
     NextWordCountdown,
     Notice,
-    RouterLink,
-    SettingsDialog,
   ],
   templateUrl: './game-page.html',
   styleUrl: './game-page.scss',
@@ -154,12 +150,6 @@ export class GamePage {
     if (!key) return;
     event.preventDefault();
     this.press(key);
-  }
-
-  /** The game on screen belonged to the account: the next one is played as a guest. */
-  protected async signOut(): Promise<void> {
-    await this.auth.logout();
-    await this.load();
   }
 
   /** Share sheet on phones, clipboard elsewhere: a desktop share dialog is rarely what people want. */
