@@ -181,7 +181,7 @@ class GameRepository {
         return result.rows[0] ?? null;
     }
 
-    /** Scheduled words before `todayKey`, newest first, with the player's session of the archive game. */
+    /** Scheduled words before `todayKey`, newest first, with the player's game of each: the replay, else the daily game. */
     public async findArchive(
         gameId: string,
         language: Language,
@@ -191,11 +191,16 @@ class GameRepository {
         limit: number,
     ): Promise<{ date_key: string; number: number; status: GameSessionStatus | null }[]> {
         const result = await databaseService.query<{ date_key: string; number: number; status: GameSessionStatus | null }>(
-            `SELECT to_char(d.date_key, 'YYYY-MM-DD') AS date_key, d.number, s.status
+            `SELECT to_char(d.date_key, 'YYYY-MM-DD') AS date_key, d.number, COALESCE(s.status, ds.status) AS status
              FROM daily_words d
              LEFT JOIN game_sessions s
                     ON s.game_id = $1 AND s.user_id = $5 AND s.language = d.language
                    AND s.date_key = to_char(d.date_key, 'YYYY-MM-DD')
+             LEFT JOIN games dg
+                    ON dg.config->>'mode' = 'daily' AND (dg.config->>'wordLength')::int = d.length
+             LEFT JOIN game_sessions ds
+                    ON ds.game_id = dg.id AND ds.user_id = $5 AND ds.language = d.language
+                   AND ds.date_key = to_char(d.date_key, 'YYYY-MM-DD')
              WHERE d.language = $2 AND d.length = $3 AND d.date_key < $4::date
              ORDER BY d.date_key DESC
              LIMIT $6`,

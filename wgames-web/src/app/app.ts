@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { Auth } from './core/auth';
 import { SettingsDialog } from './game/settings-dialog';
+import { Today } from './game/today';
 
 /**
  * The frame around every page: a top bar everywhere, and on phones a tab bar at the bottom.
@@ -19,6 +20,7 @@ import { SettingsDialog } from './game/settings-dialog';
 })
 export class App {
   protected readonly auth = inject(Auth);
+  protected readonly today = inject(Today);
   private readonly router = inject(Router);
 
   private readonly url = toSignal(
@@ -31,6 +33,18 @@ export class App {
 
   protected readonly inGame = computed(() => this.url().startsWith('/play/'));
   protected readonly initial = computed(() => this.auth.user()?.displayName.charAt(0).toUpperCase() ?? '');
+  protected readonly streak = computed(() => this.today.streak()?.currentStreak ?? 0);
+  protected readonly streakLabel = computed(
+    () => $localize`:@@nav.streak:${this.streak()}:days:-day streak`,
+  );
+
+  constructor() {
+    // Signing in or out changes whose games and streak these are.
+    effect(() => {
+      this.auth.user();
+      untracked(() => this.today.refresh());
+    });
+  }
 
   /** Whatever page is open, it showed the account's data: start again as a guest. */
   protected async signOut(): Promise<void> {

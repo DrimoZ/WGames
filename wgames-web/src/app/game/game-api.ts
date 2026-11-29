@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import type {
+  TodayDto,
   ArchiveEntryDto,
   GameHistoryEntryDto,
   GameStatsDto,
@@ -59,6 +60,16 @@ export class GameApi {
     return send(
       this.http.get<ReturnDto<LeaderboardDto>>(apiUrl(`/games/${slug}/leaderboard`), {
         params: { language, period },
+        withCredentials: true,
+      }),
+    );
+  }
+
+  /** Where the player stands on today's daily games. Starts nothing. */
+  today(language: Language): Promise<TodayDto> {
+    return send(
+      this.http.get<ReturnDto<TodayDto>>(apiUrl('/games/today'), {
+        params: { language },
         withCredentials: true,
       }),
     );

@@ -1,0 +1,30 @@
+import { Injectable, computed, inject, signal } from '@angular/core';
+import type { GameStatsDto, TodayGameDto } from '@wgames/shared';
+import { APP_LANGUAGE } from '../core/language';
+import { GameApi } from './game-api';
+
+/** Today's daily games and the streak: read by the top bar, the home page and the game. */
+@Injectable({ providedIn: 'root' })
+export class Today {
+  private readonly api = inject(GameApi);
+  private readonly language = inject(APP_LANGUAGE);
+
+  readonly games = signal<TodayGameDto[] | null>(null);
+  /** Stats of the 5-letter word of the day, the streak everyone talks about. */
+  readonly streak = signal<GameStatsDto | null>(null);
+  readonly done = computed(
+    () => this.games()?.filter((game) => game.status && game.status !== 'playing').length ?? 0,
+  );
+
+  /** Read again after a game ends, or when the player signs in or out. */
+  refresh(): void {
+    this.api
+      .today(this.language)
+      .then((today) => this.games.set(today.games))
+      .catch(() => undefined);
+    this.api
+      .stats('lexiq-daily-5', this.language)
+      .then((stats) => this.streak.set(stats))
+      .catch(() => undefined);
+  }
+}

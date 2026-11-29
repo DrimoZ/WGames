@@ -1,72 +1,109 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { GameStatsDto } from '@wgames/shared';
+import type { ArchiveEntryDto, LeaderboardDto, LetterResult, TodayGameDto } from '@wgames/shared';
+import { Auth } from '../core/auth';
 import { APP_LANGUAGE } from '../core/language';
+import { DailyRanking } from '../game/daily-ranking';
 import { GameApi } from '../game/game-api';
 import { modeName } from '../game/modes';
 import { NextWordCountdown } from '../game/next-word-countdown';
+import { STREAK_BADGES } from '../game/streak-badges';
+import { Today } from '../game/today';
 import { Button } from '../ui/button/button';
-import { Tile, TileState } from '../ui/tile/tile';
+import { Circled } from '../ui/circled/circled';
 
-type Mode = { link: string; name: string; about: string; tiles: TileState[] };
+const DAY_MS = 86_400_000;
 
-const MODES: Mode[] = [
-  {
-    link: '/play/lexiq-daily-7',
-    name: modeName('lexiq-daily-7'),
-    about: $localize`:@@home.daily7About:Same rules, a longer word.`,
-    tiles: ['absent', 'correct', 'absent', 'present', 'absent', 'absent', 'correct'],
-  },
-  {
-    link: '/play/lexiq-free-5',
-    name: modeName('lexiq-free-5'),
-    about: $localize`:@@home.free5About:As many words as you like.`,
-    tiles: ['present', 'absent', 'correct', 'absent', 'absent'],
-  },
-  {
-    link: '/play/lexiq-hardcore-5',
-    name: modeName('lexiq-hardcore-5'),
-    about: $localize`:@@home.hard5About:Found letters must be used again, and only your last guess stays on the board.`,
-    tiles: ['absent', 'absent', 'present', 'absent', 'correct'],
-  },
-  {
-    link: '/play/lexiq-free-7',
-    name: modeName('lexiq-free-7'),
-    about: $localize`:@@home.free7About:Longer words, no limit.`,
-    tiles: ['correct', 'absent', 'absent', 'present', 'absent', 'present', 'absent'],
-  },
-  {
-    link: '/archive',
-    name: modeName('lexiq-archive-5'),
-    about: $localize`:@@home.archiveAbout:Missed a day? Its word is still here.`,
-    tiles: ['correct', 'correct', 'present', 'absent', 'correct'],
-  },
+/** Before the API answers: both daily games, not started. */
+const PLACEHOLDER: TodayGameDto[] = [
+  { slug: 'lexiq-daily-5', wordLength: 5, maxAttempts: 6, puzzleNumber: null, status: null, score: null, attempts: 0, marks: null },
+  { slug: 'lexiq-daily-7', wordLength: 7, maxAttempts: 9, puzzleNumber: null, status: null, score: null, attempts: 0, marks: null },
 ];
 
-const HERO: { letter: string; state: TileState }[] = [
-  { letter: 'L', state: 'correct' },
-  { letter: 'E', state: 'absent' },
-  { letter: 'X', state: 'present' },
-  { letter: 'I', state: 'correct' },
-  { letter: 'Q', state: 'correct' },
+const PRACTICE = [
+  { slug: 'lexiq-free-5', about: $localize`:@@home.free5About:As many words as you like.`, length: 5 },
+  { slug: 'lexiq-hardcore-5', about: $localize`:@@home.hard5About:Found letters must be used again, and only your last guess stays on the board.`, length: 5 },
+  { slug: 'lexiq-free-7', about: $localize`:@@home.free7About:Longer words, no limit.`, length: 7 },
 ];
 
+type Card = TodayGameDto & { name: string; finished: boolean; marks: LetterResult[][]; blanks: number[] };
+
+/** The day at a glance: what is left to play, the streak, and the rest of the games. */
 @Component({
   selector: 'wg-home-page',
-  imports: [Button, NextWordCountdown, RouterLink, Tile],
+  imports: [Button, Circled, DailyRanking, NextWordCountdown, RouterLink],
   templateUrl: './home-page.html',
   styleUrl: './home-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomePage {
-  protected readonly modes = MODES;
-  protected readonly hero = HERO;
-  protected readonly stats = signal<GameStatsDto | null>(null);
+  protected readonly auth = inject(Auth);
+  protected readonly today = inject(Today);
+  private readonly api = inject(GameApi);
+  private readonly language = inject(APP_LANGUAGE);
+
+  protected readonly practice = PRACTICE.map((game) => ({
+    ...game,
+    name: modeName(game.slug),
+    tiles: Array.from({ length: game.length }, (_, i) => i),
+  }));
+  protected readonly date = capitalize(
+    new Intl.DateTimeFormat(this.language, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()),
+  );
+
+  /** What is left to play comes first. */
+  protected readonly cards = computed<Card[]>(() =>
+    [...(this.today.games() ?? PLACEHOLDER)]
+      .map((game) => ({
+        ...game,
+        name: game.wordLength === 5 ? 'Lexiq' : `Lexiq ${game.wordLength}`,
+        finished: game.status !== null && game.status !== 'playing',
+        marks: game.marks ?? [],
+        blanks: Array.from({ length: game.wordLength }, (_, i) => i),
+      }))
+      .sort((a, b) => Number(a.finished) - Number(b.finished)),
+  );
+  protected readonly total = computed(() => this.cards().length);
+
+  protected readonly streak = computed(() => this.today.streak()?.currentStreak ?? 0);
+  protected readonly best = computed(() => this.today.streak()?.bestStreak ?? 0);
+  protected readonly nextBadge = computed(() => STREAK_BADGES.find((days) => days > this.streak()) ?? null);
+
+  /** The last seven days: a streak is won days in a row, ending today or yesterday. */
+  protected readonly week = computed(() => {
+    const five = this.today.games()?.find((game) => game.slug === 'lexiq-daily-5');
+    const end = five?.status === 'won' ? 0 : 1;
+    const label = new Intl.DateTimeFormat(this.language, { weekday: 'narrow' });
+    return [6, 5, 4, 3, 2, 1, 0].map((back) => ({
+      label: label.format(new Date(Date.now() - back * DAY_MS)),
+      won: back >= end && back < end + this.streak(),
+      today: back === 0,
+    }));
+  });
+
+  protected readonly missed = signal<ArchiveEntryDto[]>([]);
+  protected readonly ranking = signal<LeaderboardDto | null>(null);
 
   constructor() {
-    inject(GameApi)
-      .stats('lexiq-daily-5', inject(APP_LANGUAGE))
-      .then((stats) => this.stats.set(stats))
+    this.today.refresh();
+    const weekAgo = new Date(Date.now() - 7 * DAY_MS).toISOString().slice(0, 10);
+    this.api
+      .archive('lexiq-archive-5', this.language)
+      .then((entries) => this.missed.set(entries.filter((entry) => entry.status === null && entry.dateKey >= weekAgo)))
+      .catch(() => undefined);
+    this.api
+      .leaderboard('lexiq-daily-5', this.language)
+      .then((board) => this.ranking.set({ ...board, top: board.top.slice(0, 3) }))
       .catch(() => undefined);
   }
+
+  protected dayOf(entry: ArchiveEntryDto): string {
+    return new Intl.DateTimeFormat(this.language, { weekday: 'short', timeZone: 'UTC' }).format(
+      new Date(`${entry.dateKey}T12:00:00Z`),
+    );
+  }
+}
+
+function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }

@@ -415,6 +415,32 @@ describe("history", () => {
     });
 });
 
+describe("today", () => {
+    it("tells where the player stands on each daily game, without starting one", async () => {
+        const player = new Player();
+        const before = (await player.call("GET", "/games/today?language=fr")).body.data;
+        const five = before.games.find((game: any) => game.slug === "lexiq-daily-5");
+        assert.equal(five.status, null);
+        assert.equal(five.attempts, 0);
+        assert.equal(typeof five.puzzleNumber, "number");
+        assert.equal(player.cookie("gid"), undefined, "no guest made by a read");
+
+        const session = (await player.start("lexiq-daily-5")).body.data;
+        const answer = await answerOf(session.id);
+        const [wrong] = await wrongWords(answer);
+        await player.guess(session.id, wrong!);
+        await player.guess(session.id, answer);
+
+        const after = (await player.call("GET", "/games/today?language=fr")).body.data;
+        const won = after.games.find((game: any) => game.slug === "lexiq-daily-5");
+        assert.equal(won.status, "won");
+        assert.equal(won.score, 2);
+        assert.equal(won.attempts, 2);
+        assert.deepEqual(won.marks[1], ["correct", "correct", "correct", "correct", "correct"]);
+        assert.ok(won.marks.flat().every((mark: string) => ["correct", "present", "absent"].includes(mark)));
+    });
+});
+
 describe("archive", () => {
     const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
 

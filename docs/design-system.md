@@ -42,3 +42,19 @@ The `/design` page of the front shows everything below in context, with the them
 ## Typography
 
 Atkinson Hyperlegible Next (OFL license), self-hosted through Fontsource. It was designed for low-vision readers: I, l and 1, or O and 0, never look alike. Numbers that change (countdown, stats) use the `.numbers` class for fixed-width digits.
+
+Titles, tile letters and big numbers use Archivo (OFL license, self-hosted through Fontsource) at its widest and blackest: `font-stretch: 125%; font-weight: 900`, the `.display` class. Body text stays in Atkinson.
+
+## The marks as a language
+
+The three marks of the game are reused across the interface, so a mark always means the same thing:
+
+- the highlighter (`.swipe`) underlines a result worth reading, such as "Found in 3";
+- the red pen circle (`<wg-circled>`) goes around the streak number;
+- the strike stays for what does not count.
+
+Buttons stand on an edge like the keys (`--button-depth`), and main actions stay ink or chalk: the highlighter only ever means "right place".
+
+## Motion and sound
+
+Tiles turn over one after the other, the winning row hops once, the result rises on phones. Sounds are synthesized, off until the player turns them on, and phones vibrate lightly on a refused guess or a win. Everything stops when the system asks for reduced motion.

@@ -32,6 +32,7 @@ export function tileStateLabel(state: TileState): string {
     '[attr.data-state]': 'state()',
     '[attr.aria-label]': 'label()',
     '[style.--reveal-order]': 'revealOrder()',
+    '[attr.data-celebrate]': "celebrate() ? '' : null",
   },
 })
 export class Tile {
@@ -39,6 +40,8 @@ export class Tile {
   readonly state = input<TileState>('empty');
   /** Position in the row, used to stagger the reveal animation. */
   readonly revealOrder = input(0);
+  /** In the winning row: hops once after the reveal. */
+  readonly celebrate = input(false);
 
   protected readonly label = computed(() =>
     this.letter() ? `${this.letter()}, ${tileStateLabel(this.state())}` : tileStateLabel('empty'),

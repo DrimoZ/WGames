@@ -4,6 +4,6 @@ import type { GameSessionStatus } from "./game.type.js";
 export type ArchiveEntryDto = {
     dateKey: string;
     puzzleNumber: number;
-    /** The player's replay of it, null when not started. */
+    /** The player's game of that word, in the daily game or replayed; null when never started. */
     status: GameSessionStatus | null;
 };

@@ -1,9 +1,47 @@
 <header class="top">
-  <h1 class="title">{{ title() }}</h1>
+  <a class="back" routerLink="/" aria-label="Back to the home page" i18n-aria-label="@@game.back">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+  </a>
+  <div class="heading">
+    @if (session(); as current) {
+      <p class="mode muted" i18n="@@game.modeLine">Lexiq, {{ current.wordLength }} letters</p>
+    }
+    <h1 class="title">{{ title() }}</h1>
+    @if (playing()) {
+      <p class="guess-line muted" i18n="@@home.attempt">Guess {{ currentGuess() }} of {{ session()?.maxAttempts }}</p>
+    }
+  </div>
   <wg-how-to-play />
 </header>
 
+<aside class="info">
+  @if (session(); as current) {
+    <div class="attempts">
+      @if (playing()) {
+        <p i18n="@@home.attempt">Guess {{ currentGuess() }} of {{ current.maxAttempts }}</p>
+      }
+      <span class="pips" aria-hidden="true">
+        @for (pip of pips(); track $index) {
+          <i [class]="pip"></i>
+        }
+      </span>
+    </div>
+  }
+  <div class="card legend">
+    <p><wg-tile letter="O" state="correct" /><span i18n="@@game.legendCorrect">Right letter, right place</span></p>
+    <p><wg-tile letter="O" state="present" /><span i18n="@@game.legendPresent">In the word, elsewhere</span></p>
+    <p><wg-tile letter="O" state="absent" /><span i18n="@@game.legendAbsent">Not in the word</span></p>
+  </div>
+  <p class="muted hint" i18n="@@game.keyboardHint">Type on your keyboard: <kbd>Enter</kbd> to check, <kbd>Backspace</kbd> to erase.</p>
+</aside>
+
 <main class="play">
+  <span class="pips phone-pips" aria-hidden="true">
+    @for (pip of pips(); track $index) {
+      <i [class]="pip"></i>
+    }
+  </span>
+
   <div class="status">
     @if (notice(); as message) {
       <wg-notice tone="error">{{ message }}</wg-notice>
@@ -11,7 +49,7 @@
   </div>
 
   @if (session(); as current) {
-    <wg-board [rows]="rows()" [cols]="current.wordLength" [shakeRow]="shakeRow()" />
+    <wg-board [rows]="rows()" [cols]="current.wordLength" [shakeRow]="shakeRow()" [winRow]="winRow()" />
   } @else if (loadError(); as error) {
     <div class="problem">
       <wg-notice tone="error">{{ error }}</wg-notice>
@@ -21,26 +59,40 @@
     <p class="muted" i18n="@@game.loading">Loading the game…</p>
   }
 
+  @if (session() && playing()) {
+    <wg-keyboard
+      [layout]="keyboardLayout"
+      [states]="keyStates()"
+      [disabled]="busy()"
+      (pressed)="press($event)"
+    />
+  }
+
   <p class="visually-hidden" role="status">{{ announcement() }}</p>
 </main>
 
-<footer class="bottom">
+<aside class="side">
   @if (session(); as current) {
-    @if (playing()) {
-      <wg-keyboard
-        [layout]="keyboardLayout"
-        [states]="keyStates()"
-        [disabled]="busy()"
-        (pressed)="press($event)"
-      />
-    } @else {
-      <section class="result">
-        @if (current.status === 'won' && current.score === 1) {
-          <h2 i18n="@@game.wonInOne">Found in 1 guess</h2>
-        } @else if (current.status === 'won') {
-          <h2 i18n="@@game.won">Found in {{ current.score }} guesses</h2>
-        } @else {
-          <h2 i18n="@@game.lost">The word was {{ current.answer }}</h2>
+    @if (finished()) {
+      <section class="card result" [class.lowered]="!sheetOpen()" aria-labelledby="result-title">
+        <button type="button" class="handle" (click)="sheetOpen.set(!sheetOpen())" [attr.aria-expanded]="sheetOpen()">
+          <span aria-hidden="true"></span>
+          @if (sheetOpen()) {
+            <span class="visually-hidden" i18n="@@game.hideResult">Hide the result</span>
+          } @else {
+            <strong i18n="@@game.showResult">See the result</strong>
+          }
+        </button>
+
+        <h2 id="result-title" class="headline">
+          @if (current.status === 'won') {
+            <ng-container i18n="@@game.foundIn">Found in <span class="swipe">{{ current.score }}</span></ng-container>
+          } @else {
+            <ng-container i18n="@@game.wordWas">The word was <span class="swipe">{{ current.answer }}</span></ng-container>
+          }
+        </h2>
+        @if (leaderboard()?.me; as me) {
+          <p class="muted" i18n="@@game.rankLine">Rank {{ me.rank }} of {{ leaderboard()?.players }} today</p>
         }
 
         <!-- Sharing is what most players do next: right under the result, before the numbers. -->
@@ -69,12 +121,25 @@
           <wg-notice>{{ message }}</wg-notice>
         }
 
-        @if (current.mode === 'daily') {
-          <wg-next-word-countdown (due)="load()" />
-        }
-
         @if (badge(); as days) {
           <wg-notice i18n="@@badges.earned">New badge: {{ days }}-day streak!</wg-notice>
+        }
+
+        @if (current.mode === 'daily' && stats(); as playerStats) {
+          <p class="streak-line">
+            <wg-circled class="display">{{ playerStats.currentStreak }}</wg-circled>
+            <span i18n="@@home.daysInARow">days in a row</span>
+          </p>
+        }
+
+        @if (next(); as other) {
+          <a class="next" [routerLink]="['/play', other.slug]">
+            <span>
+              <strong i18n="@@game.nextTitle">Keep going with {{ other.name }}</strong>
+              <small class="muted" i18n="@@game.nextLead">Your next challenge of the day</small>
+            </span>
+            <span class="go" i18n="@@home.play">Play</span>
+          </a>
         }
 
         @if (stats(); as playerStats) {
@@ -87,7 +152,56 @@
         @if (leaderboard(); as ranking) {
           <wg-daily-ranking [leaderboard]="ranking" [signedIn]="auth.user() !== null" />
         }
+
+        @if (current.mode === 'daily') {
+          <wg-next-word-countdown (due)="load()" />
+        }
+      </section>
+    } @else {
+      @if (current.mode === 'daily') {
+        <section class="card stake">
+          <wg-circled class="display">{{ streak() }}</wg-circled>
+          <p i18n="@@game.stake">Find this word and your streak goes to <strong>{{ streak() + 1 }} days</strong>.</p>
+        </section>
+      } @else {
+        <section class="card stake">
+          <p class="muted" i18n="@@game.practiceNote">Practice games count for no streak: play as much as you like.</p>
+        </section>
+      }
+
+      @if (checklist().length) {
+        <section class="card checklist" aria-labelledby="today-title">
+          <h2 id="today-title" class="label" i18n="@@home.today">Today</h2>
+          <ul>
+            @for (game of checklist(); track game.slug) {
+              <li>
+                <a [routerLink]="['/play', game.slug]" [class.current]="game.slug === slug()">
+                  <i [attr.data-status]="game.status"></i>
+                  <span>{{ game.name }}</span>
+                  @switch (game.status) {
+                    @case ('playing') {
+                      <small class="muted" i18n="@@game.todayPlaying">in progress</small>
+                    }
+                    @case (null) {
+                      <small class="muted" i18n="@@game.todayToPlay">to play</small>
+                    }
+                    @default {
+                      <small class="muted" i18n="@@home.done">Done</small>
+                    }
+                  }
+                </a>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      <section class="card sound">
+        <span id="sound-label" i18n="@@settings.sound">Sounds</span>
+        <button type="button" role="switch" aria-labelledby="sound-label" [attr.aria-checked]="sound.enabled()" (click)="sound.toggle()">
+          <span></span>
+        </button>
       </section>
     }
   }
-</footer>
+</aside>
