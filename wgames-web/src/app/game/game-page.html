@@ -2,21 +2,8 @@
   <a class="brand" href="/">WGames</a>
   <span class="muted title">{{ title() }}</span>
 
-  <nav class="languages" aria-label="Language" i18n-aria-label="@@language.label">
-    @for (option of languages; track option) {
-      <button
-        type="button"
-        [attr.lang]="option"
-        [attr.aria-label]="languageNames[option]"
-        [attr.aria-pressed]="option === language"
-        (click)="chooseLanguage(option)"
-      >
-        {{ option.toUpperCase() }}
-      </button>
-    }
-  </nav>
-
-  <!-- Signing out lives in the settings: "Sign out" did not fit on a phone next to the rest. -->
+  <wg-how-to-play />
+  <!-- Language and signing out live in the settings: a phone header has no room for more. -->
   <wg-settings-dialog (signOut)="signOut()" />
 
   @if (!auth.user()) {

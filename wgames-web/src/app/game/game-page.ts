@@ -9,7 +9,7 @@ import {
   untracked,
 } from '@angular/core';
 import type { GameStatsDto, Language, LeaderboardDto, LexiqSessionDto } from '@wgames/shared';
-import { APP_LANGUAGE, chooseLanguage, LANGUAGE_NAMES } from '../core/language';
+import { APP_LANGUAGE } from '../core/language';
 import { Board } from '../ui/board/board';
 import { Button } from '../ui/button/button';
 import { Keyboard, KeyboardKey, KeyboardLayout, keyStatesFrom } from '../ui/keyboard/keyboard';
@@ -21,6 +21,7 @@ import { Auth } from '../core/auth';
 import { GameApi } from './game-api';
 import { DailyRanking } from './daily-ranking';
 import { GameStats } from './game-stats';
+import { HowToPlay } from './how-to-play';
 import { SettingsDialog } from './settings-dialog';
 import { buildRows, keyFromEvent, messageFor, shareText, shareUrl } from './game-view';
 
@@ -28,7 +29,17 @@ const LAYOUTS: Record<Language, KeyboardLayout> = { fr: 'azerty', en: 'qwerty' }
 
 @Component({
   selector: 'wg-game-page',
-  imports: [Board, Button, DailyRanking, GameStats, Keyboard, Notice, RouterLink, SettingsDialog],
+  imports: [
+    Board,
+    Button,
+    DailyRanking,
+    GameStats,
+    HowToPlay,
+    Keyboard,
+    Notice,
+    RouterLink,
+    SettingsDialog,
+  ],
   templateUrl: './game-page.html',
   styleUrl: './game-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,10 +49,7 @@ export class GamePage {
   private readonly api = inject(GameApi);
   protected readonly auth = inject(Auth);
   protected readonly language = inject(APP_LANGUAGE);
-  protected readonly languages = Object.keys(LANGUAGE_NAMES) as Language[];
-  protected readonly languageNames = LANGUAGE_NAMES;
   protected readonly keyboardLayout = LAYOUTS[this.language];
-  protected readonly chooseLanguage = chooseLanguage;
 
   /** From the route, e.g. lexiq-daily-5. */
   readonly slug = input.required<string>();

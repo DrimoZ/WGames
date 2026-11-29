@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, output } from '@angular/core';
+import type { Language } from '@wgames/shared';
 import { Auth } from '../core/auth';
+import { APP_LANGUAGE, chooseLanguage, LANGUAGE_NAMES } from '../core/language';
 import { ThemePreference, ThemeService } from '../core/theme.service';
 import { Button } from '../ui/button/button';
 
@@ -30,6 +32,21 @@ import { Button } from '../ui/button/button';
     <dialog #dialog aria-labelledby="settings-title" (click)="closeOnBackdrop($event, dialog)">
       <div class="panel">
         <h2 id="settings-title" i18n="@@settings.title">Settings</h2>
+
+        <fieldset>
+          <legend i18n="@@language.label">Language</legend>
+          @for (option of languages; track option) {
+            <label [attr.lang]="option">
+              <input
+                type="radio"
+                name="language"
+                [checked]="option === language"
+                (change)="chooseLanguage(option)"
+              />
+              {{ languageNames[option] }}
+            </label>
+          }
+        </fieldset>
 
         <fieldset>
           <legend i18n="@@settings.theme">Theme</legend>
@@ -82,6 +99,10 @@ import { Button } from '../ui/button/button';
 export class SettingsDialog {
   protected readonly theme = inject(ThemeService);
   protected readonly auth = inject(Auth);
+  protected readonly language = inject(APP_LANGUAGE);
+  protected readonly languages = Object.keys(LANGUAGE_NAMES) as Language[];
+  protected readonly languageNames = LANGUAGE_NAMES;
+  protected readonly chooseLanguage = chooseLanguage;
 
   /** The page signs out, it also has to restart the game as a guest. */
   readonly signOut = output<void>();
