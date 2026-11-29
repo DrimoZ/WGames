@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import type {
   TodayDto,
   ArchiveEntryDto,
+  CalendarDayDto,
   GameHistoryEntryDto,
   GameStatsDto,
   Language,
@@ -82,6 +83,13 @@ export class GameApi {
         params: { language },
         withCredentials: true,
       }),
+    );
+  }
+
+  /** The signed in player's words of the day in a month (YYYY-MM). */
+  calendar(language: Language, month: string): Promise<CalendarDayDto[]> {
+    return send(
+      this.http.get<ReturnDto<CalendarDayDto[]>>(apiUrl('/users/me/calendar'), { params: { language, month } }),
     );
   }
 

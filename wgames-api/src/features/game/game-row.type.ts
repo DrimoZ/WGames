@@ -1,4 +1,4 @@
-import type { GameEngine, GameSessionStatus, GameStatus, Language } from "@wgames/shared";
+import type { GameEngine, GameSessionStatus, GameStatus, Language, LetterResult } from "@wgames/shared";
 
 export type GameRow = {
     id: string;
@@ -51,5 +51,6 @@ export type HistoryRow = {
     score: number | null;
     puzzle_number: number | null;
     answer: string;
+    guesses: { result: LetterResult[] }[] | null;
     ended_at: Date;
 };

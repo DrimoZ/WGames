@@ -1,5 +1,6 @@
 import type { GameSessionStatus } from "./game.type.js";
 import type { Language } from "./language.type.js";
+import type { LetterResult } from "./lexiq/letter-result.type.js";
 
 /** One finished game in a player's history. */
 export type GameHistoryEntryDto = {
@@ -12,5 +13,7 @@ export type GameHistoryEntryDto = {
     /** Daily games only. */
     puzzleNumber: number | null;
     answer: string;
+    /** The marks of each guess, to draw the grid. */
+    marks: LetterResult[][];
     endedAt: string;
 };

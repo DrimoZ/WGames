@@ -209,11 +209,31 @@ class GameRepository {
         return result.rows;
     }
 
+    /** The player's sessions of the daily games between two days (YYYY-MM-DD), in one language. */
+    public async findCalendar(
+        userId: string,
+        language: Language,
+        fromKey: string,
+        toKey: string,
+    ): Promise<{ date_key: string; slug: string; status: GameSessionStatus; score: number | null }[]> {
+        const result = await databaseService.query<{ date_key: string; slug: string; status: GameSessionStatus; score: number | null }>(
+            `SELECT s.date_key, g.slug, s.status, s.score
+             FROM game_sessions s
+             JOIN games g ON g.id = s.game_id
+             WHERE s.user_id = $1 AND s.language = $2 AND g.config->>'mode' = 'daily'
+               AND s.date_key BETWEEN $3 AND $4
+             ORDER BY s.date_key, g.sort_order`,
+            [userId, language, fromKey, toKey],
+        );
+        return result.rows;
+    }
+
     /** A player's last finished games, every game and language, newest first. */
     public async findHistory(userId: string, limit: number): Promise<HistoryRow[]> {
         const result = await databaseService.query<HistoryRow>(
             `SELECT s.id, g.slug, s.language, s.status, s.score, s.ended_at,
                     s.state->>'answer' AS answer,
+                    s.state->'guesses' AS guesses,
                     (s.state->>'puzzleNumber')::int AS puzzle_number
              FROM game_sessions s
              JOIN games g ON g.id = s.game_id

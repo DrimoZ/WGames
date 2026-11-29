@@ -402,6 +402,7 @@ describe("history", () => {
             ["lexiq-free-5", "abandoned", null],
         ]);
         assert.equal(history[0].answer, answer);
+        assert.deepEqual(history[0].marks, [Array(5).fill("correct")]);
         assert.equal(history[0].puzzleNumber, daily.puzzleNumber);
         assert.equal(history[1].puzzleNumber, null);
 
@@ -412,6 +413,27 @@ describe("history", () => {
         const guest = new Player();
         await guest.start("lexiq-free-5");
         assert.equal((await guest.call("GET", "/users/me/games")).status, 401);
+        assert.equal((await guest.call("GET", "/users/me/calendar?language=fr")).status, 401);
+    });
+
+    it("puts the words of the day in the month's calendar", async () => {
+        const player = new Player();
+        const register = await player.call("POST", "/auth/register", {
+            email: uniqueEmail("calendar"),
+            password: "Correct-Horse-9",
+            displayName: "Calendar E2E",
+        });
+        player.token = register.body.data.accessToken;
+        const daily = (await player.start("lexiq-daily-5")).body.data;
+        await player.guess(daily.id, await answerOf(daily.id));
+        await player.start("lexiq-free-5");
+
+        const days = (await player.call("GET", "/users/me/calendar?language=fr")).body.data;
+        assert.deepEqual(days.map((day: any) => [day.dateKey, day.slug, day.status, day.score]), [
+            [daily.dateKey, "lexiq-daily-5", "won", 1],
+        ]);
+        assert.deepEqual((await player.call("GET", "/users/me/calendar?language=en")).body.data, []);
+        assert.equal(errorCode(await player.call("GET", "/users/me/calendar?language=fr&month=2026-13")), "INVALID_MONTH");
     });
 });
 
