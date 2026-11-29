@@ -15,7 +15,10 @@ import { Button } from '../ui/button/button';
 import { Keyboard, KeyboardKey, KeyboardLayout, keyStatesFrom } from '../ui/keyboard/keyboard';
 import { Notice } from '../ui/notice/notice';
 import { tileStateLabel } from '../ui/tile/tile';
-import { GameApi, GameApiError } from './game-api';
+import { RouterLink } from '@angular/router';
+import { ApiError } from '../core/api';
+import { Auth } from '../core/auth';
+import { GameApi } from './game-api';
 import { GameStats } from './game-stats';
 import { buildRows, keyFromEvent, messageFor, shareText } from './game-view';
 
@@ -23,7 +26,7 @@ const LAYOUTS: Record<Language, KeyboardLayout> = { fr: 'azerty', en: 'qwerty' }
 
 @Component({
   selector: 'wg-game-page',
-  imports: [Board, Button, GameStats, Keyboard, Notice],
+  imports: [Board, Button, GameStats, Keyboard, Notice, RouterLink],
   templateUrl: './game-page.html',
   styleUrl: './game-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,6 +34,7 @@ const LAYOUTS: Record<Language, KeyboardLayout> = { fr: 'azerty', en: 'qwerty' }
 })
 export class GamePage {
   private readonly api = inject(GameApi);
+  protected readonly auth = inject(Auth);
   protected readonly language = inject(APP_LANGUAGE);
   protected readonly languages = Object.keys(LANGUAGE_NAMES) as Language[];
   protected readonly languageNames = LANGUAGE_NAMES;
@@ -126,6 +130,12 @@ export class GamePage {
     this.press(key);
   }
 
+  /** The game on screen belonged to the account: the next one is played as a guest. */
+  protected async signOut(): Promise<void> {
+    await this.auth.logout();
+    await this.load();
+  }
+
   /** Share sheet on phones, clipboard elsewhere: a desktop share dialog is rarely what people want. */
   protected async share(session: LexiqSessionDto): Promise<void> {
     const text = shareText(session, location.origin);
@@ -157,7 +167,7 @@ export class GamePage {
       this.session.set(next);
       this.announce(next);
     } catch (error) {
-      if (error instanceof GameApiError && error.code === 'SESSION_CHANGED') {
+      if (error instanceof ApiError && error.code === 'SESSION_CHANGED') {
         this.typed.set('');
         this.session.set(await this.api.get(session.id).catch(() => session));
       }

@@ -1,0 +1,66 @@
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { Auth } from '../core/auth';
+import { Button } from '../ui/button/button';
+import { Notice } from '../ui/notice/notice';
+import { accountMessage } from './account-error';
+
+@Component({
+  selector: 'wg-login-page',
+  imports: [Button, Notice, RouterLink],
+  template: `
+    <a class="brand" routerLink="/">WGames</a>
+    <h1 i18n="@@login.title">Sign in</h1>
+    <p class="lead" i18n="@@login.lead">Find your stats and streaks on every device.</p>
+
+    <form (submit)="submit($event)">
+      <label>
+        <span i18n="@@account.email">Email</span>
+        <input name="email" type="email" autocomplete="email" required />
+      </label>
+      <label>
+        <span i18n="@@account.password">Password</span>
+        <input name="password" type="password" autocomplete="current-password" required />
+      </label>
+
+      @if (error(); as message) {
+        <wg-notice tone="error">{{ message }}</wg-notice>
+      }
+
+      <button wgButton variant="primary" type="submit" [disabled]="busy()" i18n="@@login.submit">
+        Sign in
+      </button>
+    </form>
+
+    <p>
+      <span i18n="@@login.noAccount">No account yet?</span>
+      {{ ' ' }}
+      <a routerLink="/register" i18n="@@login.register">Create one</a>
+    </p>
+  `,
+  styleUrl: './account-page.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class LoginPage {
+  private readonly auth = inject(Auth);
+  private readonly router = inject(Router);
+
+  protected readonly busy = signal(false);
+  protected readonly error = signal<string | null>(null);
+
+  protected async submit(event: SubmitEvent): Promise<void> {
+    event.preventDefault();
+    const form = new FormData(event.target as HTMLFormElement);
+
+    this.busy.set(true);
+    this.error.set(null);
+    try {
+      await this.auth.login(String(form.get('email')), String(form.get('password')));
+      await this.router.navigateByUrl('/');
+    } catch (error) {
+      this.error.set(accountMessage(error));
+    } finally {
+      this.busy.set(false);
+    }
+  }
+}

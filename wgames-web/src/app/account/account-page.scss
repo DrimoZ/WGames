@@ -1,0 +1,64 @@
+// Shared by the sign in and create account pages.
+:host {
+  display: block;
+  max-inline-size: 26rem;
+  margin-inline: auto;
+  padding: var(--space-6) var(--page-gutter) var(--space-8);
+}
+
+.brand {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+h1 {
+  margin-block: var(--space-6) var(--space-2);
+}
+
+.lead {
+  color: var(--color-text-muted);
+}
+
+form {
+  display: grid;
+  gap: var(--space-4);
+  margin-block: var(--space-6);
+}
+
+label {
+  display: grid;
+  gap: var(--space-1);
+  font-weight: 700;
+}
+
+input {
+  min-block-size: var(--control-height);
+  padding-inline: var(--space-3);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 400;
+
+  &:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+button {
+  justify-self: start;
+}
+
+a {
+  color: var(--color-link);
+}

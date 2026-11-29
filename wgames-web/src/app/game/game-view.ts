@@ -1,7 +1,7 @@
 import type { LetterResult, LexiqSessionDto } from '@wgames/shared';
 import type { BoardTile } from '../ui/board/board';
 import type { KeyboardKey } from '../ui/keyboard/keyboard';
-import { GameApiError } from './game-api';
+import { ApiError } from '../core/api';
 
 /** Played rows, then the row being typed, then empty rows up to the last attempt. */
 export function buildRows(session: LexiqSessionDto, typed: string): BoardTile[][] {
@@ -47,7 +47,7 @@ export function keyFromEvent(event: Pick<KeyboardEvent, 'key'>): KeyboardKey | n
 }
 
 export function messageFor(error: unknown): string {
-  const { code, details } = error instanceof GameApiError ? error : new GameApiError('UNKNOWN');
+  const { code, details } = error instanceof ApiError ? error : new ApiError('UNKNOWN');
 
   const letter = details['letter'];
 

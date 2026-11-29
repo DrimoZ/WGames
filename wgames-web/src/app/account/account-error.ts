@@ -1,0 +1,24 @@
+import { ApiError } from '../core/api';
+
+/** What to tell the player when signing in or creating an account fails. */
+export function accountMessage(error: unknown): string {
+  switch (error instanceof ApiError ? error.code : 'UNKNOWN') {
+    case 'INVALID_CREDENTIALS':
+      return $localize`:@@account.invalidCredentials:Wrong email or password`;
+    case 'CONFLICT':
+      return $localize`:@@account.emailTaken:An account already uses this email. Sign in instead`;
+    case 'INVALID_EMAIL':
+      return $localize`:@@account.invalidEmail:This email address doesn't look right`;
+    case 'INVALID_DISPLAY_NAME':
+      return $localize`:@@account.invalidName:Your name needs 2 to 80 characters`;
+    case 'PASSWORD_POLICY_LENGTH':
+    case 'PASSWORD_POLICY_COMPLEXITY':
+      return $localize`:@@account.weakPassword:Use at least 12 characters with a lowercase letter, an uppercase letter and a digit`;
+    case 'RATE_LIMITED':
+      return $localize`:@@error.rateLimited:Slow down a little, then try again`;
+    case 'NETWORK':
+      return $localize`:@@error.network:Can't reach the server. Check your connection and try again`;
+    default:
+      return $localize`:@@error.unknown:Something went wrong, try again`;
+  }
+}

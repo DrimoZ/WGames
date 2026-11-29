@@ -15,6 +15,20 @@
       </button>
     }
   </nav>
+
+  @if (auth.user(); as user) {
+    <button
+      class="account"
+      type="button"
+      (click)="signOut()"
+      [title]="user.displayName"
+      i18n="@@account.signOut"
+    >
+      Sign out
+    </button>
+  } @else {
+    <a class="account" routerLink="/login" i18n="@@account.signIn">Sign in</a>
+  }
 </header>
 
 <main class="play">
