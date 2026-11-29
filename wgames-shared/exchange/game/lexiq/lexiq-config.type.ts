@@ -1,13 +1,13 @@
-export type WordleMode = "daily" | "free" | "hardcore";
+export type LexiqMode = "daily" | "free" | "hardcore";
 
-export type WordleConfig = {
+export type LexiqConfig = {
     wordLength: number;
     maxAttempts: number;
-    mode: WordleMode;
+    mode: LexiqMode;
     allowReplay: boolean;
 };
 
-export function isWordleConfig(value: unknown): value is WordleConfig {
+export function isLexiqConfig(value: unknown): value is LexiqConfig {
     if (typeof value !== "object" || value === null) return false;
     const v = value as Record<string, unknown>;
     return (

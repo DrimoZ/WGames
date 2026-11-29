@@ -22,7 +22,7 @@ try {
 
         const upserted = await databaseService.query(
             `INSERT INTO words (word, length, game_type, is_playable, language)
-             SELECT w, char_length(w), 'wordle', a IS NOT NULL, $3
+             SELECT w, char_length(w), 'lexiq', a IS NOT NULL, $3
              FROM unnest($1::text[]) AS w
              LEFT JOIN unnest($2::text[]) AS a ON a = w
              ON CONFLICT (word, game_type, language) DO UPDATE
@@ -34,7 +34,7 @@ try {
         // Rows are never deleted: a word dropped from the lists may still be referenced by past games.
         const retired = await databaseService.query(
             `UPDATE words SET is_playable = false
-             WHERE language = $1 AND game_type = 'wordle' AND is_playable AND NOT (word = ANY($2::text[]))`,
+             WHERE language = $1 AND game_type = 'lexiq' AND is_playable AND NOT (word = ANY($2::text[]))`,
             [language, answers],
         );
 

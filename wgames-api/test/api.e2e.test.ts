@@ -144,7 +144,7 @@ describe("guests", () => {
 
     it("keeps a guest's games when they register", async () => {
         const guest = new Player();
-        const started = await guest.start("wordle-free-5");
+        const started = await guest.start("lexiq-free-5");
         assert.ok(guest.cookie("gid"));
         const sessionId = started.body.data.id;
 
@@ -170,7 +170,7 @@ describe("daily game", () => {
     let wrong = "";
 
     it("starts with a guest cookie, a grid number and a hidden answer", async () => {
-        const reply = await player.start("wordle-daily-5");
+        const reply = await player.start("lexiq-daily-5");
         assert.equal(reply.status, 200);
         assert.ok(player.cookie("gid"));
         const session = reply.body.data;
@@ -183,7 +183,7 @@ describe("daily game", () => {
     });
 
     it("resumes the same session", async () => {
-        assert.equal((await player.start("wordle-daily-5")).body.data.id, sessionId);
+        assert.equal((await player.start("lexiq-daily-5")).body.data.id, sessionId);
         assert.equal((await player.call("GET", `/sessions/${sessionId}`)).body.data.id, sessionId);
     });
 
@@ -216,14 +216,14 @@ describe("daily game", () => {
 
     it("cannot be played again the same day", async () => {
         assert.equal(errorCode(await player.guess(sessionId, wrong)), "SESSION_FINISHED");
-        const again = await player.start("wordle-daily-5");
+        const again = await player.start("lexiq-daily-5");
         assert.equal(again.body.data.id, sessionId);
         assert.equal(again.body.data.status, "won");
     });
 
     it("is hidden from other players", async () => {
         const other = new Player();
-        await other.start("wordle-free-5");
+        await other.start("lexiq-free-5");
         const reply = await other.call("GET", `/sessions/${sessionId}`);
         assert.equal(reply.status, 403);
         assert.equal(errorCode(reply), "SESSION_ACCESS_DENIED");
@@ -234,21 +234,21 @@ describe("free and hard games", () => {
     const player = new Player();
 
     it("resumes the unfinished game, gives up, then deals a new word", async () => {
-        const first = (await player.start("wordle-free-5")).body.data;
+        const first = (await player.start("lexiq-free-5")).body.data;
         assert.equal(first.dateKey, null);
         assert.equal(first.puzzleNumber, null);
-        assert.equal((await player.start("wordle-free-5")).body.data.id, first.id);
+        assert.equal((await player.start("lexiq-free-5")).body.data.id, first.id);
 
         const abandoned = await player.call("POST", `/sessions/${first.id}/abandon`);
         assert.equal(abandoned.body.data.status, "abandoned");
         assert.equal(typeof abandoned.body.data.answer, "string");
         assert.equal(errorCode(await player.call("POST", `/sessions/${first.id}/abandon`)), "SESSION_FINISHED");
 
-        assert.notEqual((await player.start("wordle-free-5")).body.data.id, first.id);
+        assert.notEqual((await player.start("lexiq-free-5")).body.data.id, first.id);
     });
 
     it("loses after the last attempt and reveals the answer", async () => {
-        const session = (await player.start("wordle-free-5")).body.data;
+        const session = (await player.start("lexiq-free-5")).body.data;
         const answer = await answerOf(session.id);
         let reply: Reply | undefined;
         for (const word of await wrongWords(answer, "fr", session.maxAttempts)) reply = await player.guess(session.id, word);
@@ -259,7 +259,7 @@ describe("free and hard games", () => {
     });
 
     it("hard mode keeps found letters in place", async () => {
-        const session = (await player.start("wordle-hardcore-5")).body.data;
+        const session = (await player.start("lexiq-hardcore-5")).body.data;
         const answer = await answerOf(session.id);
         const first = answer[0]!;
         const [sameStart] = await wrongWords(answer, "fr", 1, `AND word LIKE '${first}%'`);
@@ -277,13 +277,13 @@ describe("languages", () => {
     const player = new Player();
 
     it("requires a supported language", async () => {
-        assert.equal(errorCode(await player.call("POST", "/games/wordle-free-5/sessions", {})), "UNSUPPORTED_LANGUAGE");
-        assert.equal(errorCode(await player.start("wordle-free-5", "de")), "UNSUPPORTED_LANGUAGE");
+        assert.equal(errorCode(await player.call("POST", "/games/lexiq-free-5/sessions", {})), "UNSUPPORTED_LANGUAGE");
+        assert.equal(errorCode(await player.start("lexiq-free-5", "de")), "UNSUPPORTED_LANGUAGE");
     });
 
     it("plays the English word of the day as its own game, with English words only", async () => {
-        const french = (await player.start("wordle-daily-5", "fr")).body.data;
-        const english = (await player.start("wordle-daily-5", "en")).body.data;
+        const french = (await player.start("lexiq-daily-5", "fr")).body.data;
+        const english = (await player.start("lexiq-daily-5", "en")).body.data;
         assert.notEqual(english.id, french.id);
         assert.equal(english.language, "en");
 
@@ -294,7 +294,7 @@ describe("languages", () => {
         assert.equal(errorCode(await player.guess(english.id, rows[0]!.word)), "UNKNOWN_WORD");
         assert.equal((await player.guess(english.id, answer)).body.data.status, "won");
 
-        assert.equal((await player.start("wordle-daily-5", "fr")).body.data.id, french.id);
+        assert.equal((await player.start("lexiq-daily-5", "fr")).body.data.id, french.id);
     });
 });
 
@@ -302,7 +302,7 @@ describe("bad input", () => {
     const player = new Player();
 
     it("answers 404, not 500, to a malformed id or an unknown game", async () => {
-        await player.start("wordle-free-5");
+        await player.start("lexiq-free-5");
         assert.equal((await player.call("GET", "/sessions/not-a-uuid")).status, 404);
         assert.equal((await player.start("nope")).status, 404);
     });
@@ -312,7 +312,7 @@ describe("bad input", () => {
 describe("rate limit", () => {
     it("stops guesses from one IP before 60 a minute", async () => {
         const player = new Player();
-        const session = (await player.start("wordle-free-7")).body.data;
+        const session = (await player.start("lexiq-free-7")).body.data;
         const statuses: number[] = [];
         for (let i = 0; i < 60 && !statuses.includes(429); i++) {
             statuses.push((await player.guess(session.id, "zzzzzzz")).status);

@@ -1,5 +1,5 @@
 $kind: http-request
-name: Submit Wordle Guess
+name: Submit Lexiq Guess
 method: POST
 url: '{{baseUrl}}/api/v1/games/{{gameId}}/guess'
 order: 1400

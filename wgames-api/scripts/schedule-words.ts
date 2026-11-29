@@ -1,4 +1,4 @@
-import { dailyWordRepository } from "../src/features/game/wordle/daily-word.repository";
+import { dailyWordRepository } from "../src/features/game/lexiq/daily-word.repository";
 import { parisDateKey } from "../src/features/game/paris-date.function";
 import { databaseService } from "../src/system/database/database.service";
 

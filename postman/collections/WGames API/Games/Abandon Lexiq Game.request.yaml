@@ -1,5 +1,5 @@
 $kind: http-request
-name: Abandon Wordle Game
+name: Abandon Lexiq Game
 method: POST
 url: '{{baseUrl}}/api/v1/games/{{gameId}}/abandon'
 order: 1500

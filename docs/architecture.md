@@ -6,14 +6,14 @@
 
 ## 1. What we are building
 
-This is not just "a Wordle clone". It is a **mini-games platform** and Wordle is its first game. The architecture should reflect that from the start.
+This is not just "a word game". It is a **mini-games platform** and Lexiq is its first game. The architecture should reflect that from the start.
 
 ```
 ┌─────────────────────────────────────────────────────────┐
 │                  MINI-GAMES PLATFORM                    │
 │                                                         │
 │  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌────────┐  │
-│  │  Wordle  │  │ Future #2│  │ Future #3│  │  ...   │  │
+│  │  Lexiq   │  │ Future #2│  │ Future #3│  │  ...   │  │
 │  └──────────┘  └──────────┘  └──────────┘  └────────┘  │
 │                                                         │
 │  ┌─────────────────────────────────────────────────────┐ │
@@ -80,7 +80,7 @@ Deploy      : Docker · Railway / Render / VPS depending on budget
 │       │   ├── game.ts            # Domain types (GameState, LetterState...)
 │       │   └── player.ts          # Player and stats types
 │       └── schemas/
-│           └── wordle.ts          # Zod schemas (validated on both sides)
+│           └── lexiq.ts          # Zod schemas (validated on both sides)
 │
 ├── apps/
 │   ├── api/                       # Backend
@@ -98,11 +98,11 @@ Deploy      : Docker · Railway / Render / VPS depending on budget
 │   │   │   │   ├── game.router.ts      # Common routes /games/:gameId/...
 │   │   │   │   └── game.registry.ts    # Registers the available games
 │   │   │   │
-│   │   │   ├── wordle/            # Wordle module (first game)
-│   │   │   │   ├── wordle.engine.ts    # Pure algorithm (evaluateGuess, etc.)
-│   │   │   │   ├── wordle.service.ts   # Business logic (startGame, submitGuess...)
-│   │   │   │   ├── wordle.router.ts    # Wordle-specific routes
-│   │   │   │   ├── wordle.repository.ts # DB access (sessions, stats)
+│   │   │   ├── lexiq/            # Lexiq module (first game)
+│   │   │   │   ├── lexiq.engine.ts    # Pure algorithm (evaluateGuess, etc.)
+│   │   │   │   ├── lexiq.service.ts   # Business logic (startGame, submitGuess...)
+│   │   │   │   ├── lexiq.router.ts    # Lexiq-specific routes
+│   │   │   │   ├── lexiq.repository.ts # DB access (sessions, stats)
 │   │   │   │   └── words/
 │   │   │   │       ├── playable.ts     # ~2000 playable words
 │   │   │   │       └── accepted.ts     # ~10000 accepted words
@@ -118,7 +118,7 @@ Deploy      : Docker · Railway / Render / VPS depending on budget
 │       └── src/
 │           ├── api/               # API call layer (one function per endpoint)
 │           ├── games/
-│           │   └── wordle/        # Wordle UI only
+│           │   └── lexiq/        # Lexiq UI only
 │           └── shared/            # UI components shared between games
 │
 └── docs/
@@ -134,7 +134,7 @@ Every future mini-game must implement this interface. This contract is what make
 
 export interface IGameSession {
   sessionId: string;
-  gameId: string;         // 'wordle', 'future-game-2', etc.
+  gameId: string;         // 'lexiq', 'future-game-2', etc.
   playerId: string;
   status: 'playing' | 'won' | 'lost' | 'abandoned';
   startedAt: Date;
@@ -156,7 +156,7 @@ export interface IGame {
   // Start or resume a session
   startSession(playerId: string, options?: Record<string, unknown>): Promise<IGameSession>;
 
-  // Play a move (generic: for Wordle it means submitting a word)
+  // Play a move (generic: for Lexiq it means submitting a word)
   submitAction(sessionId: string, action: unknown): Promise<IGameSession>;
 
   // Get the current state (no cheating: the target word is not exposed)
@@ -191,25 +191,25 @@ GET    /api/v1/players/me/stats/:gameId       # Stats for one game
 GET    /api/v1/players/me/sessions?gameId=... # Game history
 ```
 
-### 4.2 Wordle endpoints
+### 4.2 Lexiq endpoints
 
 ```
 # Start or get today's game
-POST   /api/v1/games/wordle/sessions/today
+POST   /api/v1/games/lexiq/sessions/today
 → Idempotent: if a session already exists for this player today, it is returned
 
 # Get an in-progress session
-GET    /api/v1/games/wordle/sessions/:sessionId
+GET    /api/v1/games/lexiq/sessions/:sessionId
 
 # Submit a word
-POST   /api/v1/games/wordle/sessions/:sessionId/guesses
+POST   /api/v1/games/lexiq/sessions/:sessionId/guesses
 body : { guess: "CRANE" }
 
 # Share the result (generates the emoji text)
-GET    /api/v1/games/wordle/sessions/:sessionId/share
+GET    /api/v1/games/lexiq/sessions/:sessionId/share
 
 # Today's leaderboard
-GET    /api/v1/games/wordle/leaderboard/today
+GET    /api/v1/games/lexiq/leaderboard/today
 ```
 
 ### 4.3 API response shape
@@ -234,15 +234,15 @@ interface ApiError {
 
 ```typescript
 // What the API returns after POST /guesses
-interface WordleGuessResponse {
+interface LexiqGuessResponse {
   guess: string;
   feedback: LetterFeedback[];   // array of 5 items
-  board: WordleRow[];           // full grid state (without the target word)
+  board: LexiqRow[];           // full grid state (without the target word)
   attemptsLeft: number;
   gameStatus: 'playing' | 'won' | 'lost';
   // When the game is over:
   solution?: string;            // only revealed once the game is over
-  stats?: WordlePlayerStats;    // returned right away at the end
+  stats?: LexiqPlayerStats;    // returned right away at the end
 }
 
 type LetterFeedback = {
@@ -271,7 +271,7 @@ model Player {
 }
 
 model Game {
-  id          String        @id  // 'wordle', 'game2', etc.
+  id          String        @id  // 'lexiq', 'game2', etc.
   displayName String
   isActive    Boolean       @default(true)
   sessions    GameSession[]
@@ -284,7 +284,7 @@ model GameSession {
   gameId     String
   playerId   String
   status     String    @default("playing") // playing | won | lost | abandoned
-  state      Json      // full game-specific state (Wordle board, etc.)
+  state      Json      // full game-specific state (Lexiq board, etc.)
   startedAt  DateTime  @default(now())
   endedAt    DateTime?
   dateKey    String?   // for daily games: "2024-03-15"
@@ -308,7 +308,7 @@ model PlayerGameStats {
   lastPlayedDate      String?
   // game-specific data stored as JSON
   extraStats          Json    @default("{}")
-  // For Wordle: { guessDistribution: { "1": 0, "2": 5, ... } }
+  // For Lexiq: { guessDistribution: { "1": 0, "2": 5, ... } }
 
   player              Player  @relation(fields: [playerId], references: [id])
   game                Game    @relation(fields: [gameId], references: [id])
@@ -327,13 +327,13 @@ model RefreshToken {
 
 ---
 
-## 6. Wordle logic in the API
+## 6. Lexiq logic in the API
 
 ### 6.1 State stored in the DB (`state` JSON field)
 
 ```typescript
-// What is stored in GameSession.state for Wordle
-interface WordleSessionState {
+// What is stored in GameSession.state for Lexiq
+interface LexiqSessionState {
   targetWord: string;         // kept on the server, never sent to the front end during the game
   guesses: {
     word: string;
@@ -365,7 +365,7 @@ Client                        API
   │                         8. Work out gameStatus (won/lost/playing)
   │                         9. Persist to the DB + invalidate the Redis cache
   │                        10. If the game is over: update PlayerGameStats
-  │                        11. Build and return WordleGuessResponse
+  │                        11. Build and return LexiqGuessResponse
   │                            (without targetWord while playing, with it once over)
   │◄──────────────────────────────│
   │  200 { feedback, board, ... }
@@ -374,12 +374,12 @@ Client                        API
 ### 6.3 Word of the day on the server
 
 ```typescript
-// wordle.service.ts
+// lexiq.service.ts
 
-class WordleService {
+class LexiqService {
   async getDailyWord(dateKey: string): Promise<string> {
     // 1. Check the Redis cache (TTL until midnight)
-    const cached = await redis.get(`wordle:daily:${dateKey}`);
+    const cached = await redis.get(`lexiq:daily:${dateKey}`);
     if (cached) return cached;
 
     // 2. Compute from the deterministic index
@@ -390,7 +390,7 @@ class WordleService {
 
     // 3. Cache until midnight
     const secondsUntilMidnight = this.getSecondsUntilMidnight();
-    await redis.setEx(`wordle:daily:${dateKey}`, secondsUntilMidnight, word);
+    await redis.setEx(`lexiq:daily:${dateKey}`, secondsUntilMidnight, word);
 
     return word;
   }
@@ -412,21 +412,21 @@ The front end only receives:
 ### 7.2 Front-end API layer, in one place
 
 ```typescript
-// apps/web/src/api/wordle.api.ts
+// apps/web/src/api/lexiq.api.ts
 // All communication with the API goes through these functions
 
-import type { ApiResponse, WordleGuessResponse, WordleSession } from '@platform/shared';
+import type { ApiResponse, LexiqGuessResponse, LexiqSession } from '@platform/shared';
 
-const BASE = '/api/v1/games/wordle';
+const BASE = '/api/v1/games/lexiq';
 
-export const wordleApi = {
-  startOrGetTodaySession: (): Promise<ApiResponse<WordleSession>> =>
+export const lexiqApi = {
+  startOrGetTodaySession: (): Promise<ApiResponse<LexiqSession>> =>
     post(`${BASE}/sessions/today`),
 
-  getSession: (sessionId: string): Promise<ApiResponse<WordleSession>> =>
+  getSession: (sessionId: string): Promise<ApiResponse<LexiqSession>> =>
     get(`${BASE}/sessions/${sessionId}`),
 
-  submitGuess: (sessionId: string, guess: string): Promise<ApiResponse<WordleGuessResponse>> =>
+  submitGuess: (sessionId: string, guess: string): Promise<ApiResponse<LexiqGuessResponse>> =>
     post(`${BASE}/sessions/${sessionId}/guesses`, { guess }),
 
   getShareText: (sessionId: string): Promise<ApiResponse<{ text: string }>> =>
@@ -437,12 +437,12 @@ export const wordleApi = {
 ### 7.3 Minimal front-end state
 
 ```typescript
-// apps/web/src/games/wordle/store/wordle.store.ts
+// apps/web/src/games/lexiq/store/lexiq.store.ts
 // The store only mirrors what the API returns
 
-interface WordleFrontState {
+interface LexiqFrontState {
   sessionId: string | null;
-  board: WordleRow[];           // from the API
+  board: LexiqRow[];           // from the API
   keyboardState: Record<string, LetterState>; // from the API
   gameStatus: 'idle' | 'loading' | 'playing' | 'won' | 'lost';
   attemptsLeft: number;
@@ -497,11 +497,11 @@ No changes to the existing code of other games or of the core. This is the Open/
 - [ ] Redis setup
 - [ ] `IGame` structure + registry
 
-### Phase 1: Wordle MVP (3–4 days)
-- [ ] `wordle.engine.ts` with unit tests (the pure algorithm)
-- [ ] `wordle.service.ts` (startSession, submitGuess, getSession)
-- [ ] `wordle.repository.ts` (sessions + stats CRUD)
-- [ ] Wordle REST endpoints
+### Phase 1: Lexiq MVP (3–4 days)
+- [ ] `lexiq.engine.ts` with unit tests (the pure algorithm)
+- [ ] `lexiq.service.ts` (startSession, submitGuess, getSession)
+- [ ] `lexiq.repository.ts` (sessions + stats CRUD)
+- [ ] Lexiq REST endpoints
 - [ ] Front end: grid + keyboard + API calls
 
 ### Phase 2: polish (2–3 days)

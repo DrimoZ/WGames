@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { evaluateGuess, findHardModeViolation, normalizeWord } from "./wordle-engine";
+import { evaluateGuess, findHardModeViolation, normalizeWord } from "./lexiq-engine";
 
 describe("normalizeWord", () => {
     it("uppercases, trims and strips accents", () => {

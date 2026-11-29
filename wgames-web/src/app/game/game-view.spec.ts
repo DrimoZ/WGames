@@ -1,8 +1,8 @@
-import type { WordleSessionDto } from '@wgames/shared';
+import type { LexiqSessionDto } from '@wgames/shared';
 import { GameApiError } from './game-api';
 import { buildRows, keyFromEvent, messageFor } from './game-view';
 
-function session(overrides: Partial<WordleSessionDto>): WordleSessionDto {
+function session(overrides: Partial<LexiqSessionDto>): LexiqSessionDto {
   return {
     id: 's1',
     gameId: 'g1',

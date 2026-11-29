@@ -10,7 +10,7 @@ import { notFoundHandler } from "./middleware/not-found.middleware";
 import { globalErrorHandler } from "./middleware/global-error.middleware";
 import { heartbeatService } from "../system/heartbeat/heartbeat.service";
 import { refreshTokenRepository } from "../features/user/auth/refresh-token.repository";
-import { dailyWordRepository } from "../features/game/wordle/daily-word.repository";
+import { dailyWordRepository } from "../features/game/lexiq/daily-word.repository";
 import { parisDateKey } from "../features/game/paris-date.function";
 
 const GRACEFUL_SHUTDOWN_TIMEOUT_MS = 8_000;

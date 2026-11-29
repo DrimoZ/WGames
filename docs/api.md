@@ -607,7 +607,7 @@ The words follow the language: an English game only accepts and picks English wo
 { "language": "fr" }
 ```
 
-**Response** `200`, a `WordleSessionDto`.
+**Response** `200`, a `LexiqSessionDto`.
 
 | Code | Error | Case |
 |---|---|---|
@@ -624,7 +624,7 @@ The words follow the language: an English game only accepts and picks English wo
 
 ### GET `/api/v1/sessions/:id`
 
-**Response** `200`, a `WordleSessionDto`.
+**Response** `200`, a `LexiqSessionDto`.
 
 ---
 
@@ -638,7 +638,7 @@ The words follow the language: an English game only accepts and picks English wo
 
 Case and accents do not matter: `"Élève"` is read as `ELEVE`.
 
-**Response** `200`, the updated `WordleSessionDto`. The session ends as `won` (score = number of guesses) or `lost` after the last attempt.
+**Response** `200`, the updated `LexiqSessionDto`. The session ends as `won` (score = number of guesses) or `lost` after the last attempt.
 
 | Code | Error | Case |
 |---|---|---|
@@ -654,7 +654,7 @@ Case and accents do not matter: `"Élève"` is read as `ELEVE`.
 
 ### POST `/api/v1/sessions/:id/abandon`
 
-Gives up. **Response** `200`, the final `WordleSessionDto` with the answer. `400 SESSION_FINISHED` if it was already over.
+Gives up. **Response** `200`, the final `LexiqSessionDto` with the answer. `400 SESSION_FINISHED` if it was already over.
 
 ---
 
@@ -665,17 +665,17 @@ Gives up. **Response** `200`, the final `WordleSessionDto` with the answer. `400
 ```typescript
 {
   id: string;
-  slug: string;              // "wordle-daily-5"
+  slug: string;              // "lexiq-daily-5"
   displayName: string;
   description: string | null;
-  engine: "wordle";
+  engine: "lexiq";
   status: "active" | "inactive" | "maintenance";
   config: { wordLength: number; maxAttempts: number; mode: "daily" | "free" | "hardcore"; allowReplay: boolean };
   sortOrder: number;
 }
 ```
 
-### WordleSessionDto
+### LexiqSessionDto
 
 ```typescript
 {

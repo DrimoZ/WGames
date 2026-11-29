@@ -1,24 +1,24 @@
-import type { EvaluatedGuess, GameSessionStatus, Language, WordleConfig, WordleSessionDto } from "@wgames/shared";
-import { AppError, isWordleConfig } from "@wgames/shared";
+import type { EvaluatedGuess, GameSessionStatus, Language, LexiqConfig, LexiqSessionDto } from "@wgames/shared";
+import { AppError, isLexiqConfig } from "@wgames/shared";
 import { BaseGameService } from "../base-game-service";
 import { gameRepository } from "../game.repository";
 import type { GameRow, GameSessionRow } from "../game-row.type";
 import { dailyWordRepository } from "./daily-word.repository";
 import { wordRepository } from "./word.repository";
-import { evaluateGuess, findHardModeViolation, normalizeWord, type HardModeViolation } from "./wordle-engine";
+import { evaluateGuess, findHardModeViolation, normalizeWord, type HardModeViolation } from "./lexiq-engine";
 
 const MAX_GUESS_INPUT_LENGTH = 32;
 
-type WordleState = {
+type LexiqState = {
     answer: string;
     puzzleNumber: number | null;
     guesses: EvaluatedGuess[];
 };
 
-class WordleService extends BaseGameService<WordleSessionDto> {
-    public readonly engine = "wordle";
+class LexiqService extends BaseGameService<LexiqSessionDto> {
+    public readonly engine = "lexiq";
 
-    protected async _createState(game: GameRow, language: Language, dateKey: string | null): Promise<WordleState> {
+    protected async _createState(game: GameRow, language: Language, dateKey: string | null): Promise<LexiqState> {
         const { wordLength } = configOf(game);
 
         if (dateKey) {
@@ -58,7 +58,7 @@ class WordleService extends BaseGameService<WordleSessionDto> {
         return saved;
     }
 
-    protected _buildSessionDto(session: GameSessionRow, game: GameRow): WordleSessionDto {
+    protected _buildSessionDto(session: GameSessionRow, game: GameRow): LexiqSessionDto {
         const config = configOf(game);
         const state = stateOf(session);
         const over = session.status !== "playing";
@@ -76,13 +76,13 @@ class WordleService extends BaseGameService<WordleSessionDto> {
     }
 }
 
-function configOf(game: GameRow): WordleConfig {
-    if (!isWordleConfig(game.config)) throw new Error(`Game ${game.slug} has an invalid Wordle config.`);
+function configOf(game: GameRow): LexiqConfig {
+    if (!isLexiqConfig(game.config)) throw new Error(`Game ${game.slug} has an invalid Lexiq config.`);
     return game.config;
 }
 
-function stateOf(session: GameSessionRow): WordleState {
-    return session.state as unknown as WordleState;
+function stateOf(session: GameSessionRow): LexiqState {
+    return session.state as unknown as LexiqState;
 }
 
 function readGuess(action: unknown, wordLength: number): string {
@@ -105,4 +105,4 @@ function hardModeMessage({ letter, position }: HardModeViolation): string {
         : `The letter ${letter} must stay in position ${position + 1}.`;
 }
 
-export const wordleService = new WordleService();
+export const lexiqService = new LexiqService();

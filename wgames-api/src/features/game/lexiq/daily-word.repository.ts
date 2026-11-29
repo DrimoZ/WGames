@@ -38,7 +38,7 @@ class DailyWordRepository {
     public async scheduleAhead(today: string, daysAhead: number): Promise<ScheduleResult[]> {
         const series = await databaseService.query<{ language: string; length: number }>(
             `SELECT DISTINCT language, length FROM words
-             WHERE game_type = 'wordle' AND is_playable
+             WHERE game_type = 'lexiq' AND is_playable
              ORDER BY language, length`,
         );
 
@@ -58,7 +58,7 @@ class DailyWordRepository {
                  picks AS (
                     SELECT id, row_number() OVER (ORDER BY random()) AS rank
                     FROM words w
-                    WHERE language = $1 AND length = $2 AND game_type = 'wordle' AND is_playable
+                    WHERE language = $1 AND length = $2 AND game_type = 'lexiq' AND is_playable
                       AND NOT EXISTS (SELECT 1 FROM daily_words d WHERE d.word_id = w.id)
                  )
                  INSERT INTO daily_words (date_key, language, length, word_id, number)
@@ -71,7 +71,7 @@ class DailyWordRepository {
 
             const unused = await databaseService.query<{ count: string }>(
                 `SELECT COUNT(*) AS count FROM words w
-                 WHERE language = $1 AND length = $2 AND game_type = 'wordle' AND is_playable
+                 WHERE language = $1 AND length = $2 AND game_type = 'lexiq' AND is_playable
                    AND NOT EXISTS (SELECT 1 FROM daily_words d WHERE d.word_id = w.id)`,
                 [language, length],
             );

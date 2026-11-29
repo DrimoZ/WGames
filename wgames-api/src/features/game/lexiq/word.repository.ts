@@ -7,7 +7,7 @@ class WordRepository {
     /** @param word normalized, as stored: uppercase without accents. */
     public async exists(language: string, word: string): Promise<boolean> {
         const result = await databaseService.query(
-            `SELECT 1 FROM words WHERE word = $1 AND game_type = 'wordle' AND language = $2`,
+            `SELECT 1 FROM words WHERE word = $1 AND game_type = 'lexiq' AND language = $2`,
             [word, language],
         );
         return (result.rowCount ?? 0) > 0;
@@ -16,7 +16,7 @@ class WordRepository {
     public async randomAnswer(language: string, length: number): Promise<string | null> {
         const result = await databaseService.query<{ word: string }>(
             `SELECT word FROM words
-             WHERE game_type = 'wordle' AND language = $1 AND length = $2 AND is_playable
+             WHERE game_type = 'lexiq' AND language = $1 AND length = $2 AND is_playable
              ORDER BY random()
              LIMIT 1`,
             [language, length],
