@@ -63,6 +63,17 @@ h3 {
     text-align: end;
   }
 
+  // Nothing to show: no pill, a quiet number, so the rows that count stand out.
+  .empty {
+    color: var(--color-text-muted);
+
+    .bar {
+      background: none;
+      font-weight: 400;
+      text-align: start;
+    }
+  }
+
   // Not by color alone: the bar of this game also gets a thick outline.
   .current .bar {
     outline: 2px solid var(--color-text);
