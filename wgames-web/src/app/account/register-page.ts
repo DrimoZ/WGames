@@ -9,7 +9,8 @@ import { accountMessage } from './account-error';
   selector: 'wg-register-page',
   imports: [Button, Notice, RouterLink],
   template: `
-    <a class="brand" routerLink="/">WGames</a>
+    <header><a class="brand" routerLink="/">WGames</a></header>
+    <main>
     <h1 i18n="@@register.title">Create an account</h1>
     <p class="lead" i18n="@@register.lead">
       The games you already played on this device stay yours.
@@ -54,6 +55,7 @@ import { accountMessage } from './account-error';
       {{ ' ' }}
       <a routerLink="/login" i18n="@@register.login">Sign in</a>
     </p>
+    </main>
   `,
   styleUrl: './account-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
