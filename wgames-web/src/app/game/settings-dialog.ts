@@ -1,0 +1,82 @@
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ThemePreference, ThemeService } from '../core/theme.service';
+import { Button } from '../ui/button/button';
+
+/** Theme and contrast, from a gear button in the game header. A native dialog keeps focus and Escape right. */
+@Component({
+  selector: 'wg-settings-dialog',
+  imports: [Button],
+  template: `
+    <button
+      class="open"
+      type="button"
+      aria-haspopup="dialog"
+      aria-label="Settings"
+      i18n-aria-label="@@settings.open"
+      (click)="dialog.showModal()"
+    >
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <path
+          d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm7.4-2.1.1-1.4-.1-1.4 2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-2.4-1.4L14.2 2h-4.4l-.4 2.7c-.9.3-1.7.8-2.4 1.4l-2.4-1-2 3.4 2 1.6-.1 1.4.1 1.4-2 1.6 2 3.4 2.4-1c.7.6 1.5 1.1 2.4 1.4l.4 2.7h4.4l.4-2.7c.9-.3 1.7-.8 2.4-1.4l2.4 1 2-3.4-2-1.6Z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </button>
+
+    <dialog #dialog aria-labelledby="settings-title" (click)="closeOnBackdrop($event, dialog)">
+      <div class="panel">
+        <h2 id="settings-title" i18n="@@settings.title">Settings</h2>
+
+        <fieldset>
+          <legend i18n="@@settings.theme">Theme</legend>
+          @for (option of themes; track option.value) {
+            <label>
+              <input
+                type="radio"
+                name="theme"
+                [checked]="theme.theme() === option.value"
+                (change)="theme.theme.set(option.value)"
+              />
+              {{ option.label }}
+            </label>
+          }
+        </fieldset>
+
+        <label>
+          <input
+            type="checkbox"
+            [checked]="theme.highContrast()"
+            (change)="theme.highContrast.set(!theme.highContrast())"
+          />
+          <span i18n="@@settings.highContrast">High contrast</span>
+        </label>
+
+        <form method="dialog">
+          <button wgButton variant="primary" i18n="@@settings.close">Close</button>
+        </form>
+      </div>
+    </dialog>
+  `,
+  styleUrl: './settings-dialog.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class SettingsDialog {
+  protected readonly theme = inject(ThemeService);
+
+  protected readonly themes: { value: ThemePreference; label: string }[] = [
+    { value: 'system', label: $localize`:@@settings.themeSystem:Same as the device` },
+    { value: 'light', label: $localize`:@@settings.themeLight:Light` },
+    { value: 'dark', label: $localize`:@@settings.themeDark:Dark` },
+  ];
+
+  /**
+   * The panel fills the dialog, so a click on the dialog itself is on the backdrop.
+   * Returns nothing on purpose: a `false` from a template handler would cancel the click.
+   */
+  protected closeOnBackdrop(event: MouseEvent, dialog: HTMLDialogElement): void {
+    if (event.target === dialog) dialog.close();
+  }
+}

@@ -16,6 +16,8 @@
     }
   </nav>
 
+  <wg-settings-dialog />
+
   @if (auth.user(); as user) {
     <button
       class="account"
@@ -62,7 +64,7 @@
         (pressed)="press($event)"
       />
     } @else {
-      <section class="result" aria-live="polite">
+      <section class="result">
         @if (current.status === 'won' && current.score === 1) {
           <h2 i18n="@@game.wonInOne">Found in 1 guess</h2>
         } @else if (current.status === 'won') {
