@@ -1,26 +1,28 @@
 <main>
-  <h1 i18n="@@ranking.pageHeading">Rankings</h1>
+  <header class="head">
+    <h1 i18n="@@ranking.pageHeading">Rankings</h1>
+    <p class="muted">{{ about() }}</p>
+  </header>
 
-  <div class="layout">
-    <div class="filters">
-      <div class="choices" role="group" aria-label="Period" i18n-aria-label="@@ranking.period">
-        @for (option of periods; track option.value) {
-          <button type="button" [attr.aria-pressed]="option.value === period()" (click)="period.set(option.value)">
-            {{ option.label }}
-          </button>
-        }
-      </div>
+  <div class="controls">
+    <div class="tabs" role="group" aria-label="Period" i18n-aria-label="@@ranking.period">
+      @for (option of periods; track option.value) {
+        <button type="button" [attr.aria-pressed]="option.value === period()" (click)="period.set(option.value)">
+          {{ option.label }}
+        </button>
+      }
+    </div>
 
-      <div class="choices" role="group" aria-label="Game" i18n-aria-label="@@profile.game">
+    <div class="pickers">
+      <div class="segmented" role="group" aria-label="Game" i18n-aria-label="@@profile.game">
         @for (option of slugs; track option) {
           <button type="button" [attr.aria-pressed]="option === slug()" (click)="slug.set(option)">
             {{ modeName(option) }}
           </button>
         }
       </div>
-
-      <label>
-        <span i18n="@@language.label">Language</span>
+      <label class="language">
+        <span class="visually-hidden" i18n="@@language.label">Language</span>
         <select (change)="chooseLanguage($event)">
           @for (option of languages; track option) {
             <option [value]="option" [selected]="option === language()">{{ languageNames[option] }}</option>
@@ -28,13 +30,91 @@
         </select>
       </label>
     </div>
-
-    <section aria-live="polite">
-      @if (error(); as message) {
-        <wg-notice tone="error">{{ message }}</wg-notice>
-      } @else if (leaderboard(); as board) {
-        <wg-daily-ranking [leaderboard]="board" [signedIn]="auth.user() !== null" [heading]="false" />
-      }
-    </section>
   </div>
+
+  <section class="board" aria-live="polite">
+    @if (error(); as message) {
+      <wg-notice tone="error">{{ message }}</wg-notice>
+    } @else if (leaderboard(); as board) {
+      @if (board.players === 0) {
+        <div class="card empty">
+          <span class="blanks" aria-hidden="true"><i></i><i></i><i></i></span>
+          @switch (board.period) {
+            @case ('week') {
+              <h2 i18n="@@rank.emptyWeek">No word of the day found this week yet</h2>
+            }
+            @case ('streak') {
+              <h2 i18n="@@rank.emptyStreak">No streak is running yet</h2>
+            }
+            @default {
+              <h2 i18n="@@rank.emptyDay">Nobody has found today's word yet</h2>
+            }
+          }
+          <p class="muted" i18n="@@rank.emptyLead">The first place is free.</p>
+          <a wgButton variant="primary" [routerLink]="['/play', slug()]" i18n="@@home.playDaily">Play today's word</a>
+        </div>
+      } @else {
+        <ol class="podium">
+          @for (entry of podium(); track entry.rank + entry.displayName) {
+            <li [class.first]="entry.rank === 1" [class.me]="entry.isMe">
+              <span class="name">
+                {{ entry.displayName }}
+                @if (entry.isMe) {
+                  <span class="you" i18n="@@ranking.you">(you)</span>
+                }
+              </span>
+              <span class="score">{{ scoreOf(entry) }}</span>
+              <span class="step">
+                <span class="place" [attr.aria-label]="'#' + entry.rank">{{ entry.rank }}</span>
+              </span>
+            </li>
+          }
+        </ol>
+
+        <div class="card list">
+          @if (rest().length) {
+            <ol>
+              @for (entry of rest(); track entry.rank + entry.displayName) {
+                <li [class.me]="entry.isMe">
+                  <span class="rank">{{ entry.rank }}</span>
+                  <span class="name">
+                    {{ entry.displayName }}
+                    @if (entry.isMe) {
+                      <span class="you" i18n="@@ranking.you">(you)</span>
+                    }
+                  </span>
+                  <span class="score">{{ scoreOf(entry) }}</span>
+                  <span class="time">{{ timeOf(entry) }}</span>
+                </li>
+              }
+            </ol>
+          }
+
+          @if (meApart(); as me) {
+            <p class="gap" aria-hidden="true">…</p>
+            <ol>
+              <li class="me">
+                <span class="rank">{{ me.rank }}</span>
+                <span class="name">
+                  {{ me.displayName }}
+                  <span class="you" i18n="@@ranking.you">(you)</span>
+                </span>
+                <span class="score">{{ scoreOf(me) }}</span>
+                <span class="time">{{ timeOf(me) }}</span>
+              </li>
+            </ol>
+          }
+
+          @if (!auth.user()) {
+            <a class="ghost" routerLink="/register">
+              <span class="rank" aria-hidden="true">?</span>
+              <span i18n="@@rank.ghost">You here? Create an account to appear in the ranking</span>
+            </a>
+          }
+
+          <p class="players muted">{{ playersText(board.players) }}</p>
+        </div>
+      }
+    }
+  </section>
 </main>
