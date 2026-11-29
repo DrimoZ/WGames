@@ -33,3 +33,12 @@ export type CreateGameSessionRecord = {
     dateKey: string | null;
     state: Record<string, unknown>;
 };
+
+export type DailyRankRow = {
+    user_id: string;
+    display_name: string;
+    score: number;
+    duration_seconds: number;
+    rank: number;
+    players: number;
+};

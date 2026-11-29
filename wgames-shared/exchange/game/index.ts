@@ -2,4 +2,5 @@ export * from './lexiq/index.js';
 
 export * from './game.type.js';
 export * from './game-stats.dto.js';
+export * from './leaderboard.dto.js';
 export * from './language.type.js';

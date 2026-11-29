@@ -7,13 +7,15 @@ import type { GameRow, GameSessionRow } from "./game-row.type";
 import type { BaseGameService } from "./base-game-service";
 import { lexiqService } from "./lexiq/lexiq.service";
 import { AppError, AuthError, isLanguage, LANGUAGES } from "@wgames/shared";
-import type { GameDto, GameEngine, Language } from "@wgames/shared";
+import type { GameDto, GameEngine, Language, LeaderboardDto } from "@wgames/shared";
 import { computeStats, type FinishedSession } from "./game-stats.function";
 import { parisDateKey } from "./paris-date.function";
 
 const SERVICES: Record<GameEngine, BaseGameService> = {
     lexiq: lexiqService,
 };
+
+const LEADERBOARD_SIZE = 10;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -55,6 +57,36 @@ class GamesController {
                 parisDateKey(),
             );
             res.status(200).json(apiResponseBuilder.success(stats, getRequestId(req)));
+        } catch (error) { next(error); }
+    };
+
+    /** Today's ranking of a daily game. Public: names are the ones players chose to show. */
+    public getLeaderboard = async (req: HttpRequest, res: HttpResponse, next: HttpNext): Promise<void> => {
+        try {
+            const game = await findGame(req);
+            const language = requireLanguage(req.query["language"]);
+            if (game.config["mode"] !== "daily") {
+                throw AppError.badRequest("Only daily games have a ranking.", "NOT_A_DAILY_GAME");
+            }
+
+            const userId = (req as Partial<AuthenticatedRequest>).user?.sub ?? null;
+            const dateKey = parisDateKey();
+            const rows = await gameRepository.findDailyRanking(game.id, language, dateKey, LEADERBOARD_SIZE, userId);
+
+            const entries = rows.map((row) => ({
+                rank: row.rank,
+                displayName: row.display_name,
+                score: row.score,
+                durationSeconds: row.duration_seconds,
+                isMe: row.user_id === userId,
+            }));
+            const leaderboard: LeaderboardDto = {
+                dateKey,
+                players: rows[0]?.players ?? 0,
+                top: entries.filter((entry) => entry.rank <= LEADERBOARD_SIZE),
+                me: entries.find((entry) => entry.isMe) ?? null,
+            };
+            res.status(200).json(apiResponseBuilder.success(leaderboard, getRequestId(req)));
         } catch (error) { next(error); }
     };
 

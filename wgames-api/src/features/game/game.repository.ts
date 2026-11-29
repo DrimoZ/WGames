@@ -1,6 +1,6 @@
 import { databaseService } from "../../system/database/database.service";
 import type { GameSessionStatus, Language } from "@wgames/shared";
-import type { CreateGameSessionRecord, GameRow, GameSessionRow } from "./game-row.type";
+import type { CreateGameSessionRecord, DailyRankRow, GameRow, GameSessionRow } from "./game-row.type";
 
 class GameRepository {
     public async findAll(): Promise<GameRow[]> {
@@ -84,6 +84,38 @@ class GameRepository {
             [session.id, state, status, score, session.state],
         );
         return result.rows[0] ?? null;
+    }
+
+    /**
+     * Winners of a daily game on one day, fewest guesses first, then fastest. Guests are left out.
+     * @returns the first `limit` ranks, plus the given player's row when they are ranked lower.
+     */
+    public async findDailyRanking(
+        gameId: string,
+        language: Language,
+        dateKey: string,
+        limit: number,
+        userId: string | null,
+    ): Promise<DailyRankRow[]> {
+        const result = await databaseService.query<DailyRankRow>(
+            `WITH ranked AS (
+                 SELECT s.user_id,
+                        u.display_name,
+                        s.score,
+                        EXTRACT(EPOCH FROM s.ended_at - s.started_at)::int AS duration_seconds,
+                        RANK() OVER (ORDER BY s.score, s.ended_at - s.started_at)::int AS rank,
+                        COUNT(*) OVER ()::int AS players
+                 FROM game_sessions s
+                 JOIN users u ON u.id = s.user_id
+                 WHERE s.game_id = $1 AND s.language = $2 AND s.date_key = $3
+                   AND s.status = 'won' AND u.role <> 'GUEST'
+             )
+             SELECT * FROM ranked
+             WHERE rank <= $4 OR user_id = $5
+             ORDER BY rank, display_name`,
+            [gameId, language, dateKey, limit, userId],
+        );
+        return result.rows;
     }
 
     /** Finished sessions of a player, oldest first: daily ones by date, the others by end time. */

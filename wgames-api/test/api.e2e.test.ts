@@ -269,6 +269,44 @@ describe("daily game", () => {
 
         assert.equal(errorCode(await stranger.call("GET", "/games/lexiq-daily-5/stats")), "UNSUPPORTED_LANGUAGE");
     });
+
+    it("keeps a winning guest out of the ranking", async () => {
+        const reply = await player.call("GET", "/games/lexiq-daily-5/leaderboard?language=fr");
+        assert.equal(reply.status, 200);
+        assert.equal(reply.body.data.me, null);
+    });
+});
+
+describe("leaderboard", () => {
+    it("ranks an account that won today's word, under its display name", async () => {
+        const player = new Player();
+        const register = await player.call("POST", "/auth/register", {
+            email: uniqueEmail("rank"),
+            password: "Correct-Horse-9",
+            displayName: "Ranked E2E",
+        });
+        player.token = register.body.data.accessToken;
+
+        const sessionId = (await player.start("lexiq-daily-5")).body.data.id;
+        await player.guess(sessionId, await answerOf(sessionId));
+
+        const board = (await player.call("GET", "/games/lexiq-daily-5/leaderboard?language=fr")).body.data;
+        assert.equal(board.me.displayName, "Ranked E2E");
+        assert.equal(board.me.score, 1);
+        assert.equal(board.me.isMe, true);
+        assert.ok(board.me.rank >= 1 && board.me.rank <= board.players);
+        assert.ok(board.top.length <= 10);
+        // Public: only what the player chose to show.
+        for (const entry of [...board.top, board.me]) {
+            assert.deepEqual(Object.keys(entry).sort(), ["displayName", "durationSeconds", "isMe", "rank", "score"]);
+        }
+    });
+
+    it("only exists for daily games", async () => {
+        const reply = await new Player().call("GET", "/games/lexiq-free-5/leaderboard?language=fr");
+        assert.equal(reply.status, 400);
+        assert.equal(errorCode(reply), "NOT_A_DAILY_GAME");
+    });
 });
 
 describe("free and hard games", () => {

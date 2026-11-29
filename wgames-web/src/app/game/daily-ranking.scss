@@ -1,0 +1,63 @@
+:host {
+  display: grid;
+  gap: var(--space-2);
+  inline-size: min(100%, 22rem);
+  text-align: start;
+}
+
+h3 {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-align: center;
+}
+
+ol {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: grid;
+  grid-template-columns: 2ch 1fr auto auto;
+  gap: var(--space-2);
+  align-items: baseline;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-control);
+  font-variant-numeric: tabular-nums;
+}
+
+// Not by color alone: the player's own line also says "(you)" and is bold.
+.me {
+  background: var(--color-surface-hover);
+  font-weight: 700;
+}
+
+.rank,
+.score,
+.time {
+  color: var(--color-text-muted);
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+p {
+  margin: 0;
+  text-align: center;
+}
+
+a {
+  color: var(--color-link);
+}

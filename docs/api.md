@@ -630,6 +630,16 @@ A daily streak counts won days in a row: a lost or missed day breaks it, and it 
 
 ---
 
+### GET `/api/v1/games/:slug/leaderboard?language=fr`
+
+Today's ranking of a daily game in one language: the accounts that found the word, fewest guesses first, then fastest. Players with the same guesses and time share a rank. Guests are not ranked. Only the display name is shown.
+
+**Access** Public. With a player, `me` holds their line even when they are outside the top 10.
+
+**Response** `200`, a `LeaderboardDto`. `400 NOT_A_DAILY_GAME` for a free or hard game, `400 UNSUPPORTED_LANGUAGE`, `404 GAME_NOT_FOUND`.
+
+---
+
 ## Sessions routes: `/api/v1/sessions`
 
 **Access** Player: Bearer token or `gid` cookie. Without one: `401`. A session that belongs to someone else: `403 SESSION_ACCESS_DENIED`. Unknown or malformed id: `404 SESSION_NOT_FOUND`.
@@ -719,6 +729,20 @@ Gives up. **Response** `200`, the final `LexiqSessionDto` with the answer. `400 
   bestStreak: number;
   distribution: number[];       // distribution[i]: games won in i + 1 guesses, one entry per allowed attempt
 }
+```
+
+### LeaderboardDto
+
+```typescript
+{
+  dateKey: string;              // Paris day, "2026-11-29"
+  players: number;              // accounts ranked today
+  top: LeaderboardEntryDto[];   // ranks 1 to 10
+  me: LeaderboardEntryDto | null;
+}
+
+// LeaderboardEntryDto
+{ rank: number; displayName: string; score: number; durationSeconds: number; isMe: boolean }
 ```
 
 ### UserDto

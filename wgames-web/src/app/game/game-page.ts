@@ -8,7 +8,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import type { GameStatsDto, Language, LexiqSessionDto } from '@wgames/shared';
+import type { GameStatsDto, Language, LeaderboardDto, LexiqSessionDto } from '@wgames/shared';
 import { APP_LANGUAGE, chooseLanguage, LANGUAGE_NAMES } from '../core/language';
 import { Board } from '../ui/board/board';
 import { Button } from '../ui/button/button';
@@ -19,6 +19,7 @@ import { RouterLink } from '@angular/router';
 import { ApiError } from '../core/api';
 import { Auth } from '../core/auth';
 import { GameApi } from './game-api';
+import { DailyRanking } from './daily-ranking';
 import { GameStats } from './game-stats';
 import { SettingsDialog } from './settings-dialog';
 import { buildRows, keyFromEvent, messageFor, shareText } from './game-view';
@@ -27,7 +28,7 @@ const LAYOUTS: Record<Language, KeyboardLayout> = { fr: 'azerty', en: 'qwerty' }
 
 @Component({
   selector: 'wg-game-page',
-  imports: [Board, Button, GameStats, Keyboard, Notice, RouterLink, SettingsDialog],
+  imports: [Board, Button, DailyRanking, GameStats, Keyboard, Notice, RouterLink, SettingsDialog],
   templateUrl: './game-page.html',
   styleUrl: './game-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -71,6 +72,7 @@ export class GamePage {
   });
 
   protected readonly stats = signal<GameStatsDto | null>(null);
+  protected readonly leaderboard = signal<LeaderboardDto | null>(null);
   protected readonly shared = signal<string | null>(null);
 
   constructor() {
@@ -81,15 +83,23 @@ export class GamePage {
 
     // Fetched once the game is over, so the win just played is counted.
     effect(() => {
-      const finished = this.session() !== null && !this.playing();
+      const session = this.session();
+      const finished = session !== null && !this.playing();
       this.stats.set(null);
+      this.leaderboard.set(null);
       if (!finished) return;
-      untracked(() =>
+      untracked(() => {
         this.api
           .stats(this.slug(), this.language)
           .then((stats) => this.stats.set(stats))
-          .catch(() => undefined),
-      );
+          .catch(() => undefined);
+        if (session.mode === 'daily') {
+          this.api
+            .leaderboard(this.slug(), this.language)
+            .then((leaderboard) => this.leaderboard.set(leaderboard))
+            .catch(() => undefined);
+        }
+      });
     });
   }
 
