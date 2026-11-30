@@ -5,6 +5,8 @@ export type RefreshTokenRow = {
     family_id: string;
     expires_at: Date;
     revoked_at: Date | null;
+    /** The token issued when this one was rotated. */
+    replaced_by: string | null;
     created_at: Date;
 };
 

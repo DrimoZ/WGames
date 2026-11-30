@@ -5,6 +5,7 @@ import { userRepository } from "../user.repository";
 import { passwordService } from "../../../system/password/password.service";
 import { tokenService } from "./token.service";
 import { refreshTokenRepository } from "./refresh-token.repository";
+import type { RefreshTokenRow } from "../util/refresh-token-row.type";
 import { config } from "../../../system/config/config";
 
 export type AuthTokens = {
@@ -131,7 +132,8 @@ class AuthService {
 
     /**
      * Rotates a refresh token within its family. Reusing a revoked token revokes the whole family,
-     * since it means the token was probably stolen.
+     * since it means the token was probably stolen, unless its replacement was never used: then the
+     * answer that carried the replacement was lost (page closed, network cut) and it rotates again.
      */
     public async refresh(rawRefreshToken: string): Promise<AuthTokens> {
         const hash = tokenService.hashRefreshToken(rawRefreshToken);
@@ -142,6 +144,18 @@ class AuthService {
         if (!tokenRow) throw AuthError.invalidToken();
 
         if (tokenRow.revoked_at !== null) {
+            // ponytail: a thief who uses a stolen token before its owner keeps a session too, until one
+            // of them presents a token whose replacement was used. Accepted to stop losing sessions.
+            const replacement = tokenRow.replaced_by ? await refreshTokenRepository.findById(tokenRow.replaced_by) : null;
+            if (
+                replacement !== null &&
+                replacement.revoked_at === null &&
+                tokenRow.expires_at > new Date() &&
+                (await refreshTokenRepository.revokeById(replacement.id))
+            ) {
+                return this._rotate(tokenRow, [tokenRow.id, replacement.id]);
+            }
+
             // Another tab sharing the cookie may have rotated it a moment ago: refused, but not a theft.
             if (Date.now() - tokenRow.revoked_at.getTime() > REUSE_GRACE_MS) {
                 await refreshTokenRepository.revokeFamilyById(tokenRow.family_id);
@@ -159,6 +173,11 @@ class AuthService {
             throw AuthError.invalidToken();
         }
 
+        return this._rotate(tokenRow, [tokenRow.id]);
+    }
+
+    /** Issues the next token of the family, recorded as the replacement of `replaced`. */
+    private async _rotate(tokenRow: RefreshTokenRow, replaced: string[]): Promise<AuthTokens> {
         const authState = await userRepository.findAuthStateById(tokenRow.user_id);
 
         if (!authState) throw AuthError.invalidToken();
@@ -167,7 +186,7 @@ class AuthService {
             throw AuthError.invalidToken();
         }
 
-        return this._issueTokens(authState.id, authState.role, tokenRow.family_id);
+        return this._issueTokens(authState.id, authState.role, tokenRow.family_id, replaced);
     }
 
     public async logout(rawRefreshToken: string): Promise<void> {
@@ -192,6 +211,7 @@ class AuthService {
         userId: string,
         role: UserRoleEnum,
         familyId: string | null,
+        replaced: string[] = [],
     ): Promise<AuthTokens> {
         const { refreshTokenTtlSeconds, accessTokenTtlSeconds } =
             config.auth;
@@ -201,12 +221,13 @@ class AuthService {
         const { raw, hash } = tokenService.generateRefreshToken();
         const expiresAt = new Date(Date.now() + refreshTokenTtlSeconds * 1000);
 
-        await refreshTokenRepository.create({
+        const created = await refreshTokenRepository.create({
             tokenHash: hash,
             userId,
             familyId:  familyId ?? crypto.randomUUID(),
             expiresAt,
         });
+        if (replaced.length) await refreshTokenRepository.setReplacedBy(replaced, created.id);
 
         return {
             accessToken,

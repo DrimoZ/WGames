@@ -111,29 +111,42 @@ describe("auth", () => {
         assert.equal(me.body.data.email, email);
     });
 
-    it("rotates the refresh token and refuses a reused one", async () => {
+    it("rotates the refresh token and refuses an old one once its replacement was used", async () => {
         const stale = new Player();
         stale.setCookie("rt", player.cookie("rt")!);
 
         const refreshed = await player.call("POST", "/auth/refresh");
         assert.equal(refreshed.status, 200);
         assert.ok(refreshed.body.data.accessToken);
+        assert.equal((await player.call("POST", "/auth/refresh")).status, 200);
 
         assert.equal((await stale.call("POST", "/auth/refresh")).status, 401);
     });
 
-    it("keeps the session when another tab reuses the token it just rotated", async () => {
+    it("keeps the session when the answer to a refresh was lost", async () => {
+        // The page closed before the new cookie arrived: the browser still holds the old one.
+        const lost = new Player();
+        lost.setCookie("rt", player.cookie("rt")!);
+        assert.equal((await player.call("POST", "/auth/refresh")).status, 200);
+
+        assert.equal((await lost.call("POST", "/auth/refresh")).status, 200);
+        assert.equal((await lost.call("POST", "/auth/refresh")).status, 200);
+        player.setCookie("rt", lost.cookie("rt")!);
+    });
+
+    it("keeps both tabs signed in when one reuses the token the other just rotated", async () => {
         const otherTab = new Player();
         otherTab.setCookie("rt", player.cookie("rt")!);
         assert.equal((await player.call("POST", "/auth/refresh")).status, 200);
 
-        assert.equal((await otherTab.call("POST", "/auth/refresh")).status, 401);
+        assert.equal((await otherTab.call("POST", "/auth/refresh")).status, 200);
         assert.equal((await player.call("POST", "/auth/refresh")).status, 200);
     });
 
-    it("ends the whole session when an old token comes back later", async () => {
+    it("ends the whole session when an old token comes back after its replacement was used", async () => {
         const thief = new Player();
         thief.setCookie("rt", player.cookie("rt")!);
+        assert.equal((await player.call("POST", "/auth/refresh")).status, 200);
         assert.equal((await player.call("POST", "/auth/refresh")).status, 200);
         await db.query(
             `UPDATE refresh_tokens SET revoked_at = NOW() - INTERVAL '1 minute'

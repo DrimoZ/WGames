@@ -24,6 +24,22 @@ class RefreshTokenRepository {
         return result.rows[0] ?? null;
     }
 
+    public async findById(id: string): Promise<RefreshTokenRow | null> {
+        const result = await databaseService.query<RefreshTokenRow>(
+            `SELECT * FROM refresh_tokens WHERE id = $1 LIMIT 1`,
+            [id],
+        );
+        return result.rows[0] ?? null;
+    }
+
+    /** Records which token replaced these ones. */
+    public async setReplacedBy(ids: string[], replacementId: string): Promise<void> {
+        await databaseService.query(
+            `UPDATE refresh_tokens SET replaced_by = $2 WHERE id = ANY($1::uuid[])`,
+            [ids, replacementId],
+        );
+    }
+
     public async findByHash(tokenHash: string): Promise<RefreshTokenRow | null> {
         const result = await databaseService.query<RefreshTokenRow>(
             `SELECT * FROM refresh_tokens
