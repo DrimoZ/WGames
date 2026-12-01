@@ -1,5 +1,5 @@
 import type { HttpNext, HttpRequest, HttpResponse } from "../../api/util/http.type";
-import { AppError, isLanguage } from "@wgames/shared";
+import { AppError, isLanguage, isSkin } from "@wgames/shared";
 import { config } from "../../system/config/config";
 import { gameRepository } from "../game/game.repository";
 import { parseMarkGrid, renderGridPng, IMAGE_HEIGHT, IMAGE_WIDTH } from "./grid-image.function";
@@ -31,7 +31,8 @@ class ShareController {
             const playUrl = `${config.api.webUrl}/play/${encodeURIComponent(game.slug)}?lang=${language}`;
             // Behind a shared cache, a forged Host header must not end up in the page: API_URL wins when set.
             const apiBase = config.api.publicUrl ?? `${req.protocol}://${req.get("host")}${req.baseUrl.replace(/\/share$/, "")}`;
-            const imageUrl = `${apiBase}/share/image.png?g=${req.query["g"]}`;
+            const skin = isSkin(req.query["s"]) ? `&s=${req.query["s"]}` : "";
+            const imageUrl = `${apiBase}/share/image.png?g=${req.query["g"]}${skin}`;
 
             res.type("html").send(`<!doctype html>
 <html lang="${language}">
@@ -56,7 +57,8 @@ class ShareController {
         try {
             const grid = parseMarkGrid(req.query["g"]);
             if (!grid) throw AppError.notFound("Nothing to draw here.", "SHARE_NOT_FOUND");
-            res.set("Cache-Control", IMAGE_CACHE).type("png").send(renderGridPng(grid));
+            const skin = isSkin(req.query["s"]) ? req.query["s"] : undefined;
+            res.set("Cache-Control", IMAGE_CACHE).type("png").send(renderGridPng(grid, skin));
         } catch (error) { next(error); }
     };
 }

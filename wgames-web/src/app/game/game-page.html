@@ -124,6 +124,9 @@
         @if (badge(); as days) {
           <wg-notice i18n="@@badges.earned">New badge: {{ days }}-day streak!</wg-notice>
         }
+        @if (newSkin(); as skin) {
+          <wg-notice i18n="@@skins.unlocked">New board skin: {{ skin }}. Pick it on your profile.</wg-notice>
+        }
 
         @if (current.mode === 'daily' && stats(); as playerStats) {
           <p class="streak-line">

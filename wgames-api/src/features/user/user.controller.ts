@@ -1,4 +1,4 @@
-import { AppError, isUserRole, UserRoleEnum } from "@wgames/shared";
+import { AppError, isSkin, isUserRole, UserRoleEnum, type Skin } from "@wgames/shared";
 import type { LetterResult, UserExportDto } from "@wgames/shared";
 import { userRepository } from "./user.repository";
 import { accountEmailService } from "./auth/account-email.service";
@@ -71,6 +71,7 @@ class UsersController {
                 email: this._optionalString(body["email"], "email"),
                 displayName: this._optionalString(body["displayName"], "displayName"),
                 adsOff: this._optionalBoolean(body["adsOff"], "adsOff"),
+                skin: this._optionalSkin(body["skin"]),
                 currentPassword: this._optionalString(body["currentPassword"], "currentPassword"),
             });
             if (body["email"] !== undefined && !user.emailVerified) {
@@ -186,6 +187,12 @@ class UsersController {
         if (typeof value !== "string" || value.trim().length === 0) {
             throw AppError.badRequest(`${field} must be a non-empty string.`, "INVALID_FIELD");
         }
+        return value;
+    }
+
+    private _optionalSkin(value: unknown): Skin | undefined {
+        if (value === undefined || value === null) return undefined;
+        if (!isSkin(value)) throw AppError.badRequest("Unknown skin.", "INVALID_FIELD");
         return value;
     }
 

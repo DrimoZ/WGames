@@ -1,4 +1,4 @@
-import { UserRoleEnum } from "@wgames/shared";
+import { UserRoleEnum, type Skin } from "@wgames/shared";
 
 export type PublicUserRow = {
     id: string;
@@ -7,6 +7,7 @@ export type PublicUserRow = {
     role: UserRoleEnum;
     ads_off: boolean;
     email_verified_at: Date | null;
+    skin: Skin;
     created_at: Date;
     updated_at: Date;
 };
@@ -36,4 +37,5 @@ export type UpdateUserRecord = {
     passwordHash?: string;
     role?: UserRoleEnum;
     adsOff?: boolean;
+    skin?: Skin;
 };

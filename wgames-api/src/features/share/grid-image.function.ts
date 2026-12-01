@@ -1,4 +1,5 @@
 import { crc32, deflateSync } from "node:zlib";
+import { DEFAULT_SKIN, type Skin } from "@wgames/shared";
 
 /** One row per guess: 0 not in the word, 1 wrong spot, 2 right spot. Never the letters. */
 export type MarkGrid = number[][];
@@ -11,8 +12,14 @@ type Rgb = readonly [number, number, number];
 // The board in its dark theme: slate, mustard, coral.
 const BACKGROUND: Rgb = [0x17, 0x18, 0x1a];
 const EDGE: Rgb = [0x34, 0x36, 0x3b];
-const CORRECT: Rgb = [0xe8, 0xb9, 0x31];
-const PRESENT: Rgb = [0xff, 0x7a, 0x59];
+/** Right spot and wrong spot of each skin, as the dark theme draws them. */
+const SKIN_COLORS: Record<Skin, { correct: Rgb; present: Rgb }> = {
+    highlighter: { correct: [0xe8, 0xb9, 0x31], present: [0xff, 0x7a, 0x59] },
+    chalk: { correct: [0xf1, 0xa9, 0xa0], present: [0xe8, 0xb9, 0x31] },
+    stamp: { correct: [0xd4, 0x43, 0x2f], present: [0xe8, 0xb9, 0x31] },
+    forest: { correct: [0x3f, 0x8f, 0x5c], present: [0xf0, 0xa2, 0x4b] },
+    ink: { correct: [0xf7, 0xf7, 0xf5], present: [0xff, 0x7a, 0x59] },
+};
 const ABSENT: Rgb = [0x6c, 0x6f, 0x76];
 
 /**
@@ -26,7 +33,7 @@ export function parseMarkGrid(raw: unknown): MarkGrid | null {
 }
 
 /** The grid drawn like the board, as a 1200x630 PNG for link previews. */
-export function renderGridPng(grid: MarkGrid): Buffer {
+export function renderGridPng(grid: MarkGrid, skin: Skin = DEFAULT_SKIN): Buffer {
     const pixels = Buffer.alloc(IMAGE_WIDTH * IMAGE_HEIGHT * 3);
     for (let i = 0; i < pixels.length; i += 3) pixels.set(BACKGROUND, i);
 
@@ -39,13 +46,13 @@ export function renderGridPng(grid: MarkGrid): Buffer {
     const top = Math.round((IMAGE_HEIGHT - rows * tile - (rows - 1) * gap) / 2);
 
     grid.forEach((row, r) => row.forEach((mark, c) => {
-        paintTile(pixels, left + c * (tile + gap), top + r * (tile + gap), tile, mark);
+        paintTile(pixels, left + c * (tile + gap), top + r * (tile + gap), tile, mark, SKIN_COLORS[skin]);
     }));
 
     return encodePng(pixels);
 }
 
-function paintTile(pixels: Buffer, x0: number, y0: number, size: number, mark: number): void {
+function paintTile(pixels: Buffer, x0: number, y0: number, size: number, mark: number, colors: { correct: Rgb; present: Rgb }): void {
     const border = Math.max(2, Math.round(size * 0.05));
     const half = size / 2;
     const ring = size * 0.28;
@@ -56,12 +63,12 @@ function paintTile(pixels: Buffer, x0: number, y0: number, size: number, mark: n
             let color: Rgb | null = null;
 
             if (mark === 2) {
-                color = CORRECT;
+                color = colors.correct;
             } else {
                 const onBorder = x < border || y < border || x >= size - border || y >= size - border;
                 if (onBorder) color = EDGE;
                 // Present: a circle, like the board. Absent: a diagonal stroke.
-                else if (mark === 1 && Math.abs(Math.hypot(x - half, y - half) - ring) < stroke / 2) color = PRESENT;
+                else if (mark === 1 && Math.abs(Math.hypot(x - half, y - half) - ring) < stroke / 2) color = colors.present;
                 else if (mark === 0 && Math.abs(x + y - size) < stroke * 0.7 && x > size * 0.2 && x < size * 0.8) color = ABSENT;
             }
 
