@@ -4,7 +4,7 @@ import { Ads } from '../core/ads';
 /**
  * A small ad, out of the game: under a result, or in the side panel. Takes no room when ads are off.
  * ponytail: an empty labelled box until an ad network is picked, its tag goes in `.space`,
- * personalised only when `ads.consent()` is 'granted'.
+ * never personalised: cookies only when `ads.consent()` is 'granted', limited ads otherwise.
  */
 @Component({
   selector: 'wg-ad-slot',

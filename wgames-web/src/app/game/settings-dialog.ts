@@ -119,6 +119,8 @@ import { Sound } from './sound';
         }
 
         <p class="links">
+          <a routerLink="/legal" (click)="dialog.close()" i18n="@@footer.legal">Legal notice</a>
+          <a routerLink="/terms" (click)="dialog.close()" i18n="@@footer.terms">Terms of use</a>
           <a routerLink="/privacy" (click)="dialog.close()" i18n="@@settings.privacy">Privacy</a>
           <a routerLink="/credits" (click)="dialog.close()" i18n="@@settings.credits">Credits</a>
         </p>

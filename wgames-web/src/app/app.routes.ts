@@ -54,6 +54,16 @@ export const routes: Routes = [
     loadComponent: () => import('./privacy/privacy-page').then((m) => m.PrivacyPage),
   },
   {
+    path: 'legal',
+    title: () => $localize`:@@legal.pageTitle:Legal notice - WGames`,
+    loadComponent: () => import('./legal/legal-notice-page').then((m) => m.LegalNoticePage),
+  },
+  {
+    path: 'terms',
+    title: () => $localize`:@@terms.pageTitle:Terms of use - WGames`,
+    loadComponent: () => import('./legal/terms-page').then((m) => m.TermsPage),
+  },
+  {
     path: '**',
     title: () => $localize`:@@notFound.pageTitle:Page not found - WGames`,
     loadComponent: () => import('./not-found/not-found-page').then((m) => m.NotFoundPage),
