@@ -13,7 +13,7 @@ class UserRepository {
         const result = await databaseService.query<PublicUserRow>(
             `INSERT INTO users (email, display_name, password_hash, role)
             VALUES ($1, $2, '', $3)
-            RETURNING id, email, display_name, role, created_at, updated_at`,
+            RETURNING id, email, display_name, role, ads_off, created_at, updated_at`,
             [record.email, record.displayName, record.role],
         );
         return result.rows[0]!;
@@ -30,7 +30,7 @@ class UserRepository {
                 tokens_valid_after = NOW(),
                 updated_at         = NOW()
             WHERE id = $1 AND role = 'GUEST'
-            RETURNING id, email, display_name, role, created_at, updated_at`,
+            RETURNING id, email, display_name, role, ads_off, created_at, updated_at`,
             [record.id, record.email, record.displayName, record.passwordHash, record.role],
         );
         return result.rows[0] ?? null;
@@ -40,7 +40,7 @@ class UserRepository {
         const result = await databaseService.query<PublicUserRow>(
             `INSERT INTO users (email, display_name, password_hash, role)
              VALUES ($1, $2, $3, $4)
-             RETURNING id, email, display_name, role, created_at, updated_at`,
+             RETURNING id, email, display_name, role, ads_off, created_at, updated_at`,
             [record.email, record.displayName, record.passwordHash, record.role],
         );
 
@@ -49,7 +49,7 @@ class UserRepository {
 
     public async findPublicById(id: string): Promise<PublicUserRow | null> {
         const result = await databaseService.query<PublicUserRow>(
-            `SELECT id, email, display_name, role, created_at, updated_at
+            `SELECT id, email, display_name, role, ads_off, created_at, updated_at
              FROM users WHERE id = $1 LIMIT 1`,
             [id],
         );
@@ -58,7 +58,7 @@ class UserRepository {
 
     public async findByEmailWithPassword(email: string): Promise<UserRow | null> {
         const result = await databaseService.query<UserRow>(
-            `SELECT id, email, display_name, password_hash, role, tokens_valid_after, created_at, updated_at
+            `SELECT id, email, display_name, password_hash, role, ads_off, tokens_valid_after, created_at, updated_at
              FROM users WHERE email = $1 LIMIT 1`,
             [email],
         );
@@ -67,7 +67,7 @@ class UserRepository {
 
     public async findByIdWithPassword(id: string): Promise<UserRow | null> {
         const result = await databaseService.query<UserRow>(
-            `SELECT id, email, display_name, password_hash, role, tokens_valid_after, created_at, updated_at
+            `SELECT id, email, display_name, password_hash, role, ads_off, tokens_valid_after, created_at, updated_at
              FROM users WHERE id = $1 LIMIT 1`,
             [id],
         );
@@ -86,7 +86,7 @@ class UserRepository {
     public async list(limit: number, offset: number): Promise<{ rows: PublicUserRow[]; total: number }> {
         const [dataResult, countResult] = await Promise.all([
             databaseService.query<PublicUserRow>(
-                `SELECT id, email, display_name, role, created_at, updated_at
+                `SELECT id, email, display_name, role, ads_off, created_at, updated_at
                  FROM users ORDER BY created_at DESC LIMIT $1 OFFSET $2`,
                 [limit, offset],
             ),
@@ -125,12 +125,16 @@ class UserRepository {
             values.push(record.role);
             updates.push(`role = $${values.length}`);
         }
+        if (record.adsOff !== undefined) {
+            values.push(record.adsOff);
+            updates.push(`ads_off = $${values.length}`);
+        }
 
         const result = await databaseService.query<PublicUserRow>(
             `UPDATE users
              SET ${updates.join(", ")}, updated_at = NOW()
              WHERE id = $1
-             RETURNING id, email, display_name, role, created_at, updated_at`,
+             RETURNING id, email, display_name, role, ads_off, created_at, updated_at`,
             values,
         );
 

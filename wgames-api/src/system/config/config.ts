@@ -28,6 +28,8 @@ const dotenvLoaded = !dotenv.error;
 
 export const nodeEnv = parseNodeEnv(process.env.NODE_ENV);
 export const isLocal = process.env.FORCE_LOCAL === "true";
+/** Kill switch for every ad on the site, off unless ADS_ENABLED is "true". */
+export const adsEnabled = process.env.ADS_ENABLED === "true";
 
 export function isProduction(): boolean {
     return !isLocal && nodeEnv === NodeEnvEnum.PROD;

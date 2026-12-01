@@ -156,6 +156,8 @@
         @if (current.mode === 'daily') {
           <wg-next-word-countdown (due)="load()" />
         }
+
+        <wg-ad-slot />
       </section>
     } @else {
       @if (current.mode === 'daily') {

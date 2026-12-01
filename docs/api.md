@@ -325,7 +325,7 @@ Returns the logged-in user's profile.
 
 ### PATCH `/api/v1/users/me`
 
-Updates the logged-in user's email or display name.
+Updates the logged-in user's email, display name, or whether they see ads.
 
 **Access** Authenticated
 
@@ -334,9 +334,12 @@ Updates the logged-in user's email or display name.
 {
   "email": "newemail@example.com",
   "displayName": "New Name",
+  "adsOff": true,
   "currentPassword": "Secure123pass"
 }
 ```
+
+`adsOff` must be a boolean (`400 INVALID_FIELD` otherwise). Turning ads off is free for every account.
 
 > ⚠️ If `email` is provided, `currentPassword` is **required**. Changing the email revokes all existing sessions.
 
@@ -643,6 +646,16 @@ Today's ranking of a daily game in one language: the accounts that found the wor
 
 ---
 
+## Ads route: `/api/v1/ads`
+
+### GET `/api/v1/ads`
+
+Whether the site shows ads at all: `{ "enabled": boolean }`, from the `ADS_ENABLED` environment variable, off unless it is `"true"`. A player who turned ads off on their account (`UserDto.adsOff`) sees none either way.
+
+**Access** Public. **Response** `200`.
+
+---
+
 ## Share routes: `/api/v1/share`
 
 Not JSON: they serve link previews for shared results.
@@ -774,6 +787,7 @@ Gives up. **Response** `200`, the final `LexiqSessionDto` with the answer. `400 
   email: string;        // Normalized email (lowercase)
   displayName: string;  // 2–80 characters
   role: "GUEST" | "USER" | "ADMIN";
+  adsOff: boolean;      // the player turned ads off
   createdAt: string;    // ISO 8601
   updatedAt: string;    // ISO 8601
 }

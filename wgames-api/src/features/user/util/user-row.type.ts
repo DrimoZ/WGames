@@ -5,6 +5,7 @@ export type PublicUserRow = {
     email: string;
     display_name: string;
     role: UserRoleEnum;
+    ads_off: boolean;
     created_at: Date;
     updated_at: Date;
 };
@@ -33,4 +34,5 @@ export type UpdateUserRecord = {
     displayName?: string;
     passwordHash?: string;
     role?: UserRoleEnum;
+    adsOff?: boolean;
 };

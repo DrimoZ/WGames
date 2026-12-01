@@ -23,6 +23,7 @@ class UsersController {
                 userId: sub,
                 email: this._optionalString(body["email"], "email"),
                 displayName: this._optionalString(body["displayName"], "displayName"),
+                adsOff: this._optionalBoolean(body["adsOff"], "adsOff"),
                 currentPassword: this._optionalString(body["currentPassword"], "currentPassword"),
             });
             this._ok(req, res, user);
@@ -134,6 +135,14 @@ class UsersController {
         if (value === undefined || value === null) return undefined;
         if (typeof value !== "string" || value.trim().length === 0) {
             throw AppError.badRequest(`${field} must be a non-empty string.`, "INVALID_FIELD");
+        }
+        return value;
+    }
+
+    private _optionalBoolean(value: unknown, field: string): boolean | undefined {
+        if (value === undefined || value === null) return undefined;
+        if (typeof value !== "boolean") {
+            throw AppError.badRequest(`${field} must be true or false.`, "INVALID_FIELD");
         }
         return value;
     }
