@@ -251,7 +251,6 @@
     "rank.emptyLead": "La première place est libre.",
     "rank.ghost": "Toi ici ? Crée un compte pour apparaître au classement",
     "home.playDaily": "Jouer le mot du jour",
-    "archive.cellPlaying": "commencé",
     "archive.seven": "7 lettres",
     "archive.five": "5 lettres",
     "notFound.title": "Ce mot n'est pas dans notre liste",
@@ -288,14 +287,12 @@
     "privacy.rightsTitle": "Tes données, ton choix",
     "privacy.rights": " Tu peux changer ton e-mail et ton nom, ou supprimer ton compte et toutes tes parties, depuis {$START_LINK}ton profil{$CLOSE_LINK}. ",
     "archive.empty": "Pas encore de mot passé : reviens demain.",
-    "archive.toPlay": "À jouer",
-    "archive.allPlayed": "Tu as joué tous les mots passés. Bravo.",
     "archive.countsForStreak": "Compte pour ta série",
-    "archive.resume": "Reprendre",
-    "archive.played": "Déjà joués",
-    "archive.nonePlayed": "Les mots que tu joues arrivent ici, pour revoir ta partie.",
-    "archive.review": "Revoir",
+    "archive.review": "Revoir ma partie",
     "archive.foundInOne": "Trouvé en 1 essai",
-    "archive.foundIn": "Trouvé en {$count} essais"
+    "archive.foundIn": "Trouvé en {$count} essais",
+    "archive.summary": " Trouvés : {$START_TAG_STRONG}{$INTERPOLATION}{$CLOSE_TAG_STRONG} sur {$INTERPOLATION_1} · À jouer : {$START_TAG_STRONG}{$INTERPOLATION_2}{$CLOSE_TAG_STRONG} ",
+    "archive.started": "Commencé",
+    "archive.number": "Mot n°{$INTERPOLATION}"
   }
 }

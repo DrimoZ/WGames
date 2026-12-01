@@ -17,7 +17,13 @@ const DAILY_OF: Record<string, string> = {
 /** Calendar day in Paris, as YYYY-MM-DD: the words of the day change at midnight there. */
 const parisKey = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
 
-type Word = ArchiveEntryDto & { day: string; slug: string; yesterday: boolean };
+type Word = ArchiveEntryDto & {
+  day: string;
+  slug: string;
+  finished: boolean;
+  /** Yesterday's word, not started: it still counts for the streak. */
+  next: boolean;
+};
 
 /**
  * The past words of the day, in the site language: the ones left to play first, then the ones played,
@@ -49,23 +55,23 @@ export class ArchivePage {
     timeZone: 'UTC',
   });
 
-  private readonly words = computed<Word[]>(() =>
+  protected readonly blanks = computed(() =>
+    Array.from({ length: this.slug().endsWith('-7') ? 7 : 5 }, (_, i) => i),
+  );
+  protected readonly words = computed<Word[]>(() =>
     (this.entries() ?? []).map((entry) => {
-      const yesterday = entry.dateKey === this.yesterdayKey;
+      const next = entry.dateKey === this.yesterdayKey && entry.status === null;
       return {
         ...entry,
         day: this.dayFormat.format(new Date(`${entry.dateKey}T12:00:00Z`)),
-        yesterday,
-        slug: yesterday && entry.status === null ? DAILY_OF[this.slug()]! : this.slug(),
+        finished: entry.status !== null && entry.status !== 'playing',
+        next,
+        slug: next ? DAILY_OF[this.slug()]! : this.slug(),
       };
     }),
   );
-  protected readonly toPlay = computed(() =>
-    this.words().filter((word) => word.status === null || word.status === 'playing'),
-  );
-  protected readonly played = computed(() =>
-    this.words().filter((word) => word.status !== null && word.status !== 'playing'),
-  );
+  protected readonly found = computed(() => this.words().filter((word) => word.status === 'won').length);
+  protected readonly left = computed(() => this.words().filter((word) => !word.finished).length);
 
   constructor() {
     effect(() => {

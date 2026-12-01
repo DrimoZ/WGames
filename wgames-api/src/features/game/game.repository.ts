@@ -1,6 +1,6 @@
 import { databaseService } from "../../system/database/database.service";
 import type { GameSessionStatus, Language, LeaderboardPeriod } from "@wgames/shared";
-import type { CreateGameSessionRecord, DailyRankRow, GameRow, GameSessionRow, HistoryRow } from "./game-row.type";
+import type { ArchiveRow, CreateGameSessionRecord, DailyRankRow, GameRow, GameSessionRow, HistoryRow } from "./game-row.type";
 
 class GameRepository {
     public async findAll(): Promise<GameRow[]> {
@@ -201,7 +201,10 @@ class GameRepository {
         return result.rows[0] ?? null;
     }
 
-    /** Scheduled words before `todayKey`, newest first, with the player's game of each: the replay, else the daily game. */
+    /**
+     * Scheduled words before `todayKey`, newest first, with the player's game of each day: a finished game
+     * first, the daily one before the replay. Answer and guesses only come with a finished game.
+     */
     public async findArchive(
         gameId: string,
         language: Language,
@@ -209,19 +212,21 @@ class GameRepository {
         todayKey: string,
         userId: string | null,
         limit: number,
-    ): Promise<{ date_key: string; number: number; status: GameSessionStatus | null; score: number | null }[]> {
-        const result = await databaseService.query<{ date_key: string; number: number; status: GameSessionStatus | null; score: number | null }>(
-            `SELECT to_char(d.date_key, 'YYYY-MM-DD') AS date_key, d.number, COALESCE(s.status, ds.status) AS status,
-                    CASE WHEN s.id IS NOT NULL THEN s.score ELSE ds.score END AS score
+    ): Promise<ArchiveRow[]> {
+        const result = await databaseService.query<ArchiveRow>(
+            `SELECT to_char(d.date_key, 'YYYY-MM-DD') AS date_key, d.number, c.status, c.score,
+                    CASE WHEN c.status <> 'playing' THEN c.state->>'answer' END AS answer,
+                    CASE WHEN c.status <> 'playing' THEN c.state->'guesses' END AS guesses
              FROM daily_words d
-             LEFT JOIN game_sessions s
-                    ON s.game_id = $1 AND s.user_id = $5 AND s.language = d.language
-                   AND s.date_key = to_char(d.date_key, 'YYYY-MM-DD')
-             LEFT JOIN games dg
-                    ON dg.config->>'mode' = 'daily' AND (dg.config->>'wordLength')::int = d.length
-             LEFT JOIN game_sessions ds
-                    ON ds.game_id = dg.id AND ds.user_id = $5 AND ds.language = d.language
-                   AND ds.date_key = to_char(d.date_key, 'YYYY-MM-DD')
+             LEFT JOIN LATERAL (
+                 SELECT s.status, s.score, s.state
+                 FROM game_sessions s
+                 JOIN games g ON g.id = s.game_id
+                 WHERE s.user_id = $5 AND s.language = d.language AND s.date_key = to_char(d.date_key, 'YYYY-MM-DD')
+                   AND (g.id = $1 OR (g.config->>'mode' = 'daily' AND (g.config->>'wordLength')::int = d.length))
+                 ORDER BY s.status = 'playing', g.id = $1
+                 LIMIT 1
+             ) c ON TRUE
              WHERE d.language = $2 AND d.length = $3 AND d.date_key < $4::date
              ORDER BY d.date_key DESC
              LIMIT $6`,
