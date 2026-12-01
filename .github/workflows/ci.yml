@@ -35,8 +35,6 @@ jobs:
       FORCE_LOCAL: "true"
       DB_LOCAL_URL: postgresql://app_user:ci_password@localhost:5432/wgames
       JWT_SECRET: ci-only-secret-not-used-anywhere-else
-      # The e2e players say who they are in X-Forwarded-For, each with its own rate limits.
-      HTTP_TRUSTED_PROXIES: 127.0.0.1
 
     steps:
       - uses: actions/checkout@v4
@@ -61,27 +59,10 @@ jobs:
       - name: Front build
         run: npm run build:web
 
-      - name: Database, words and word of the day
-        run: |
-          npm run words:import
-          npm run --workspace wgames-api words:schedule -- 7 3
-
-      - name: Start the API
-        run: |
-          npm run start:api > api.log 2>&1 &
-          for i in $(seq 1 30); do
-            curl -sf http://localhost:8080/api/v1/games > /dev/null && exit 0
-            sleep 2
-          done
-          cat api.log
-          exit 1
-
+      # Creates the wgames_test database, loads the words and starts its own API.
       - name: API end-to-end tests
         run: npm run test:e2e
-        env:
-          # IPv4, the only kind HTTP_TRUSTED_PROXIES takes; localhost may resolve to ::1.
-          API_URL: http://127.0.0.1:8080/api/v1
 
       - name: API log
         if: failure()
-        run: cat api.log
+        run: cat wgames-api/e2e-api.log

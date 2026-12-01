@@ -38,14 +38,14 @@ npm run start:web   # http://localhost:4200
 | `npm run build:web` | Production build of the front |
 | `npm run test:web` | Front tests |
 | `npm run test:api` | API unit tests |
-| `npm run test:e2e` | API end-to-end tests, against a running API and its database |
+| `npm run test:e2e` | API end-to-end tests, on their own `wgames_test` database and API (port 8090), recreated on each run |
 | `npm run typecheck` | TypeScript check of the API |
 | `npm run words:import` | Load the French and English word lists into the database |
 | `npm run words:schedule -- 365` | Schedule the word of the day further ahead (the API keeps 30 days) |
 
 ## Continuous integration
 
-Every pull request and every push to `main` runs [`.github/workflows/ci.yml`](.github/workflows/ci.yml) on a clean machine with its own PostgreSQL: install, typecheck, API and front tests, front build, then the API is started and the end-to-end tests play real games against it. A red run means something broke; the API log is printed when a step fails.
+Every pull request and every push to `main` runs [`.github/workflows/ci.yml`](.github/workflows/ci.yml) on a clean machine with its own PostgreSQL: install, typecheck, API and front tests, front build, then the end-to-end tests start an API on a fresh `wgames_test` database and play real games against it. A red run means something broke; the API log is printed when a step fails.
 
 ## Documentation
 

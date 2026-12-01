@@ -5,7 +5,7 @@ import pg from "pg";
 
 /**
  * Runs against a live API and its database:
- *   npm run start:api   then   npm run test:e2e
+ *   npm run test:e2e   (scripts/e2e.ts starts it on the wgames_test database)
  * The database is only read, to know the answers the API keeps to itself.
  */
 
