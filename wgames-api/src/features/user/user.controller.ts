@@ -1,6 +1,8 @@
 import { AppError, isUserRole, UserRoleEnum } from "@wgames/shared";
 import type { LetterResult, UserExportDto } from "@wgames/shared";
 import { userRepository } from "./user.repository";
+import { accountEmailService } from "./auth/account-email.service";
+import { mailLanguage } from "./auth/auth.controller";
 import { gameRepository } from "../game/game.repository";
 import { AuthenticatedRequest, getAuthUser } from "../../api/util/authenticated-request.type";
 import { HttpNext, HttpRequest, HttpResponse } from "../../api/util/http.type";
@@ -15,6 +17,15 @@ class UsersController {
             const user = await usersService.getById(sub);
             if (!user) { next(AppError.notFound("User not found.", "USER_NOT_FOUND")); return; }
             this._ok(req, res, user);
+        } catch (error) { next(error); }
+    };
+
+    public sendVerification = async (req: HttpRequest, res: HttpResponse, next: HttpNext): Promise<void> => {
+        try {
+            const user = await usersService.getById(getAuthUser(req).sub);
+            if (!user) { next(AppError.notFound("User not found.", "USER_NOT_FOUND")); return; }
+            if (!user.emailVerified) accountEmailService.sendVerification(user.id, user.email, mailLanguage(req.body));
+            this._ok(req, res, null);
         } catch (error) { next(error); }
     };
 
@@ -62,6 +73,9 @@ class UsersController {
                 adsOff: this._optionalBoolean(body["adsOff"], "adsOff"),
                 currentPassword: this._optionalString(body["currentPassword"], "currentPassword"),
             });
+            if (body["email"] !== undefined && !user.emailVerified) {
+                accountEmailService.sendVerification(user.id, user.email, mailLanguage(body));
+            }
             this._ok(req, res, user);
         } catch (error) { next(error); }
     };

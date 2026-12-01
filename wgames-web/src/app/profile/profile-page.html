@@ -192,6 +192,14 @@
           <button wgButton type="submit" [disabled]="busy() === 'name'" i18n="@@profile.saveName">Save the name</button>
         </form>
 
+        @if (!user.emailVerified) {
+          <form (submit)="resendVerification($event)">
+            <p class="muted" i18n="@@profile.unverified">Your email is not confirmed yet: open the link sent to {{ user.email }}, or get a new one.</p>
+            <ng-container *ngTemplateOutlet="message; context: { $implicit: 'verify' }" />
+            <button wgButton type="submit" [disabled]="busy() === 'verify'" i18n="@@profile.resend">Send the link again</button>
+          </form>
+        }
+
         <form (submit)="saveEmail($event)">
           <label>
             <span i18n="@@account.email">Email</span>

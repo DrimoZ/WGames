@@ -81,6 +81,9 @@ export function validateConfig(): void {
             );
         }
 
+        if (!process.env.SMTP_URL?.trim() || !process.env.MAIL_FROM?.trim()) {
+            throw new Error("[CONFIG] PRODUCTION: SMTP_URL and MAIL_FROM are required to send password and email links.");
+        }
         if (auth.jwtSecret === JWT_SECRET_PLACEHOLDER) {
             throw new Error(
                 "[CONFIG] PRODUCTION: JWT_SECRET is still set to the default placeholder value. " +

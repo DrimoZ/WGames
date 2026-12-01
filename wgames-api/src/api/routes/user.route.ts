@@ -13,6 +13,7 @@ usersRouter.delete( "/me",          requireAuth(), usersController.deleteMe);
 usersRouter.get(    "/me/games",    requireAuth(), gamesController.getHistory);
 usersRouter.get(    "/me/calendar", requireAuth(), gamesController.getCalendar);
 usersRouter.get(    "/me/export",   requireAuth(), usersController.exportMe);
+usersRouter.post(   "/me/email/verification", requireAuth(), usersController.sendVerification);
 
 const requireAdmin = [requireAuth(), requireRole(UserRoleEnum.ADMIN)];
 

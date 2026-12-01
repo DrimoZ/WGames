@@ -203,6 +203,7 @@ class UsersService {
             displayName: row.display_name,
             role:        row.role,
             adsOff:      row.ads_off,
+            emailVerified: row.email_verified_at !== null,
             createdAt:   row.created_at.toISOString(),
             updatedAt:   row.updated_at.toISOString(),
         });

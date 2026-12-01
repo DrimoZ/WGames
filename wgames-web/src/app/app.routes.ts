@@ -23,6 +23,21 @@ export const routes: Routes = [
     loadComponent: () => import('./account/register-page').then((m) => m.RegisterPage),
   },
   {
+    path: 'forgot-password',
+    title: () => $localize`:@@forgot.pageTitle:Forgot password - WGames`,
+    loadComponent: () => import('./account/forgot-password-page').then((m) => m.ForgotPasswordPage),
+  },
+  {
+    path: 'reset-password',
+    title: () => $localize`:@@reset.pageTitle:New password - WGames`,
+    loadComponent: () => import('./account/reset-password-page').then((m) => m.ResetPasswordPage),
+  },
+  {
+    path: 'verify-email',
+    title: () => $localize`:@@verify.pageTitle:Confirm your email - WGames`,
+    loadComponent: () => import('./account/verify-email-page').then((m) => m.VerifyEmailPage),
+  },
+  {
     path: 'archive',
     title: () => $localize`:@@archive.pageTitle:Archive - WGames`,
     loadComponent: () => import('./archive/archive-page').then((m) => m.ArchivePage),

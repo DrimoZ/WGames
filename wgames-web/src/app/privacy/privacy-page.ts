@@ -38,7 +38,8 @@ import { SITE_INFO } from '../legal/site-info';
             Email, the name shown in the rankings, your password (only as a scrypt hash, never readable) and
             whether you turned ads off. Needed to sign in and keep your games on every device: the terms of
             use you accept (contract). Email and password are required to create an account; the name is
-            public in the rankings.
+            public in the rankings. Your email only receives what the account needs: a link to confirm it,
+            and a link to choose a new password when you ask for one. Never newsletters or ads.
           </dd>
           <dt i18n="@@privacy.gamesTerm">Your games</dt>
           <dd i18n="@@privacy.gamesDef">
@@ -74,7 +75,8 @@ import { SITE_INFO } from '../legal/site-info';
       <section>
         <h2 i18n="@@privacy.whoTitle">Who sees it</h2>
         <p i18n="@@privacy.who">
-          Nobody buys your data. The host stores it on our behalf. Your name and scores are public in the
+          Nobody buys your data. The host stores it on our behalf, and an email provider sends the account
+          emails. Your name and scores are public in the
           rankings. When ads are on, Google receives what any ad request carries (page, browser, IP address)
           and may process it outside the European Union, under the EU–US Data Privacy Framework.
         </p>
@@ -85,6 +87,7 @@ import { SITE_INFO } from '../legal/site-info';
         <ul>
           <li i18n="@@privacy.keepAccount">Account and games: until you delete the account, or after 2 years with no sign-in and no game.</li>
           <li i18n="@@privacy.keepGuest">Guest games: deleted 30 days after the last game.</li>
+          <li i18n="@@privacy.keepLinks">Links sent by email: valid 1 hour (new password) or 24 hours (confirming the email), deleted once used or expired.</li>
           <li i18n="@@privacy.keepConsent">Your answer about ad cookies: 6 months, then you are asked again.</li>
           <li i18n="@@privacy.keepLogs">Technical logs at the host: one year at most.</li>
         </ul>

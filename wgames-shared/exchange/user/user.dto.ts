@@ -8,6 +8,8 @@ export type UserDto = {
     role: UserRoleEnum;
     /** The player turned ads off. */
     adsOff: boolean;
+    /** The player opened the link sent to their current address. */
+    emailVerified: boolean;
     createdAt: string;
     updatedAt: string;
 };
@@ -20,6 +22,7 @@ export const isUserDto = (payload: unknown): payload is UserDto => {
         && isNonEmptyString(payload['displayName'])
         && isUserRole(payload['role'])
         && typeof payload['adsOff'] === 'boolean'
+        && typeof payload['emailVerified'] === 'boolean'
         && isIsoDateString(payload['createdAt'])
         && isIsoDateString(payload['updatedAt']);
 };

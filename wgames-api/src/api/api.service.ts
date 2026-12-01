@@ -10,6 +10,7 @@ import { notFoundHandler } from "./middleware/not-found.middleware";
 import { globalErrorHandler } from "./middleware/global-error.middleware";
 import { heartbeatService } from "../system/heartbeat/heartbeat.service";
 import { refreshTokenRepository } from "../features/user/auth/refresh-token.repository";
+import { emailTokenRepository } from "../features/user/auth/email-token.repository";
 import { dailyWordRepository } from "../features/game/lexiq/daily-word.repository";
 import { parisDateKey } from "../features/game/paris-date.function";
 import { userRepository } from "../features/user/user.repository";
@@ -80,6 +81,16 @@ class ApiService {
             24, "hour",
             new Date(),
             "inactive-account-cleanup",
+        );
+
+        heartbeatService.addRecurringTask(
+            async () => {
+                const deleted = await emailTokenRepository.cleanup();
+                loggerService.info(`[Auth] Cleanup: ${deleted} used or expired email links removed.`, "Auth");
+            },
+            24, "hour",
+            new Date(),
+            "email-token-cleanup",
         );
 
         heartbeatService.addTimeout(scheduleDailyWords, 0, "daily-word-schedule");

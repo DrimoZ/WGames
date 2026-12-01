@@ -28,7 +28,7 @@ import { Circled } from '../ui/circled/circled';
 import { Notice } from '../ui/notice/notice';
 import { Skeleton } from '../ui/skeleton/skeleton';
 
-type Form = 'name' | 'email' | 'password' | 'export' | 'delete';
+type Form = 'name' | 'verify' | 'email' | 'password' | 'export' | 'delete';
 
 /** A day of the calendar: null before the 1st, so the 1st falls under its weekday. */
 type CalendarCell = {
@@ -251,6 +251,13 @@ export class ProfilePage {
       link.click();
       URL.revokeObjectURL(url);
       return null;
+    });
+  }
+
+  protected resendVerification(event: SubmitEvent): Promise<void> {
+    return this.run(event, 'verify', async () => {
+      await this.auth.sendVerification();
+      return $localize`:@@profile.resent:Link sent. It works for 24 hours`;
     });
   }
 
