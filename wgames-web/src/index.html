@@ -15,13 +15,7 @@
   <meta property="og:description" content="Lexiq, a word to find every day. Lexiq, un mot à trouver chaque jour.">
   <meta property="og:image" content="og-image.png">
   <meta name="twitter:card" content="summary_large_image">
-  <script>
-    try {
-      var theme = localStorage.getItem('wgames.theme');
-      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
-      if (localStorage.getItem('wgames.contrast') === 'true') document.documentElement.dataset.contrast = 'more';
-    } catch (e) {}
-  </script>
+  <script src="theme-init.js"></script>
 </head>
 <body>
   <app-root></app-root>

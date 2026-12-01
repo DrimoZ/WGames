@@ -1,0 +1,96 @@
+# Production: npm run deploy (after copying deploy/.env.example to deploy/.env and filling it).
+# Only Caddy is published; the API and the database stay on the internal network.
+# Not "wgames": that is the development compose project (Postgres, pgAdmin) of this folder.
+name: wgames-prod
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: wgames
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}
+      POSTGRES_DB: wgames
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wgames -d wgames"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [internal]
+
+  api:
+    build:
+      context: .
+      dockerfile: wgames-api/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 8080
+      DB_PROD_URL: postgresql://wgames:${POSTGRES_PASSWORD}@db:5432/wgames
+      # Inside the internal network: no TLS to the database.
+      DB_SSL: "false"
+      # Caddy is the only proxy in front: its X-Forwarded-For gives the player's address.
+      HTTP_TRUSTED_PROXIES: 172.28.0.0/24
+      CORS_ALLOWED_ORIGINS: ${PUBLIC_URL:?set PUBLIC_URL in deploy/.env}
+      CORS_ALLOW_CREDENTIALS: "true"
+      WEB_URL: ${PUBLIC_URL}
+      API_URL: ${PUBLIC_URL}/api/v1
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in deploy/.env}
+      SMTP_URL: ${SMTP_URL:?set SMTP_URL in deploy/.env}
+      MAIL_FROM: ${MAIL_FROM:?set MAIL_FROM in deploy/.env}
+      ADS_ENABLED: ${ADS_ENABLED:-false}
+    networks: [internal]
+
+  web:
+    build:
+      context: .
+      dockerfile: wgames-web/Dockerfile
+    restart: unless-stopped
+    depends_on: [api]
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [internal]
+
+  # A dump every day in ./backups. Dumps older than 14 days are removed: copy them off the server too.
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./backups:/backups
+    entrypoint:
+      - sh
+      - -c
+      - |
+        while true; do
+          pg_dump -h db -U wgames wgames | gzip > /backups/wgames-$$(date +%F).sql.gz
+          find /backups -name 'wgames-*.sql.gz' -mtime +14 -delete
+          sleep 86400
+        done
+    networks: [internal]
+
+volumes:
+  db_data:
+  caddy_data:
+  caddy_config:
+
+networks:
+  internal:
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24

@@ -1,0 +1,15 @@
+# Build contexts start at the repository root: send only what the images need.
+**/node_modules
+**/dist
+**/.angular
+**/.env
+**/*.log
+.git
+.github
+.claude
+.vscode
+.postman
+postman
+docs
+backups
+deploy/.env

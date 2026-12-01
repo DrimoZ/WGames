@@ -148,3 +148,6 @@ vite.config.ts.timestamp-*
 
 # VSCode settings
 .vscode/
+# Deployment secrets and database dumps
+deploy/.env
+backups/
