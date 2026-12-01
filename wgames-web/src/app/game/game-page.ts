@@ -213,8 +213,8 @@ export class GamePage {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     // Typing in the settings dialog must not reach the board.
     if (event.target instanceof Element && event.target.closest('dialog')) return;
-    // Let a focused button (Try again, Play again...) handle its own Enter.
-    if (event.key === 'Enter' && event.target instanceof HTMLButtonElement) return;
+    // Let a focused button or link (Try again, the header, the skip link...) handle its own Enter.
+    if (event.key === 'Enter' && event.target instanceof Element && event.target.closest('button, a[href]')) return;
 
     const key = keyFromEvent(event);
     if (!key) return;
