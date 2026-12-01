@@ -16,6 +16,8 @@
     "test:e2e": "npm --workspace wgames-api run test:e2e",
     "typecheck": "npm --workspace wgames-api run typecheck",
     "words:import": "npm --workspace wgames-api run words:import",
-    "words:schedule": "npm --workspace wgames-api run words:schedule"
+    "words:schedule": "npm --workspace wgames-api run words:schedule",
+    "deploy": "docker compose -f docker-compose.prod.yml --env-file deploy/.env up -d --build",
+    "deploy:logs": "docker compose -f docker-compose.prod.yml --env-file deploy/.env logs -f api web"
   }
 }

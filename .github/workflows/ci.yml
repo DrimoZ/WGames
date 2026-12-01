@@ -66,3 +66,19 @@ jobs:
       - name: API log
         if: failure()
         run: cat wgames-api/e2e-api.log
+
+  # The production images must keep building: the deployment depends on them.
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the production images
+        run: docker compose -f docker-compose.prod.yml build
+        env:
+          # Only so compose can read its file: nothing is started.
+          POSTGRES_PASSWORD: ci
+          PUBLIC_URL: http://localhost
+          JWT_SECRET: ci-only-secret-not-used-anywhere-else
+          SMTP_URL: smtp://localhost:25
+          MAIL_FROM: ci@localhost

@@ -42,6 +42,8 @@ npm run start:web   # http://localhost:4200
 | `npm run typecheck` | TypeScript check of the API |
 | `npm run words:import` | Load the French and English word lists into the database |
 | `npm run words:schedule -- 365` | Schedule the word of the day further ahead (the API keeps 30 days) |
+| `npm run deploy` | Build and start everything in Docker for production, from `deploy/.env` (see [Deployment](docs/deployment.md)) |
+| `npm run deploy:logs` | Follow the production API and web server logs |
 
 ## Continuous integration
 
@@ -52,6 +54,9 @@ Every pull request and every push to `main` runs [`.github/workflows/ci.yml`](.g
 - [API](docs/api.md)
 - [Architecture](docs/architecture.md)
 - [Design system](docs/design-system.md)
+- [Deployment](docs/deployment.md)
+- [Legal and personal data](docs/legal.md)
+- [Security](docs/security.md)
 
 ## License
 
