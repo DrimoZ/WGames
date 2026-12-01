@@ -629,3 +629,27 @@ describe("rate limit", () => {
         assert.ok(statuses.includes(429), `no 429 in ${statuses.length} guesses`);
     });
 });
+
+describe("ads", () => {
+    it("are off for the whole site unless ADS_ENABLED says otherwise", async () => {
+        const reply = await new Player().call("GET", "/ads");
+        assert.equal(reply.status, 200);
+        assert.deepEqual(reply.body.data, { enabled: false });
+    });
+
+    it("can be turned off on an account", async () => {
+        const player = new Player();
+        const register = await player.call("POST", "/auth/register", {
+            email: uniqueEmail("ads"),
+            password: "Correct-Horse-9",
+            displayName: "Ads E2E",
+        });
+        player.token = register.body.data.accessToken;
+        assert.equal(register.body.data.user.adsOff, false);
+
+        const off = await player.call("PATCH", "/users/me", { adsOff: true });
+        assert.equal(off.body.data.adsOff, true);
+        assert.equal((await player.call("GET", "/users/me")).body.data.adsOff, true);
+        assert.equal(errorCode(await player.call("PATCH", "/users/me", { adsOff: "yes" })), "INVALID_FIELD");
+    });
+});

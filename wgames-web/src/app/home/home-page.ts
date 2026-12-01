@@ -10,6 +10,7 @@ import { NextWordCountdown } from '../game/next-word-countdown';
 import { STREAK_BADGES } from '../game/streak-badges';
 import { Today } from '../game/today';
 import { readWelcomed, Welcome } from './welcome';
+import { AdSlot } from '../ads/ad-slot';
 import { Button } from '../ui/button/button';
 import { Circled } from '../ui/circled/circled';
 
@@ -39,7 +40,7 @@ type Card = TodayGameDto & { name: string; finished: boolean; marks: LetterResul
 /** The day at a glance: what is left to play, the streak, and the rest of the games. */
 @Component({
   selector: 'wg-home-page',
-  imports: [Button, Circled, DailyRanking, NextWordCountdown, RouterLink, Welcome],
+  imports: [AdSlot, Button, Circled, DailyRanking, NextWordCountdown, RouterLink, Welcome],
   templateUrl: './home-page.html',
   styleUrl: './home-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -60,9 +60,10 @@ class UsersService {
         userId: string;
         email?: string;
         displayName?: string;
+        adsOff?: boolean;
         currentPassword?: string;
     }): Promise<UserDto> {
-        const update: { email?: string; displayName?: string } = {};
+        const update: { email?: string; displayName?: string; adsOff?: boolean } = { adsOff: params.adsOff };
 
         if (params.email !== undefined) {
             await this._assertCurrentPassword(params.userId, params.currentPassword);
@@ -201,6 +202,7 @@ class UsersService {
             email:       row.email,
             displayName: row.display_name,
             role:        row.role,
+            adsOff:      row.ads_off,
             createdAt:   row.created_at.toISOString(),
             updatedAt:   row.updated_at.toISOString(),
         });

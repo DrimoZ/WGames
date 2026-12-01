@@ -28,6 +28,7 @@ import { Sound } from './sound';
 import { Today } from './today';
 import { Circled } from '../ui/circled/circled';
 import { Tile } from '../ui/tile/tile';
+import { AdSlot } from '../ads/ad-slot';
 import { buildRows, keyFromEvent, messageFor, shareText, shareUrl } from './game-view';
 
 const LAYOUTS: Record<Language, KeyboardLayout> = { fr: 'azerty', en: 'qwerty' };
@@ -35,6 +36,7 @@ const LAYOUTS: Record<Language, KeyboardLayout> = { fr: 'azerty', en: 'qwerty' }
 @Component({
   selector: 'wg-game-page',
   imports: [
+    AdSlot,
     Board,
     Button,
     Circled,

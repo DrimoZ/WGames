@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { Auth } from './core/auth';
+import { ConsentBanner } from './ads/consent-banner';
 import { SettingsDialog } from './game/settings-dialog';
 import { Today } from './game/today';
 
@@ -12,7 +13,7 @@ import { Today } from './game/today';
  */
 @Component({
   selector: 'app-root',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, SettingsDialog],
+  imports: [ConsentBanner, RouterLink, RouterLinkActive, RouterOutlet, SettingsDialog],
   templateUrl: './app.html',
   styleUrl: './app.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

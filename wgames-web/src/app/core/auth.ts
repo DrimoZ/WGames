@@ -73,6 +73,7 @@ export class Auth {
   async updateProfile(changes: {
     displayName?: string;
     email?: string;
+    adsOff?: boolean;
     currentPassword?: string;
   }): Promise<void> {
     this.user.set(await send(this.http.patch<ReturnDto<UserDto>>(apiUrl('/users/me'), changes)));

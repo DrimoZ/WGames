@@ -139,6 +139,8 @@
       <wg-next-word-countdown />
     </section>
 
+    <wg-ad-slot />
+
     @if (ranking(); as board) {
       <section class="card ranking">
         <wg-daily-ranking [leaderboard]="board" [signedIn]="auth.user() !== null" />
