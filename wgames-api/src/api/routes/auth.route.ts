@@ -7,6 +7,9 @@ const authRouter = Router();
 authRouter.post("/guest", authController.guest);
 authRouter.post("/register", authController.register);
 authRouter.post("/login",    authController.login);
+authRouter.post("/password/forgot", authController.forgotPassword);
+authRouter.post("/password/reset",  authController.resetPassword);
+authRouter.post("/email/verify",    authController.verifyEmail);
 
 // The refresh token travels in an HttpOnly cookie, never in the body.
 authRouter.post("/refresh",  authController.refresh);

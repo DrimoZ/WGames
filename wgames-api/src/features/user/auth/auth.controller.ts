@@ -1,10 +1,17 @@
-import { AppError } from "@wgames/shared";
+import { AppError, isLanguage, type Language } from "@wgames/shared";
+import { accountEmailService } from "./account-email.service";
 import { HttpNext, HttpRequest, HttpResponse } from "../../../api/util/http.type";
 import { authService } from "./auth.service";
 import { apiResponseBuilder } from "../../../api/util/response-builder.class";
 import { getRequestId } from "../../../api/util/request.id.util";
 import { getAuthUser } from "../../../api/util/authenticated-request.type";
 import { GUEST_COOKIE_NAME, readGuestCookie, setGuestCookie } from "../../../api/middleware/resolve-player.middleware";
+
+/** The language of the emails: the one the page sends, English otherwise. */
+export function mailLanguage(body: unknown): Language {
+    const language = (body as { language?: unknown } | null)?.language;
+    return isLanguage(language) ? language : "en";
+}
 
 const REFRESH_TOKEN_COOKIE = "rt";
 const REFRESH_COOKIE_OPTIONS = {
@@ -40,6 +47,7 @@ class AuthController {
             const { user, tokens } = await authService.register({
                 email, displayName, password, guestUserId,
             });
+            accountEmailService.sendVerification(user.id, user.email, mailLanguage(req.body));
 
             this._setRefreshCookie(res, tokens.refreshToken);
             if (guestUserId) res.clearCookie(GUEST_COOKIE_NAME);
@@ -48,6 +56,31 @@ class AuthController {
                 { user, accessToken: tokens.accessToken, expiresIn: tokens.accessTokenExpiresIn },
                 getRequestId(req),
             ));
+        } catch (error) { next(error); }
+    };
+
+    /** Always 200, whether the account exists or not. */
+    public forgotPassword = async (req: HttpRequest, res: HttpResponse, next: HttpNext): Promise<void> => {
+        try {
+            const { email } = this._requireStrings(req.body, ["email"]);
+            await accountEmailService.requestPasswordReset(email, mailLanguage(req.body));
+            res.status(200).json(apiResponseBuilder.success(null, getRequestId(req)));
+        } catch (error) { next(error); }
+    };
+
+    public resetPassword = async (req: HttpRequest, res: HttpResponse, next: HttpNext): Promise<void> => {
+        try {
+            const { token, password } = this._requireStrings(req.body, ["token", "password"]);
+            await accountEmailService.resetPassword(token, password);
+            res.status(200).json(apiResponseBuilder.success(null, getRequestId(req)));
+        } catch (error) { next(error); }
+    };
+
+    public verifyEmail = async (req: HttpRequest, res: HttpResponse, next: HttpNext): Promise<void> => {
+        try {
+            const { token } = this._requireStrings(req.body, ["token"]);
+            await accountEmailService.verifyEmail(token);
+            res.status(200).json(apiResponseBuilder.success(null, getRequestId(req)));
         } catch (error) { next(error); }
     };
 

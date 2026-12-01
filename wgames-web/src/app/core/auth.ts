@@ -3,6 +3,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { catchError, from, switchMap, throwError } from 'rxjs';
 import type { ReturnDto, UserDto, UserExportDto } from '@wgames/shared';
 import { apiUrl, send } from './api';
+import { APP_LANGUAGE } from './language';
 
 type AuthSession = { user: UserDto; accessToken: string; expiresIn: number };
 type Tokens = { accessToken: string; expiresIn: number };
@@ -17,6 +18,8 @@ const SIGNED_IN_KEY = 'wgames.signedIn';
 @Injectable({ providedIn: 'root' })
 export class Auth {
   private readonly http = inject(HttpClient);
+  /** The emails the API sends follow the site language. */
+  private readonly language = inject(APP_LANGUAGE);
   private token: string | null = null;
   private refreshing: Promise<boolean> | null = null;
 
@@ -55,7 +58,7 @@ export class Auth {
       await send(
         this.http.post<ReturnDto<AuthSession>>(
           apiUrl('/auth/register'),
-          { email, displayName, password },
+          { email, displayName, password, language: this.language },
           { withCredentials: true },
         ),
       ),
@@ -76,7 +79,33 @@ export class Auth {
     adsOff?: boolean;
     currentPassword?: string;
   }): Promise<void> {
-    this.user.set(await send(this.http.patch<ReturnDto<UserDto>>(apiUrl('/users/me'), changes)));
+    this.user.set(
+      await send(
+        this.http.patch<ReturnDto<UserDto>>(apiUrl('/users/me'), { ...changes, language: this.language }),
+      ),
+    );
+  }
+
+  /** The API answers the same whether the account exists or not. */
+  async forgotPassword(email: string): Promise<void> {
+    await send(this.http.post<ReturnDto<null>>(apiUrl('/auth/password/forgot'), { email, language: this.language }));
+  }
+
+  /** Signs every device out. */
+  async resetPassword(token: string, password: string): Promise<void> {
+    await send(this.http.post<ReturnDto<null>>(apiUrl('/auth/password/reset'), { token, password }));
+  }
+
+  async verifyEmail(token: string): Promise<void> {
+    await send(this.http.post<ReturnDto<null>>(apiUrl('/auth/email/verify'), { token }));
+    const user = this.user();
+    if (user) this.user.set({ ...user, emailVerified: true });
+  }
+
+  async sendVerification(): Promise<void> {
+    await send(
+      this.http.post<ReturnDto<null>>(apiUrl('/users/me/email/verification'), { language: this.language }),
+    );
   }
 
   /** Everything kept about the player: the right of access and portability. */

@@ -159,6 +159,20 @@ The `rt` cookie (refresh token) is set in the response.
 
 ---
 
+### POST `/api/v1/auth/password/forgot`
+
+Mails a link to choose a new password, valid one hour and once: `{ "email": "...", "language": "fr" }`. Always `200` with `null`, whether an account uses the address or not.
+
+### POST `/api/v1/auth/password/reset`
+
+`{ "token": "...", "password": "..." }`, the token from the link (`/reset-password#token=...`). Sets the password, signs every device out and counts as a confirmed address. `400 INVALID_LINK` for an unknown, used or expired token; a password the policy refuses leaves the link usable.
+
+### POST `/api/v1/auth/email/verify`
+
+`{ "token": "..." }`, from the link mailed at sign-up and on an email change (`/verify-email#token=...`, valid 24 hours). `400 INVALID_LINK` for an unknown, used or expired token, or when the account no longer uses that address.
+
+---
+
 ### POST `/api/v1/auth/login`
 
 Opens a session with existing credentials.
@@ -390,6 +404,12 @@ All sessions (refresh tokens) are revoked after the change. The current access t
 |---|---|---|
 | `400` | `PASSWORD_INVALID` | Wrong `currentPassword` |
 | `400` | `PASSWORD_POLICY_*` | `newPassword` does not meet the password policy |
+
+---
+
+### POST `/api/v1/users/me/email/verification`
+
+Mails a new confirmation link when the address is not confirmed yet: `{ "language": "fr" }`. **Access** Authenticated. `200` with `null`.
 
 ---
 
@@ -797,6 +817,7 @@ Gives up. **Response** `200`, the final `LexiqSessionDto` with the answer. `400 
   displayName: string;  // 2–80 characters
   role: "GUEST" | "USER" | "ADMIN";
   adsOff: boolean;      // the player turned ads off
+  emailVerified: boolean; // the player opened the link sent to this address
   createdAt: string;    // ISO 8601
   updatedAt: string;    // ISO 8601
 }

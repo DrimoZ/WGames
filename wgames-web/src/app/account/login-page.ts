@@ -26,6 +26,7 @@ import { AccountShowcase } from './account-showcase';
           <label>
             <span i18n="@@account.password">Password</span>
             <input name="password" type="password" autocomplete="current-password" required />
+            <a class="hint" routerLink="/forgot-password" i18n="@@login.forgot">Forgot your password?</a>
           </label>
 
           @if (error(); as message) {

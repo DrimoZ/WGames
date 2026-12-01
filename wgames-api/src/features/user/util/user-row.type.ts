@@ -6,6 +6,7 @@ export type PublicUserRow = {
     display_name: string;
     role: UserRoleEnum;
     ads_off: boolean;
+    email_verified_at: Date | null;
     created_at: Date;
     updated_at: Date;
 };

@@ -35,4 +35,5 @@ Checked against the texts on 2026-12-01; read them again if this page is old.
 - Give the publisher's identity to the host, then fill `SITE_INFO` (host name and address, contact address).
 - Pick a host with servers in the EU, set its access logs to one year at most.
 - AdSense: non-personalised ads only, and serve the slot without cookies until consent is `granted`.
+- An email provider in the EU for the account emails, named as a processor (`SMTP_URL`, `MAIL_FROM`).
 - HTTPS everywhere with HSTS, and backups (see [security.md](security.md)).

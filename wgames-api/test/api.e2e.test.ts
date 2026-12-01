@@ -1,5 +1,6 @@
 import "dotenv/config";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { after, describe, it } from "node:test";
 import pg from "pg";
 
@@ -707,5 +708,63 @@ describe("data export", () => {
         assert.equal(playing.answer, null);
 
         assert.equal((await new Player().call("GET", "/users/me/export")).status, 401);
+    });
+});
+
+/** The last link mailed to this address: without SMTP the API prints its mails, and scripts/e2e.ts keeps them in e2e-api.log. */
+async function mailedToken(email: string, page: "reset-password" | "verify-email"): Promise<string> {
+    const link = new RegExp(`/${page}#token=([\\w-]+)`);
+    for (let i = 0; i < 30; i++) {
+        const log = readFileSync("e2e-api.log", "utf8");
+        const start = log.lastIndexOf(`To ${email}:`);
+        const token = start >= 0 ? link.exec(log.slice(start))?.[1] : undefined;
+        if (token) return token;
+        await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    throw new Error(`no ${page} mail for ${email}`);
+}
+
+describe("forgotten password", () => {
+    it("mails a link that sets a new password once, and says the same for unknown emails", async () => {
+        const email = uniqueEmail("forgot");
+        await new Player().call("POST", "/auth/register", { email, password: "Correct-Horse-9", displayName: "Forgot E2E" });
+
+        const known = await new Player().call("POST", "/auth/password/forgot", { email, language: "fr" });
+        const unknown = await new Player().call("POST", "/auth/password/forgot", { email: uniqueEmail("nobody") });
+        assert.equal(known.status, 200);
+        assert.deepEqual(unknown.body.data, known.body.data);
+
+        const token = await mailedToken(email, "reset-password");
+        const weak = await new Player().call("POST", "/auth/password/reset", { token, password: "short" });
+        assert.equal(errorCode(weak), "PASSWORD_POLICY_LENGTH");
+
+        // The refused password did not use up the link.
+        assert.equal((await new Player().call("POST", "/auth/password/reset", { token, password: "New-Horse-Battery-7" })).status, 200);
+        assert.equal(errorCode(await new Player().call("POST", "/auth/password/reset", { token, password: "Other-Horse-Battery-7" })), "INVALID_LINK");
+
+        assert.equal(errorCode(await new Player().call("POST", "/auth/login", { email, password: "Correct-Horse-9" })), "INVALID_CREDENTIALS");
+        const login = await new Player().call("POST", "/auth/login", { email, password: "New-Horse-Battery-7" });
+        assert.equal(login.status, 200);
+        // Opening the mailed link proved the address too.
+        assert.equal(login.body.data.user.emailVerified, true);
+    });
+});
+
+describe("email verification", () => {
+    it("confirms the address once, and asks again when it changes", async () => {
+        const player = new Player();
+        const email = uniqueEmail("verify");
+        const register = await player.call("POST", "/auth/register", { email, password: "Correct-Horse-9", displayName: "Verify E2E", language: "fr" });
+        player.token = register.body.data.accessToken;
+        assert.equal(register.body.data.user.emailVerified, false);
+
+        const token = await mailedToken(email, "verify-email");
+        assert.ok(readFileSync("e2e-api.log", "utf8").includes("Confirme ton adresse WGames"));
+        assert.equal((await new Player().call("POST", "/auth/email/verify", { token })).status, 200);
+        assert.equal((await player.call("GET", "/users/me")).body.data.emailVerified, true);
+        assert.equal(errorCode(await new Player().call("POST", "/auth/email/verify", { token })), "INVALID_LINK");
+
+        const changed = await player.call("PATCH", "/users/me", { email: uniqueEmail("verify-new"), currentPassword: "Correct-Horse-9" });
+        assert.equal(changed.body.data.emailVerified, false);
     });
 });

@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { apiUrl } from './api';
 import { Auth, authInterceptor } from './auth';
+import { APP_LANGUAGE } from './language';
 
 const user = {
   id: 'u1',
@@ -39,6 +40,7 @@ describe('authInterceptor', () => {
       providers: [
         provideHttpClient(withInterceptors([authInterceptor])),
         provideHttpClientTesting(),
+        { provide: APP_LANGUAGE, useValue: 'en' },
       ],
     });
     http = TestBed.inject(HttpClient);
