@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { ArchiveEntryDto } from '@wgames/shared';
 import { APP_LANGUAGE } from '../core/language';
@@ -15,7 +23,8 @@ const DAILY_OF: Record<string, string> = {
 };
 
 /** Calendar day in Paris, as YYYY-MM-DD: the words of the day change at midnight there. */
-const parisKey = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
+const parisKey = () =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
 
 type Word = ArchiveEntryDto & {
   day: string;
@@ -70,7 +79,9 @@ export class ArchivePage {
       };
     }),
   );
-  protected readonly found = computed(() => this.words().filter((word) => word.status === 'won').length);
+  protected readonly found = computed(
+    () => this.words().filter((word) => word.status === 'won').length,
+  );
   protected readonly left = computed(() => this.words().filter((word) => !word.finished).length);
 
   constructor() {

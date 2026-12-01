@@ -13,8 +13,9 @@ import { Button } from '../ui/button/button';
         <div class="text">
           <h2 id="consent-title" i18n="@@consent.title">Ads and cookies</h2>
           <p i18n="@@consent.body">
-            A few small ads keep WGames free, never during a game. With your consent, the ad network
-            may use cookies to choose them. Without it, ads only depend on the page, with no tracker.
+            A few small ads keep WGames free, never during a game and never personalised. With your
+            consent, the ad network may use cookies to limit repeats and fight fraud. Without it, no ad
+            cookie at all.
           </p>
           <a routerLink="/privacy" i18n="@@consent.more">Privacy policy</a>
         </div>

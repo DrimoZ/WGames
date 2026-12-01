@@ -30,6 +30,15 @@
 
 <router-outlet />
 
+@if (!inGame()) {
+  <footer class="foot">
+    <a routerLink="/legal" i18n="@@footer.legal">Legal notice</a>
+    <a routerLink="/terms" i18n="@@footer.terms">Terms of use</a>
+    <a routerLink="/privacy" i18n="@@footer.privacy">Privacy</a>
+    <a routerLink="/credits" i18n="@@footer.credits">Credits</a>
+  </footer>
+}
+
 <wg-consent-banner />
 
 <nav class="tabs" aria-label="Main" i18n-aria-label="@@nav.label">

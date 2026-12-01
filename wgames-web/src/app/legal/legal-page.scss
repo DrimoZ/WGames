@@ -1,0 +1,54 @@
+// Shared by the legal notice, the terms and the privacy policy.
+.page {
+  display: grid;
+  gap: var(--space-6);
+  max-inline-size: 42rem;
+  margin-inline: auto;
+  padding: var(--space-8) var(--page-gutter) var(--space-12);
+}
+
+.lead,
+.updated {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+section {
+  display: grid;
+  gap: var(--space-3);
+}
+
+h2 {
+  font-size: var(--text-lg);
+}
+
+p,
+ul {
+  margin: 0;
+}
+
+ul {
+  display: grid;
+  gap: var(--space-2);
+  padding-inline-start: var(--space-5);
+}
+
+dl {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+dt {
+  font-weight: 700;
+}
+
+dd {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-muted);
+}
+
+.missing {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
