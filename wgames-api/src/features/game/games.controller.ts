@@ -154,6 +154,7 @@ class GamesController {
                 dateKey: row.date_key,
                 puzzleNumber: row.number,
                 status: row.status,
+                score: row.score,
             }));
             res.status(200).json(apiResponseBuilder.success(entries, getRequestId(req)));
         } catch (error) { next(error); }
