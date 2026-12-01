@@ -209,9 +209,10 @@ class GameRepository {
         todayKey: string,
         userId: string | null,
         limit: number,
-    ): Promise<{ date_key: string; number: number; status: GameSessionStatus | null }[]> {
-        const result = await databaseService.query<{ date_key: string; number: number; status: GameSessionStatus | null }>(
-            `SELECT to_char(d.date_key, 'YYYY-MM-DD') AS date_key, d.number, COALESCE(s.status, ds.status) AS status
+    ): Promise<{ date_key: string; number: number; status: GameSessionStatus | null; score: number | null }[]> {
+        const result = await databaseService.query<{ date_key: string; number: number; status: GameSessionStatus | null; score: number | null }>(
+            `SELECT to_char(d.date_key, 'YYYY-MM-DD') AS date_key, d.number, COALESCE(s.status, ds.status) AS status,
+                    CASE WHEN s.id IS NOT NULL THEN s.score ELSE ds.score END AS score
              FROM daily_words d
              LEFT JOIN game_sessions s
                     ON s.game_id = $1 AND s.user_id = $5 AND s.language = d.language
@@ -227,6 +228,19 @@ class GameRepository {
             [gameId, language, length, todayKey, userId, limit],
         );
         return result.rows;
+    }
+
+    /** The player's finished daily game of a past day, for this word length. */
+    public async findFinishedDailyOfDay(userId: string, language: Language, wordLength: number, dateKey: string): Promise<GameSessionRow | null> {
+        const result = await databaseService.query<GameSessionRow>(
+            `SELECT s.* FROM game_sessions s
+             JOIN games g ON g.id = s.game_id
+             WHERE s.user_id = $1 AND s.language = $2 AND s.date_key = $3 AND s.status <> 'playing'
+               AND g.config->>'mode' = 'daily' AND (g.config->>'wordLength')::int = $4
+             LIMIT 1`,
+            [userId, language, dateKey, wordLength],
+        );
+        return result.rows[0] ?? null;
     }
 
     /** The player's sessions of the daily games between two days (YYYY-MM-DD), in one language. */

@@ -530,6 +530,12 @@ describe("catching up yesterday", () => {
         assert.equal(stats.currentStreak, 1);
         const archive = (await player.call("GET", "/games/lexiq-archive-5/archive?language=fr")).body.data;
         assert.equal(archive.find((item: any) => item.dateKey === daysAgo(1)).status, "won");
+        assert.equal(archive.find((item: any) => item.dateKey === daysAgo(1)).score, 1);
+
+        // Opened from the archive, the day shows the game played, not a new one.
+        const review = (await player.call("POST", "/games/lexiq-archive-5/sessions", { language: "fr", date: daysAgo(1) })).body.data;
+        assert.equal(review.id, session.id);
+        assert.equal(review.status, "won");
     });
 
     it("refuses an older day, and a day already replayed in the archive", async () => {

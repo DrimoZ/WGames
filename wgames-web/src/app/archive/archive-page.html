@@ -2,110 +2,86 @@
   <header class="head">
     <h1 i18n="@@archive.heading">Archive</h1>
     <p class="muted" i18n="@@archive.lead">
-      The words of the past days, to play again. They count for no streak and no ranking.
+      The words of the past days. Yesterday's still counts for your streak, the older ones are just for fun.
     </p>
   </header>
 
-  <div class="pickers">
-    <div class="segmented" role="group" aria-label="Game" i18n-aria-label="@@profile.game">
-      @for (option of slugs; track option) {
-        <button type="button" [attr.aria-pressed]="option === slug()" (click)="slug.set(option)">
-          {{ lengthOf(option) }}
-        </button>
-      }
-    </div>
-    <label>
-      <span class="visually-hidden" i18n="@@language.label">Language</span>
-      <select (change)="chooseLanguage($event)">
-        @for (option of languages; track option) {
-          <option [value]="option" [selected]="option === language()">{{ languageNames[option] }}</option>
-        }
-      </select>
-    </label>
+  <div class="segmented" role="group" aria-label="Game" i18n-aria-label="@@profile.game">
+    @for (option of slugs; track option) {
+      <button type="button" [attr.aria-pressed]="option === slug()" (click)="slug.set(option)">
+        {{ lengthOf(option) }}
+      </button>
+    }
   </div>
 
   @if (error(); as message) {
     <wg-notice tone="error">{{ message }}</wg-notice>
+  } @else if (entries() === null) {
+    <p class="muted" i18n="@@state.loading">Loading…</p>
+  } @else if (entries()!.length === 0) {
+    <p class="muted" i18n="@@archive.empty">No past word yet: come back tomorrow.</p>
   } @else {
     <div class="layout">
-      <section class="card calendar" aria-labelledby="month-title">
-        <div class="calendar-head">
-          <h2 id="month-title" class="month">{{ monthLabel() }}</h2>
-          <div class="arrows">
-            <button
-              type="button"
-              (click)="shiftMonth(-1)"
-              [disabled]="!canGoBack()"
-              aria-label="Previous month"
-              i18n-aria-label="@@calendar.previous"
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
-            </button>
-            <button
-              type="button"
-              (click)="shiftMonth(1)"
-              [disabled]="!canGoForward()"
-              aria-label="Next month"
-              i18n-aria-label="@@calendar.next"
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
-            </button>
-          </div>
-        </div>
-
-        <div class="weekdays" aria-hidden="true">
-          @for (name of weekdays; track $index) {
-            <span>{{ name }}</span>
-          }
-        </div>
-        <ol class="days">
-          @for (cell of cells(); track $index) {
-            @if (!cell) {
-              <li class="blank" aria-hidden="true"></li>
-            } @else if (cell.state === 'today') {
-              <li>
-                <a class="today" [routerLink]="['/play', dailySlug()]" [attr.aria-label]="cell.label">
-                  <span class="day">{{ cell.day }}</span>
-                </a>
-              </li>
-            } @else if (cell.entry) {
-              <li>
+      <section class="card" aria-labelledby="to-play-title">
+        <h2 id="to-play-title">
+          <span i18n="@@archive.toPlay">To play</span>
+          <span class="count">{{ toPlay().length }}</span>
+        </h2>
+        @if (toPlay().length === 0) {
+          <p class="muted" i18n="@@archive.allPlayed">You played every past word. Nice.</p>
+        } @else {
+          <ul class="words">
+            @for (word of toPlay(); track word.dateKey) {
+              <li [class.highlight]="word.yesterday && word.status === null">
+                <span class="when">
+                  <strong>{{ word.day }}</strong>
+                  <small>#{{ word.puzzleNumber }}</small>
+                </span>
+                @if (word.yesterday && word.status === null) {
+                  <span class="tag" i18n="@@archive.countsForStreak">Counts for your streak</span>
+                } @else if (word.status === 'playing') {
+                  <span class="tag muted" i18n="@@archive.cellPlaying">started</span>
+                }
                 <a
-                  [class]="cell.state"
-                  [routerLink]="['/play', cell.state === 'open' && cell.dateKey === yesterdayKey ? dailySlug() : slug()]"
-                  [queryParams]="{ date: cell.dateKey }"
-                  [attr.aria-label]="cell.label"
+                  wgButton
+                  [variant]="word.yesterday && word.status === null ? 'primary' : 'secondary'"
+                  [routerLink]="['/play', word.slug]"
+                  [queryParams]="{ date: word.dateKey }"
                 >
-                  <span class="day">{{ cell.day }}</span>
-                  <span class="number" aria-hidden="true">#{{ cell.entry.puzzleNumber }}</span>
+                  @if (word.status === 'playing') {
+                    <ng-container i18n="@@archive.resume">Resume</ng-container>
+                  } @else {
+                    <ng-container i18n="@@home.play">Play</ng-container>
+                  }
                 </a>
-              </li>
-            } @else {
-              <li class="none" [attr.aria-label]="cell.label">
-                <span class="day" aria-hidden="true">{{ cell.day }}</span>
               </li>
             }
-          }
-        </ol>
+          </ul>
+        }
       </section>
 
-      <aside class="card summary" aria-labelledby="summary-title">
-        <h2 id="summary-title" class="small" i18n="@@archive.thisMonth">This month</h2>
-        @if (entries()) {
-          <p class="catch-up">{{ catchUpText(toCatchUp()) }}</p>
-          @if (oldestOpen(); as date) {
-            <a wgButton variant="primary" [routerLink]="['/play', slug()]" [queryParams]="{ date }" i18n="@@archive.playOldest">
-              Play the oldest one
-            </a>
-          }
+      <section class="card" aria-labelledby="played-title">
+        <h2 id="played-title">
+          <span i18n="@@archive.played">Played</span>
+          <span class="count">{{ played().length }}</span>
+        </h2>
+        @if (played().length === 0) {
+          <p class="muted" i18n="@@archive.nonePlayed">The words you play show up here, to see your game again.</p>
+        } @else {
+          <ul class="words">
+            @for (word of played(); track word.dateKey) {
+              <li>
+                <span class="when">
+                  <strong>{{ word.day }}</strong>
+                  <small>#{{ word.puzzleNumber }}</small>
+                </span>
+                <span class="result" [class.won]="word.status === 'won'">{{ resultOf(word) }}</span>
+                <a wgButton [routerLink]="['/play', word.slug]" [queryParams]="{ date: word.dateKey }" i18n="@@archive.review">See</a>
+              </li>
+            }
+          </ul>
         }
-        <p class="legend" aria-hidden="true">
-          <span><i class="open"></i><span i18n="@@archive.legendOpen">To play</span></span>
-          <span><i class="won"></i><span i18n="@@calendar.legendWon">Found</span></span>
-          <span><i class="lost"></i><span i18n="@@calendar.legendLost">Not found</span></span>
-          <span><i class="today"></i><span i18n="@@archive.legendToday">Today, in the daily game</span></span>
-        </p>
-      </aside>
+      </section>
     </div>
   }
 </main>

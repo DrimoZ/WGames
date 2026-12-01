@@ -27,6 +27,12 @@ export abstract class BaseGameService<TDto extends GameSessionDto = GameSessionD
             : await gameRepository.findPlayingSession(game.id, userId, language);
         if (existing) return this._buildSessionDto(existing, game);
 
+        // A day finished in the daily game is shown as it was played, not dealt again.
+        if (game.config["mode"] === "archive") {
+            const played = await gameRepository.findFinishedDailyOfDay(userId, language, Number(game.config["wordLength"]), dateKey!);
+            if (played) return this._buildSessionDto(played, game);
+        }
+
         // A word already replayed in the archive would be a free catch-up.
         const catchUp = game.config["mode"] === "daily" && dateKey !== parisDateKey();
         if (catchUp && await gameRepository.hasPlayedDay(userId, language, Number(game.config["wordLength"]), dateKey!)) {
