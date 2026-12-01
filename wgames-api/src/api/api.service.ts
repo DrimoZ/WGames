@@ -16,6 +16,8 @@ import { userRepository } from "../features/user/user.repository";
 
 const GRACEFUL_SHUTDOWN_TIMEOUT_MS = 8_000;
 const INACTIVE_GUEST_DAYS = 30;
+/** Accounts with no sign-in and no game for 2 years are deleted, as the privacy policy says. */
+const INACTIVE_USER_DAYS = 730;
 const API_PREFIX = "/api/v1";
 const DAILY_WORDS_DAYS_AHEAD = 30;
 const LOW_UNUSED_ANSWERS = 60;
@@ -68,6 +70,16 @@ class ApiService {
             24, "hour",
             new Date(),
             "guest-cleanup",
+        );
+
+        heartbeatService.addRecurringTask(
+            async () => {
+                const deleted = await userRepository.deleteInactiveUsers(INACTIVE_USER_DAYS);
+                loggerService.info(`[Auth] Cleanup: ${deleted} inactive accounts removed.`, "Auth");
+            },
+            24, "hour",
+            new Date(),
+            "inactive-account-cleanup",
         );
 
         heartbeatService.addTimeout(scheduleDailyWords, 0, "daily-word-schedule");

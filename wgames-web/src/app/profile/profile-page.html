@@ -228,6 +228,12 @@
           <button wgButton type="submit" [disabled]="busy() === 'password'" i18n="@@profile.savePassword">Change the password</button>
         </form>
 
+        <form (submit)="downloadData($event)">
+          <p class="muted" i18n="@@profile.exportLead">Everything WGames keeps about you, in a file you can open or take elsewhere.</p>
+          <ng-container *ngTemplateOutlet="message; context: { $implicit: 'export' }" />
+          <button wgButton type="submit" [disabled]="busy() === 'export'" i18n="@@profile.export">Download my data</button>
+        </form>
+
         <details>
           <summary i18n="@@profile.delete">Delete my account</summary>
           <form (submit)="deleteAccount($event)">

@@ -47,8 +47,8 @@ import { SITE_INFO } from '../legal/site-info';
           </dd>
           <dt i18n="@@privacy.securityTerm">Security</dt>
           <dd i18n="@@privacy.securityDef">
-            Your IP address is used, in memory only, to limit how many requests a device can make and how
-            many sign-in attempts an account can take. It is not stored by WGames. The host may keep technical
+            Your IP address is used, in memory only, to limit how many requests a device can make. It is
+            not stored by WGames. Failed sign-ins are counted per account, in memory too. The host may keep technical
             access logs. Based on our legitimate interest in protecting the site and your account.
           </dd>
           <dt i18n="@@privacy.adsTerm">Ads</dt>

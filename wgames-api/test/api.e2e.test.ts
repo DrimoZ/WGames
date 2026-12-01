@@ -663,3 +663,49 @@ describe("ads", () => {
         assert.equal(errorCode(await player.call("PATCH", "/users/me", { adsOff: "yes" })), "INVALID_FIELD");
     });
 });
+
+describe("sign-in lock", () => {
+    it("locks an account after 10 failures, from any address, even with the right password", async () => {
+        const email = uniqueEmail("lock");
+        const password = "Correct-Horse-9";
+        await new Player().call("POST", "/auth/register", { email, password, displayName: "Lock E2E" });
+
+        // A new player each time: a new address, so only the per-account lock can stop them.
+        for (let i = 0; i < 10; i++) {
+            const reply = await new Player().call("POST", "/auth/login", { email, password: "Wrong-Horse-9" });
+            assert.equal(errorCode(reply), "INVALID_CREDENTIALS");
+        }
+        const locked = await new Player().call("POST", "/auth/login", { email, password });
+        assert.equal(locked.status, 429);
+        assert.equal(errorCode(locked), "ACCOUNT_LOCKED");
+    });
+});
+
+describe("data export", () => {
+    it("gives the account and every game, without the answer of a game still being played", async () => {
+        const player = new Player();
+        const email = uniqueEmail("export");
+        const register = await player.call("POST", "/auth/register", { email, password: "Correct-Horse-9", displayName: "Export E2E" });
+        player.token = register.body.data.accessToken;
+
+        const daily = (await player.start("lexiq-daily-5")).body.data;
+        await player.guess(daily.id, await answerOf(daily.id));
+        await player.start("lexiq-free-5");
+
+        const reply = await player.call("GET", "/users/me/export");
+        assert.equal(reply.status, 200);
+        const data = reply.body.data;
+        assert.equal(data.account.email, email);
+        assert.ok(data.account.lastSeenAt);
+        assert.equal(data.games.length, 2);
+        const [won, playing] = data.games;
+        assert.equal(won.game, "lexiq-daily-5");
+        assert.equal(won.status, "won");
+        assert.equal(won.answer, await answerOf(daily.id));
+        assert.equal(won.guesses.length, 1);
+        assert.equal(playing.status, "playing");
+        assert.equal(playing.answer, null);
+
+        assert.equal((await new Player().call("GET", "/users/me/export")).status, 401);
+    });
+});

@@ -195,6 +195,7 @@ The `rt` cookie is set in the response.
 |---|---|---|
 | `400` | `INVALID_CREDENTIALS` | Wrong email or password (the message is deliberately generic) |
 | `429` | `RATE_LIMIT_EXCEEDED` | Too many attempts from this IP |
+| `429` | `ACCOUNT_LOCKED` | 10 failures on this email within 15 minutes, from any IP: locked for 15 minutes. Unknown emails get the same answer |
 
 ---
 
@@ -389,6 +390,14 @@ All sessions (refresh tokens) are revoked after the change. The current access t
 |---|---|---|
 | `400` | `PASSWORD_INVALID` | Wrong `currentPassword` |
 | `400` | `PASSWORD_POLICY_*` | `newPassword` does not meet the password policy |
+
+---
+
+### GET `/api/v1/users/me/export`
+
+Everything kept about the logged-in user, for the GDPR rights of access and portability: the `UserDto` with `lastSeenAt`, and every game with its guesses. The answer of a game still being played is `null`.
+
+**Access** Authenticated. **Response** `200`, a `UserExportDto`.
 
 ---
 

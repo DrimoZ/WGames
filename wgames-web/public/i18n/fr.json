@@ -340,7 +340,7 @@
     "privacy.gamesTerm": "Tes parties",
     "privacy.gamesDef": " Les mots essayés, le résultat, le jour et le temps mis. Utilisés pour tes stats, tes séries et les classements (contrat). Sans compte, elles sont gardées sous un cookie d'invité. ",
     "privacy.securityTerm": "Sécurité",
-    "privacy.securityDef": " Ton adresse IP sert, en mémoire seulement, à limiter le nombre de requêtes d'un appareil et de tentatives de connexion sur un compte. WGames ne la conserve pas. L'hébergeur peut garder des journaux techniques d'accès. Base : notre intérêt légitime à protéger le site et ton compte. ",
+    "privacy.securityDef": " Ton adresse IP sert, en mémoire seulement, à limiter le nombre de requêtes d'un appareil. WGames ne la conserve pas. Les connexions ratées sont comptées par compte, en mémoire aussi. L'hébergeur peut garder des journaux techniques d'accès. Base : notre intérêt légitime à protéger le site et ton compte. ",
     "privacy.adsTerm": "Publicités",
     "privacy.adsDef": " Quand les pubs sont actives, elles ne sont jamais personnalisées : elles dépendent seulement de la page. Si tu acceptes les cookies publicitaires, la régie (Google AdSense) peut utiliser des cookies pour limiter la répétition d'une pub et lutter contre la fraude (ton consentement, que tu peux retirer dans les réglages). Si tu refuses, aucun cookie publicitaire n'est utilisé. ",
     "privacy.cookiesTitle": "Cookies et stockage du navigateur",
@@ -364,6 +364,9 @@
     "privacy.minorsTitle": "Enfants",
     "privacy.minors": " Tout le monde peut jouer. Si tu as moins de 15 ans, demande à un parent avant d'accepter les cookies publicitaires : en France, en dessous de cet âge, le consentement se donne avec un parent. ",
     "privacy.safeTitle": "Sécurité",
-    "privacy.safe": " Les connexions sont chiffrées, les mots de passe hachés, les tentatives de connexion limitées et un compte est bloqué un moment après des échecs répétés. Si une violation mettait tes données en danger, la CNIL serait prévenue sous 72 heures, et toi aussi si le risque est élevé. "
+    "privacy.safe": " Les connexions sont chiffrées, les mots de passe hachés, les tentatives de connexion limitées et un compte est bloqué un moment après des échecs répétés. Si une violation mettait tes données en danger, la CNIL serait prévenue sous 72 heures, et toi aussi si le risque est élevé. ",
+    "account.locked": "Trop d'essais ratés sur ce compte. Attends 15 minutes, puis réessaie",
+    "profile.exportLead": "Tout ce que WGames garde sur toi, dans un fichier que tu peux ouvrir ou emporter ailleurs.",
+    "profile.export": "Télécharger mes données"
   }
 }
