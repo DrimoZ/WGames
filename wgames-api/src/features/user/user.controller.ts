@@ -1,4 +1,7 @@
 import { AppError, isUserRole, UserRoleEnum } from "@wgames/shared";
+import type { LetterResult, UserExportDto } from "@wgames/shared";
+import { userRepository } from "./user.repository";
+import { gameRepository } from "../game/game.repository";
 import { AuthenticatedRequest, getAuthUser } from "../../api/util/authenticated-request.type";
 import { HttpNext, HttpRequest, HttpResponse } from "../../api/util/http.type";
 import { ListUsersParams, usersService } from "./user.service";
@@ -12,6 +15,39 @@ class UsersController {
             const user = await usersService.getById(sub);
             if (!user) { next(AppError.notFound("User not found.", "USER_NOT_FOUND")); return; }
             this._ok(req, res, user);
+        } catch (error) { next(error); }
+    };
+
+    /** Everything kept about the signed in player, as JSON: GDPR rights of access and portability. */
+    public exportMe = async (req: HttpRequest, res: HttpResponse, next: HttpNext): Promise<void> => {
+        try {
+            const { sub } = getAuthUser(req);
+            const [user, lastSeen, sessions] = await Promise.all([
+                usersService.getById(sub),
+                userRepository.findLastSeen(sub),
+                gameRepository.findAllForExport(sub),
+            ]);
+            if (!user || !lastSeen) { next(AppError.notFound("User not found.", "USER_NOT_FOUND")); return; }
+
+            const data: UserExportDto = {
+                exportedAt: new Date().toISOString(),
+                account: { ...user, lastSeenAt: lastSeen.toISOString() },
+                games: sessions.map((session) => {
+                    const state = session.state as { answer?: string; guesses?: { guess: string; result: LetterResult[] }[] };
+                    return {
+                        game: session.slug,
+                        language: session.language,
+                        dateKey: session.date_key,
+                        status: session.status,
+                        score: session.score,
+                        startedAt: session.started_at.toISOString(),
+                        endedAt: session.ended_at?.toISOString() ?? null,
+                        answer: session.status === "playing" ? null : state.answer ?? null,
+                        guesses: (state.guesses ?? []).map(({ guess, result }) => ({ guess, result })),
+                    };
+                }),
+            };
+            this._ok(req, res, data);
         } catch (error) { next(error); }
     };
 

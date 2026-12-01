@@ -222,6 +222,7 @@ class AuthService {
             config.auth;
 
         const accessToken = await tokenService.signAccessToken({ sub: userId, role });
+        await userRepository.touchLastSeen(userId);
 
         const { raw, hash } = tokenService.generateRefreshToken();
         const expiresAt = new Date(Date.now() + refreshTokenTtlSeconds * 1000);

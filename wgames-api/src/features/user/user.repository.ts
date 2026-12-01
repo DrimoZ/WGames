@@ -167,6 +167,33 @@ class UserRepository {
         return result.rowCount ?? 0;
     }
 
+    /** Accounts with no sign-in and no game for `days` days, with their games. Admins are kept. */
+    public async deleteInactiveUsers(days: number): Promise<number> {
+        const result = await databaseService.query(
+            `DELETE FROM users u
+             WHERE u.role = 'USER'
+               AND u.last_seen_at < NOW() - make_interval(days => $1)
+               AND NOT EXISTS (
+                   SELECT 1 FROM game_sessions s
+                   WHERE s.user_id = u.id AND s.started_at > NOW() - make_interval(days => $1)
+               )`,
+            [days],
+        );
+        return result.rowCount ?? 0;
+    }
+
+    public async findLastSeen(id: string): Promise<Date | null> {
+        const result = await databaseService.query<{ last_seen_at: Date }>(
+            `SELECT last_seen_at FROM users WHERE id = $1`,
+            [id],
+        );
+        return result.rows[0]?.last_seen_at ?? null;
+    }
+
+    public async touchLastSeen(id: string): Promise<void> {
+        await databaseService.query(`UPDATE users SET last_seen_at = NOW() WHERE id = $1`, [id]);
+    }
+
     public async updateRole(id: string, role: UserRoleEnum): Promise<PublicUserRow | null> {
         return this.update(id, { role });
     }

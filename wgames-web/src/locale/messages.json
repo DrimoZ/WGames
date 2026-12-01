@@ -252,6 +252,8 @@
     "profile.saveEmail": "Change the email",
     "profile.newPassword": "New password",
     "profile.savePassword": "Change the password",
+    "profile.exportLead": "Everything WGames keeps about you, in a file you can open or take elsewhere.",
+    "profile.export": "Download my data",
     "profile.delete": "Delete my account",
     "profile.deleteWarning": "Your games, stats and ranking go with it. This cannot be undone.",
     "profile.deleteConfirm": " Delete for good ",

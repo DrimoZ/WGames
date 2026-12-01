@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse, type HttpInterceptorFn } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { catchError, from, switchMap, throwError } from 'rxjs';
-import type { ReturnDto, UserDto } from '@wgames/shared';
+import type { ReturnDto, UserDto, UserExportDto } from '@wgames/shared';
 import { apiUrl, send } from './api';
 
 type AuthSession = { user: UserDto; accessToken: string; expiresIn: number };
@@ -77,6 +77,11 @@ export class Auth {
     currentPassword?: string;
   }): Promise<void> {
     this.user.set(await send(this.http.patch<ReturnDto<UserDto>>(apiUrl('/users/me'), changes)));
+  }
+
+  /** Everything kept about the player: the right of access and portability. */
+  exportData(): Promise<UserExportDto> {
+    return send(this.http.get<ReturnDto<UserExportDto>>(apiUrl('/users/me/export')));
   }
 
   /** Signs every device out, this one included. */
