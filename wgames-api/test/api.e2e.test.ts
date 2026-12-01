@@ -724,6 +724,29 @@ async function mailedToken(email: string, page: "reset-password" | "verify-email
     throw new Error(`no ${page} mail for ${email}`);
 }
 
+describe("skins", () => {
+    it("are earned with the streak: locked ones are refused until then", async () => {
+        const player = new Player();
+        const register = await player.call("POST", "/auth/register", { email: uniqueEmail("skin"), password: "Correct-Horse-9", displayName: "Skin E2E" });
+        player.token = register.body.data.accessToken;
+        assert.equal(register.body.data.user.skin, "highlighter");
+
+        assert.equal(errorCode(await player.call("PATCH", "/users/me", { skin: "stamp" })), "SKIN_LOCKED");
+        assert.equal(errorCode(await player.call("PATCH", "/users/me", { skin: "rainbow" })), "INVALID_FIELD");
+
+        // Seven won days in a row, the last one yesterday, earn the 7-day skin.
+        await db.query(
+            `INSERT INTO game_sessions (game_id, user_id, status, date_key, language, score, ended_at)
+             SELECT g.id, $1, 'won', to_char(CURRENT_DATE - d, 'YYYY-MM-DD'), 'fr', 3, NOW()
+             FROM games g, generate_series(1, 7) d WHERE g.slug = 'lexiq-daily-5'`,
+            [register.body.data.user.id],
+        );
+        const stamp = await player.call("PATCH", "/users/me", { skin: "stamp" });
+        assert.equal(stamp.body.data.skin, "stamp");
+        assert.equal(errorCode(await player.call("PATCH", "/users/me", { skin: "forest" })), "SKIN_LOCKED");
+    });
+});
+
 describe("forgotten password", () => {
     it("mails a link that sets a new password once, and says the same for unknown emails", async () => {
         const email = uniqueEmail("forgot");

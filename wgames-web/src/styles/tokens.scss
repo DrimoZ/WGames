@@ -158,6 +158,43 @@
   color-scheme: dark;
 }
 
+// Board skins, earned with the streak (SKINS in @wgames/shared). Only the colors change, the marks
+// keep their shapes, and high contrast below still wins. Also set on a preview to show one skin.
+[data-skin='highlighter'] {
+  --state-correct-bg: light-dark(var(--highlighter), var(--mustard));
+  --state-correct-edge: light-dark(var(--highlighter-edge), var(--mustard-edge));
+  --state-correct-text: light-dark(var(--ink), var(--slate-900));
+  --state-present-mark: light-dark(var(--pen-red), var(--coral));
+}
+
+[data-skin='chalk'] {
+  --state-correct-bg: light-dark(#f4a6a0, #f1a9a0);
+  --state-correct-edge: light-dark(#b5615a, #c97c73);
+  --state-correct-text: #2a1414;
+  --state-present-mark: light-dark(#8f7400, var(--mustard));
+}
+
+[data-skin='stamp'] {
+  --state-correct-bg: light-dark(#b42318, #d4432f);
+  --state-correct-edge: light-dark(#7a1710, #a32d1f);
+  --state-correct-text: #fff7ee;
+  --state-present-mark: light-dark(#8f7400, var(--mustard));
+}
+
+[data-skin='forest'] {
+  --state-correct-bg: light-dark(#2e6b45, #3f8f5c);
+  --state-correct-edge: light-dark(#1d4a2f, #2e6b45);
+  --state-correct-text: #f3f6ef;
+  --state-present-mark: light-dark(#b45309, #f0a24b);
+}
+
+[data-skin='ink'] {
+  --state-correct-bg: light-dark(var(--ink), var(--paper-50));
+  --state-correct-edge: light-dark(var(--black), var(--paper-300));
+  --state-correct-text: light-dark(var(--white), var(--ink));
+  --state-present-mark: light-dark(var(--pen-red), var(--coral));
+}
+
 @mixin high-contrast {
   --color-bg: light-dark(var(--white), var(--black));
   --color-surface: light-dark(var(--white), var(--black));

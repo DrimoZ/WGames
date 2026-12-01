@@ -43,4 +43,9 @@ describe("renderGridPng", () => {
         assert.deepEqual(image.pixel(5, 5), [0x17, 0x18, 0x1a]);
         assert.deepEqual(image.pixel(600, 315 + 60), [0xe8, 0xb9, 0x31]);
     });
+
+    it("fills the right spot with the skin's color", () => {
+        const image = decode(renderGridPng([[2, 2, 2, 2, 2]], "stamp"));
+        assert.deepEqual(image.pixel(600, 315), [0xd4, 0x43, 0x2f]);
+    });
 });

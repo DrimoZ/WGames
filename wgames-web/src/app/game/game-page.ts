@@ -8,6 +8,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { SKINS } from '@wgames/shared';
 import type { GameStatsDto, Language, LeaderboardDto, LexiqSessionDto } from '@wgames/shared';
 import { APP_LANGUAGE } from '../core/language';
 import { Board } from '../ui/board/board';
@@ -24,6 +25,7 @@ import { GameStats } from './game-stats';
 import { HowToPlay } from './how-to-play';
 import { NextWordCountdown } from './next-word-countdown';
 import { newBadge } from './streak-badges';
+import { SKIN_NAMES } from './skins';
 import { Sound } from './sound';
 import { Today } from './today';
 import { Circled } from '../ui/circled/circled';
@@ -141,6 +143,11 @@ export class GamePage {
     if (!stats || session?.mode !== 'daily' || session.status !== 'won') return null;
     return newBadge(stats.currentStreak);
   });
+  /** The skin that badge unlocks, if any. */
+  protected readonly newSkin = computed(() => {
+    const skin = SKINS.find((entry) => entry.streak > 0 && entry.streak === this.badge());
+    return skin ? SKIN_NAMES[skin.id] : null;
+  });
 
   constructor() {
     effect(() => {
@@ -217,7 +224,7 @@ export class GamePage {
 
   /** Share sheet on phones, clipboard elsewhere: a desktop share dialog is rarely what people want. */
   protected async share(session: LexiqSessionDto): Promise<void> {
-    const text = shareText(session, shareUrl(session, this.slug()));
+    const text = shareText(session, shareUrl(session, this.slug(), this.auth.user()?.skin));
     this.shared.set(null);
     try {
       if (navigator.share && matchMedia('(pointer: coarse)').matches) {

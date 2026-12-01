@@ -8,3 +8,4 @@ export * from './archive-entry.dto.js';
 export * from './today.dto.js';
 export * from './leaderboard.dto.js';
 export * from './language.type.js';
+export * from './skin.type.js';

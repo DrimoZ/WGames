@@ -356,6 +356,8 @@ Updates the logged-in user's email, display name, or whether they see ads.
 
 `adsOff` must be a boolean (`400 INVALID_FIELD` otherwise). Turning ads off is free for every account.
 
+`skin` is one of `SKINS` in `@wgames/shared` (`400 INVALID_FIELD` otherwise), earned with the best streak of any word of the day in any language: `highlighter` (always), `chalk` (3 days), `stamp` (7), `forest` (30), `ink` (100). `403 SKIN_LOCKED` until then.
+
 > ⚠️ If `email` is provided, `currentPassword` is **required**. Changing the email revokes all existing sessions.
 
 **Response** `200`, the updated `UserDto`.
@@ -697,7 +699,7 @@ A small HTML page with Open Graph tags: the title is the score (`Lexiq #42 (FR) 
 
 ### GET `/api/v1/share/image.png?g=00102.22222`
 
-The same grid as a 1200x630 PNG, drawn like the board. Cached for a year: the image only depends on its URL.
+The same grid as a 1200x630 PNG, drawn like the board. Cached for a year: the image only depends on its URL. `&s=stamp` draws it in that skin's colors (the share page passes it on); an unknown skin draws the default one.
 
 ---
 
@@ -818,6 +820,7 @@ Gives up. **Response** `200`, the final `LexiqSessionDto` with the answer. `400 
   role: "GUEST" | "USER" | "ADMIN";
   adsOff: boolean;      // the player turned ads off
   emailVerified: boolean; // the player opened the link sent to this address
+  skin: string;         // board skin, one of SKINS
   createdAt: string;    // ISO 8601
   updatedAt: string;    // ISO 8601
 }

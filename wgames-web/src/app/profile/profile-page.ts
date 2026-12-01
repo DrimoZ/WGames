@@ -17,6 +17,7 @@ import type {
   Language,
 } from '@wgames/shared';
 import { accountMessage } from '../account/account-error';
+import { SkinPicker } from './skin-picker';
 import { Auth } from '../core/auth';
 import { APP_LANGUAGE, LANGUAGE_NAMES } from '../core/language';
 import { GameApi } from '../game/game-api';
@@ -45,7 +46,7 @@ const parisKey = (date = new Date()) =>
 
 @Component({
   selector: 'wg-profile-page',
-  imports: [Button, Circled, GameStats, NgTemplateOutlet, Notice, RouterLink, Skeleton, StreakBadges],
+  imports: [SkinPicker, Button, Circled, GameStats, NgTemplateOutlet, Notice, RouterLink, Skeleton, StreakBadges],
   templateUrl: './profile-page.html',
   styleUrl: './profile-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

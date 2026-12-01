@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, untracked
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
+import { DEFAULT_SKIN } from '@wgames/shared';
 import { Auth } from './core/auth';
 import { ConsentBanner } from './ads/consent-banner';
 import { SettingsDialog } from './game/settings-dialog';
@@ -47,6 +48,10 @@ export class App {
     effect(() => {
       this.auth.user();
       untracked(() => this.today.refresh());
+    });
+    // The board skin follows the account, the default one for guests.
+    effect(() => {
+      document.documentElement.dataset['skin'] = this.auth.user()?.skin ?? DEFAULT_SKIN;
     });
   }
 

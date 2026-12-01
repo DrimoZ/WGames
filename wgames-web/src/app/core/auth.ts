@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse, type HttpInterceptorFn } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { catchError, from, switchMap, throwError } from 'rxjs';
-import type { ReturnDto, UserDto, UserExportDto } from '@wgames/shared';
+import type { ReturnDto, Skin, UserDto, UserExportDto } from '@wgames/shared';
 import { apiUrl, send } from './api';
 import { APP_LANGUAGE } from './language';
 
@@ -77,6 +77,7 @@ export class Auth {
     displayName?: string;
     email?: string;
     adsOff?: boolean;
+    skin?: Skin;
     currentPassword?: string;
   }): Promise<void> {
     this.user.set(

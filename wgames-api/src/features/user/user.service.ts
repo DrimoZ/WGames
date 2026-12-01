@@ -1,4 +1,7 @@
-import { AppError, isUserDto, isUserRole, UserDto, UserRoleEnum, validateDto } from '@wgames/shared';
+import { AppError, hasEarnedSkin, isUserDto, isUserRole, LANGUAGES, UserDto, UserRoleEnum, validateDto, type Skin } from '@wgames/shared';
+import { gameRepository } from '../game/game.repository';
+import { dailyStreak } from '../game/game-stats.function';
+import { parisDateKey } from '../game/paris-date.function';
 import { userRepository } from './user.repository';
 import { passwordService } from '../../system/password/password.service';
 import { PublicUserRow, UserRow } from './util/user-row.type';
@@ -61,9 +64,17 @@ class UsersService {
         email?: string;
         displayName?: string;
         adsOff?: boolean;
+        skin?: Skin;
         currentPassword?: string;
     }): Promise<UserDto> {
-        const update: { email?: string; displayName?: string; adsOff?: boolean } = { adsOff: params.adsOff };
+        const update: { email?: string; displayName?: string; adsOff?: boolean; skin?: Skin } = { adsOff: params.adsOff };
+
+        if (params.skin !== undefined) {
+            if (!hasEarnedSkin(params.skin, await bestDailyStreak(params.userId))) {
+                throw AppError.forbidden("Keep your streak going to earn this skin.", "SKIN_LOCKED");
+            }
+            update.skin = params.skin;
+        }
 
         if (params.email !== undefined) {
             await this._assertCurrentPassword(params.userId, params.currentPassword);
@@ -204,6 +215,7 @@ class UsersService {
             role:        row.role,
             adsOff:      row.ads_off,
             emailVerified: row.email_verified_at !== null,
+            skin:        row.skin,
             createdAt:   row.created_at.toISOString(),
             updatedAt:   row.updated_at.toISOString(),
         });
@@ -211,3 +223,17 @@ class UsersService {
 }
 
 export const usersService = new UsersService();
+
+/** The best streak of any word of the day, in any language: what earns the skins. */
+async function bestDailyStreak(userId: string): Promise<number> {
+    const dailies = (await gameRepository.findAll()).filter((game) => game.config["mode"] === "daily");
+    let best = 0;
+    for (const game of dailies) {
+        for (const language of LANGUAGES) {
+            const sessions = await gameRepository.findFinishedSessions(game.id, userId, language);
+            const days = sessions.filter((s) => s.date_key).map((s) => ({ dateKey: s.date_key!, won: s.status === "won" }));
+            best = Math.max(best, dailyStreak(days, parisDateKey()).best);
+        }
+    }
+    return best;
+}

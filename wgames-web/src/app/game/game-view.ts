@@ -1,3 +1,4 @@
+import { DEFAULT_SKIN, type Skin } from '@wgames/shared';
 import type { LetterResult, LexiqSessionDto } from '@wgames/shared';
 import type { BoardTile } from '../ui/board/board';
 import type { KeyboardKey } from '../ui/keyboard/keyboard';
@@ -47,7 +48,8 @@ export function shareText(session: LexiqSessionDto, url: string): string {
 const MARK_DIGITS: Record<LetterResult, string> = { absent: '0', present: '1', correct: '2' };
 
 /** Link to the shared result: its preview shows the score and the marks, opening it leads to the game. */
-export function shareUrl(session: LexiqSessionDto, slug: string): string {
+/** The link of a shared result. A skin other than the default one colors its preview image. */
+export function shareUrl(session: LexiqSessionDto, slug: string, skin: Skin = DEFAULT_SKIN): string {
   const params = new URLSearchParams();
   if (session.puzzleNumber !== null) params.set('n', String(session.puzzleNumber));
   params.set('lang', session.language);
@@ -57,6 +59,7 @@ export function shareUrl(session: LexiqSessionDto, slug: string): string {
       .map(({ result }) => result.map((state) => MARK_DIGITS[state]).join(''))
       .join('.'),
   );
+  if (skin !== DEFAULT_SKIN) params.set('s', skin);
   return apiUrl(`/share/${slug}?${params}`);
 }
 

@@ -391,6 +391,17 @@
     "privacy.keepLinks": "Liens envoyés par e-mail : valables 1 heure (nouveau mot de passe) ou 24 heures (confirmation de l'adresse), supprimés une fois utilisés ou expirés.",
     "profile.unverified": "Ton adresse n'est pas encore confirmée : ouvre le lien envoyé à {$INTERPOLATION}, ou demandes-en un nouveau.",
     "profile.resend": "Renvoyer le lien",
-    "profile.resent": "Lien envoyé. Il marche pendant 24 heures"
+    "profile.resent": "Lien envoyé. Il marche pendant 24 heures",
+    "account.skinLocked": "Continue ta série pour gagner ce thème",
+    "skins.unlocked": "Nouveau thème de grille : {$INTERPOLATION}. Choisis-le sur ton profil.",
+    "skins.highlighter": "Surligneur",
+    "skins.chalk": "Craie",
+    "skins.stamp": "Tampon",
+    "skins.forest": "Forêt",
+    "skins.ink": "Encre",
+    "skins.title": "Thèmes de grille",
+    "skins.lead": "Gagnés avec ta série. Seules les couleurs changent : les marques gardent leur forme.",
+    "skins.locked": "Série de {$INTERPOLATION} jours",
+    "skins.current": "Utilisé"
   }
 }
