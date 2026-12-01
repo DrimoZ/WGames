@@ -7,6 +7,7 @@
     "account.invalidName": "Your name needs 2 to 80 characters",
     "account.weakPassword": "Use at least 12 characters with a lowercase letter, an uppercase letter and a digit",
     "account.wrongPassword": "Wrong password",
+    "account.locked": "Too many failed attempts on this account. Wait 15 minutes, then try again",
     "error.rateLimited": "Slow down a little, then try again",
     "error.network": "Can't reach the server. Check your connection and try again",
     "error.unknown": "Something went wrong, try again",

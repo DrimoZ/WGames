@@ -663,3 +663,20 @@ describe("ads", () => {
         assert.equal(errorCode(await player.call("PATCH", "/users/me", { adsOff: "yes" })), "INVALID_FIELD");
     });
 });
+
+describe("sign-in lock", () => {
+    it("locks an account after 10 failures, from any address, even with the right password", async () => {
+        const email = uniqueEmail("lock");
+        const password = "Correct-Horse-9";
+        await new Player().call("POST", "/auth/register", { email, password, displayName: "Lock E2E" });
+
+        // A new player each time: a new address, so only the per-account lock can stop them.
+        for (let i = 0; i < 10; i++) {
+            const reply = await new Player().call("POST", "/auth/login", { email, password: "Wrong-Horse-9" });
+            assert.equal(errorCode(reply), "INVALID_CREDENTIALS");
+        }
+        const locked = await new Player().call("POST", "/auth/login", { email, password });
+        assert.equal(locked.status, 429);
+        assert.equal(errorCode(locked), "ACCOUNT_LOCKED");
+    });
+});

@@ -17,6 +17,8 @@ export function accountMessage(error: unknown): string {
     case 'PASSWORD_INVALID':
     case 'PASSWORD_REQUIRED':
       return $localize`:@@account.wrongPassword:Wrong password`;
+    case 'ACCOUNT_LOCKED':
+      return $localize`:@@account.locked:Too many failed attempts on this account. Wait 15 minutes, then try again`;
     case 'RATE_LIMITED':
       return $localize`:@@error.rateLimited:Slow down a little, then try again`;
     case 'NETWORK':
