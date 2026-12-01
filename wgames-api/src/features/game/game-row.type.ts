@@ -54,3 +54,12 @@ export type HistoryRow = {
     guesses: { result: LetterResult[] }[] | null;
     ended_at: Date;
 };
+
+export type ArchiveRow = {
+    date_key: string;
+    number: number;
+    status: GameSessionStatus | null;
+    score: number | null;
+    answer: string | null;
+    guesses: { result: LetterResult[] }[] | null;
+};

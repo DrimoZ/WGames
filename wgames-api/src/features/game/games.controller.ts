@@ -155,6 +155,8 @@ class GamesController {
                 puzzleNumber: row.number,
                 status: row.status,
                 score: row.score,
+                answer: row.answer,
+                marks: row.guesses?.map((guess) => guess.result) ?? null,
             }));
             res.status(200).json(apiResponseBuilder.success(entries, getRequestId(req)));
         } catch (error) { next(error); }

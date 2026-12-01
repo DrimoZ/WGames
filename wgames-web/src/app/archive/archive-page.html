@@ -1,87 +1,80 @@
 <main>
   <header class="head">
-    <h1 i18n="@@archive.heading">Archive</h1>
-    <p class="muted" i18n="@@archive.lead">
-      The words of the past days. Yesterday's still counts for your streak, the older ones are just for fun.
-    </p>
+    <div class="title">
+      <h1 i18n="@@archive.heading">Archive</h1>
+      <p class="muted" i18n="@@archive.lead">
+        The words of the past days. Yesterday's still counts for your streak, the older ones are just for fun.
+      </p>
+    </div>
+    <div class="segmented" role="group" aria-label="Game" i18n-aria-label="@@profile.game">
+      @for (option of slugs; track option) {
+        <button type="button" [attr.aria-pressed]="option === slug()" (click)="slug.set(option)">
+          {{ lengthOf(option) }}
+        </button>
+      }
+    </div>
   </header>
-
-  <div class="segmented" role="group" aria-label="Game" i18n-aria-label="@@profile.game">
-    @for (option of slugs; track option) {
-      <button type="button" [attr.aria-pressed]="option === slug()" (click)="slug.set(option)">
-        {{ lengthOf(option) }}
-      </button>
-    }
-  </div>
 
   @if (error(); as message) {
     <wg-notice tone="error">{{ message }}</wg-notice>
   } @else if (entries() === null) {
     <p class="muted" i18n="@@state.loading">Loading…</p>
-  } @else if (entries()!.length === 0) {
+  } @else if (words().length === 0) {
     <p class="muted" i18n="@@archive.empty">No past word yet: come back tomorrow.</p>
   } @else {
-    <div class="layout">
-      <section class="card" aria-labelledby="to-play-title">
-        <h2 id="to-play-title">
-          <span i18n="@@archive.toPlay">To play</span>
-          <span class="count">{{ toPlay().length }}</span>
-        </h2>
-        @if (toPlay().length === 0) {
-          <p class="muted" i18n="@@archive.allPlayed">You played every past word. Nice.</p>
-        } @else {
-          <ul class="words">
-            @for (word of toPlay(); track word.dateKey) {
-              <li [class.highlight]="word.yesterday && word.status === null">
-                <span class="when">
-                  <strong>{{ word.day }}</strong>
-                  <small>#{{ word.puzzleNumber }}</small>
-                </span>
-                @if (word.yesterday && word.status === null) {
-                  <span class="tag" i18n="@@archive.countsForStreak">Counts for your streak</span>
-                } @else if (word.status === 'playing') {
-                  <span class="tag muted" i18n="@@archive.cellPlaying">started</span>
-                }
-                <a
-                  wgButton
-                  [variant]="word.yesterday && word.status === null ? 'primary' : 'secondary'"
-                  [routerLink]="['/play', word.slug]"
-                  [queryParams]="{ date: word.dateKey }"
-                >
-                  @if (word.status === 'playing') {
-                    <ng-container i18n="@@archive.resume">Resume</ng-container>
-                  } @else {
-                    <ng-container i18n="@@home.play">Play</ng-container>
-                  }
-                </a>
-              </li>
-            }
-          </ul>
-        }
-      </section>
+    <p class="summary" i18n="@@archive.summary">
+      Found: <strong>{{ found() }}</strong> of {{ words().length }} · To play: <strong>{{ left() }}</strong>
+    </p>
 
-      <section class="card" aria-labelledby="played-title">
-        <h2 id="played-title">
-          <span i18n="@@archive.played">Played</span>
-          <span class="count">{{ played().length }}</span>
-        </h2>
-        @if (played().length === 0) {
-          <p class="muted" i18n="@@archive.nonePlayed">The words you play show up here, to see your game again.</p>
-        } @else {
-          <ul class="words">
-            @for (word of played(); track word.dateKey) {
-              <li>
-                <span class="when">
-                  <strong>{{ word.day }}</strong>
-                  <small>#{{ word.puzzleNumber }}</small>
-                </span>
-                <span class="result" [class.won]="word.status === 'won'">{{ resultOf(word) }}</span>
-                <a wgButton [routerLink]="['/play', word.slug]" [queryParams]="{ date: word.dateKey }" i18n="@@archive.review">See</a>
-              </li>
+    <ul class="gallery">
+      @for (word of words(); track word.dateKey) {
+        <li class="card word" [class.next]="word.next">
+          <div class="cover">
+            @if (word.next) {
+              <span class="chip strong" i18n="@@archive.countsForStreak">Counts for your streak</span>
+            } @else if (word.status === 'playing') {
+              <span class="chip" i18n="@@archive.started">Started</span>
+            } @else if (word.finished) {
+              <span class="chip" [class.strong]="word.status === 'won'">{{ resultOf(word) }}</span>
             }
-          </ul>
-        }
-      </section>
-    </div>
+
+            @if (word.finished && word.marks) {
+              <span class="marks" role="img" [attr.aria-label]="resultOf(word)" [style.--cols]="blanks().length">
+                @for (row of word.marks; track $index) {
+                  @for (mark of row; track $index) {
+                    <i [class]="mark"></i>
+                  }
+                }
+              </span>
+            } @else {
+              <span class="blanks" aria-hidden="true" [style.--cols]="blanks().length">
+                @for (i of blanks(); track i) {
+                  <i></i>
+                }
+              </span>
+            }
+          </div>
+
+          <div class="body">
+            <h2>{{ word.day }}</h2>
+            <p class="muted" i18n="@@archive.number">Word #{{ word.puzzleNumber }}</p>
+            @if (word.finished && word.answer) {
+              <span class="answer" [class.won]="word.status === 'won'" [attr.aria-label]="word.answer">
+                @for (letter of word.answer.split(''); track $index) {
+                  <i aria-hidden="true">{{ letter }}</i>
+                }
+              </span>
+            }
+            @if (word.finished) {
+              <a wgButton [routerLink]="['/play', word.slug]" [queryParams]="{ date: word.dateKey }" i18n="@@archive.review">See my game</a>
+            } @else if (word.status === 'playing') {
+              <a wgButton variant="primary" [routerLink]="['/play', word.slug]" [queryParams]="{ date: word.dateKey }" i18n="@@home.resume">Resume</a>
+            } @else {
+              <a wgButton [variant]="word.next ? 'primary' : 'secondary'" [routerLink]="['/play', word.slug]" [queryParams]="{ date: word.dateKey }" i18n="@@home.play">Play</a>
+            }
+          </div>
+        </li>
+      }
+    </ul>
   }
 </main>
