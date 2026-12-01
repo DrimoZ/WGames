@@ -59,6 +59,11 @@ input {
   }
 }
 
+a.hint {
+  display: inline-block;
+  padding-block: 3px;
+}
+
 .hint {
   color: var(--color-text-muted);
   font-size: var(--text-sm);

@@ -402,6 +402,7 @@
     "skins.title": "Thèmes de grille",
     "skins.lead": "Gagnés avec ta série. Seules les couleurs changent : les marques gardent leur forme.",
     "skins.locked": "Série de {$INTERPOLATION} jours",
-    "skins.current": "Utilisé"
+    "skins.current": "Utilisé",
+    "nav.skip": "Aller au contenu"
   }
 }

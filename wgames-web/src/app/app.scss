@@ -236,11 +236,31 @@
   border-block-start: 1px solid var(--color-border);
   font-size: var(--text-sm);
 
+  // 24px high at least: WCAG 2.2 target size.
   a {
+    display: inline-block;
+    padding-block: 3px;
     color: var(--color-text-muted);
   }
 
   a:hover {
     color: var(--color-text);
+  }
+}
+
+// Hidden until a keyboard user reaches it, first thing on the page.
+.skip {
+  position: absolute;
+  inset: var(--space-2) auto auto var(--space-2);
+  z-index: 30;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-text);
+  color: var(--color-bg);
+  font-weight: 700;
+  transform: translateY(-200%);
+
+  &:focus-visible {
+    transform: none;
   }
 }

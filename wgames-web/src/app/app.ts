@@ -55,6 +55,14 @@ export class App {
     });
   }
 
+  /** Keyboard users jump over the header to the page itself. */
+  protected skipToContent(event: Event): void {
+    event.preventDefault();
+    const main = document.querySelector('main');
+    main?.setAttribute('tabindex', '-1');
+    main?.focus();
+  }
+
   /** Whatever page is open, it showed the account's data: start again as a guest. */
   protected async signOut(): Promise<void> {
     await this.auth.logout();
