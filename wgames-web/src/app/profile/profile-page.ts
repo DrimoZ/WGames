@@ -28,7 +28,7 @@ import { Circled } from '../ui/circled/circled';
 import { Notice } from '../ui/notice/notice';
 import { Skeleton } from '../ui/skeleton/skeleton';
 
-type Form = 'name' | 'email' | 'password' | 'delete';
+type Form = 'name' | 'email' | 'password' | 'export' | 'delete';
 
 /** A day of the calendar: null before the 1st, so the 1st falls under its weekday. */
 type CalendarCell = {
@@ -236,6 +236,20 @@ export class ProfilePage {
         String(form.get('newPassword')),
       );
       await this.signInAgain($localize`:@@profile.passwordSaved:Password changed. Sign in again`);
+      return null;
+    });
+  }
+
+  /** Saves the export as a JSON file, built in the page: nothing goes through another server. */
+  protected downloadData(event: SubmitEvent): Promise<void> {
+    return this.run(event, 'export', async () => {
+      const data = await this.auth.exportData();
+      const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `wgames-${data.exportedAt.slice(0, 10)}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
       return null;
     });
   }

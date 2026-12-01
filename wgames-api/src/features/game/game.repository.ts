@@ -235,6 +235,18 @@ class GameRepository {
         return result.rows;
     }
 
+    /** Every game of a player, oldest first, for their data export. */
+    public async findAllForExport(userId: string): Promise<(GameSessionRow & { slug: string })[]> {
+        const result = await databaseService.query<GameSessionRow & { slug: string }>(
+            `SELECT s.*, g.slug FROM game_sessions s
+             JOIN games g ON g.id = s.game_id
+             WHERE s.user_id = $1
+             ORDER BY s.started_at`,
+            [userId],
+        );
+        return result.rows;
+    }
+
     /** The player's finished daily game of a past day, for this word length. */
     public async findFinishedDailyOfDay(userId: string, language: Language, wordLength: number, dateKey: string): Promise<GameSessionRow | null> {
         const result = await databaseService.query<GameSessionRow>(

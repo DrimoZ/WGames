@@ -680,3 +680,32 @@ describe("sign-in lock", () => {
         assert.equal(errorCode(locked), "ACCOUNT_LOCKED");
     });
 });
+
+describe("data export", () => {
+    it("gives the account and every game, without the answer of a game still being played", async () => {
+        const player = new Player();
+        const email = uniqueEmail("export");
+        const register = await player.call("POST", "/auth/register", { email, password: "Correct-Horse-9", displayName: "Export E2E" });
+        player.token = register.body.data.accessToken;
+
+        const daily = (await player.start("lexiq-daily-5")).body.data;
+        await player.guess(daily.id, await answerOf(daily.id));
+        await player.start("lexiq-free-5");
+
+        const reply = await player.call("GET", "/users/me/export");
+        assert.equal(reply.status, 200);
+        const data = reply.body.data;
+        assert.equal(data.account.email, email);
+        assert.ok(data.account.lastSeenAt);
+        assert.equal(data.games.length, 2);
+        const [won, playing] = data.games;
+        assert.equal(won.game, "lexiq-daily-5");
+        assert.equal(won.status, "won");
+        assert.equal(won.answer, await answerOf(daily.id));
+        assert.equal(won.guesses.length, 1);
+        assert.equal(playing.status, "playing");
+        assert.equal(playing.answer, null);
+
+        assert.equal((await new Player().call("GET", "/users/me/export")).status, 401);
+    });
+});
