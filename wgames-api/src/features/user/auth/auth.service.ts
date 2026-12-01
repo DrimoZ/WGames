@@ -7,6 +7,7 @@ import { tokenService } from "./token.service";
 import { refreshTokenRepository } from "./refresh-token.repository";
 import type { RefreshTokenRow } from "../util/refresh-token-row.type";
 import { config } from "../../../system/config/config";
+import { signInLock } from "./sign-in-lock";
 
 export type AuthTokens = {
     accessToken: string;
@@ -108,9 +109,11 @@ class AuthService {
         email: string;
         password: string;
     }): Promise<LoginResult> {
-        const row = await userRepository.findByEmailWithPassword(
-            params.email.trim().toLowerCase(),
-        );
+        const email = params.email.trim().toLowerCase();
+        if (signInLock.isLocked(email)) {
+            throw AppError.tooManyRequests("Too many failed sign-ins. Try again in a few minutes.", "ACCOUNT_LOCKED");
+        }
+        const row = await userRepository.findByEmailWithPassword(email);
 
         // Unknown emails still pay for a hash so response time does not reveal which accounts exist.
         const passwordValid = row
@@ -118,12 +121,14 @@ class AuthService {
             : await passwordService.dummyVerify();
 
         if (!row || !passwordValid) {
+            signInLock.fail(email);
             throw AppError.badRequest(
                 "Invalid email or password.",
                 "INVALID_CREDENTIALS",
             );
         }
 
+        signInLock.clear(email);
         const user = usersService.toUserDto(row);
         const tokens = await this._issueTokens(user.id, user.role, null);
 

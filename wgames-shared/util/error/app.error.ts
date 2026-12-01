@@ -31,4 +31,8 @@ export class AppError extends Error {
     public static forbidden(message: string, code = "FORBIDDEN"): AppError {
         return new AppError(403, code, message);
     }
+
+    public static tooManyRequests(message: string, code = "TOO_MANY_REQUESTS"): AppError {
+        return new AppError(429, code, message);
+    }
 }

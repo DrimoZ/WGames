@@ -293,6 +293,7 @@
     "archive.foundIn": "Trouvé en {$count} essais",
     "archive.summary": " Trouvés : {$START_TAG_STRONG}{$INTERPOLATION}{$CLOSE_TAG_STRONG} sur {$INTERPOLATION_1} · À jouer : {$START_TAG_STRONG}{$INTERPOLATION_2}{$CLOSE_TAG_STRONG} ",
     "archive.started": "Commencé",
-    "archive.number": "Mot n°{$INTERPOLATION}"
+    "archive.number": "Mot n°{$INTERPOLATION}",
+    "account.locked": "Trop d'essais ratés sur ce compte. Attends 15 minutes, puis réessaie"
   }
 }
