@@ -14,6 +14,13 @@ import { Button } from '../ui/button/button';
 import { Circled } from '../ui/circled/circled';
 
 const DAY_MS = 86_400_000;
+/** Same rule as the API: a freeze every 7 won days in a row, 2 saved at most. */
+const FREEZE_EVERY = 7;
+const MAX_FREEZES = 2;
+
+function addDays(dateKey: string, days: number): string {
+  return new Date(Date.parse(`${dateKey}T12:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
+}
 
 /** Before the API answers: both daily games, not started. */
 const PLACEHOLDER: TodayGameDto[] = [
@@ -75,16 +82,37 @@ export class HomePage {
   protected readonly best = computed(() => this.today.streak()?.bestStreak ?? 0);
   protected readonly nextBadge = computed(() => STREAK_BADGES.find((days) => days > this.streak()) ?? null);
 
-  /** The last seven days: a streak is won days in a row, ending today or yesterday. */
+  /**
+   * The last seven days. The streak runs back from today (or yesterday) through won days
+   * and the days a freeze covered.
+   */
   protected readonly week = computed(() => {
     const five = this.today.games()?.find((game) => game.slug === 'lexiq-daily-5');
-    const end = five?.status === 'won' ? 0 : 1;
+    const frozen = new Set(this.today.streak()?.frozenDays ?? []);
+    const todayKey = this.today.dateKey() ?? new Date().toISOString().slice(0, 10);
     const label = new Intl.DateTimeFormat(this.language, { weekday: 'narrow' });
-    return [6, 5, 4, 3, 2, 1, 0].map((back) => ({
-      label: label.format(new Date(Date.now() - back * DAY_MS)),
-      won: back >= end && back < end + this.streak(),
-      today: back === 0,
-    }));
+    let wins = this.streak();
+    return [0, 1, 2, 3, 4, 5, 6]
+      .map((back) => {
+        const dateKey = addDays(todayKey, -back);
+        const isFrozen = frozen.has(dateKey);
+        const won = !isFrozen && wins > 0 && (back > 0 || five?.status === 'won');
+        if (won) wins--;
+        return { label: label.format(new Date(Date.now() - back * DAY_MS)), won, frozen: isFrozen, today: back === 0 };
+      })
+      .reverse();
+  });
+
+  protected readonly freezes = computed(() => this.today.streak()?.freezes ?? 0);
+  /** Won days left before the next freeze, none when the reserve is full. */
+  protected readonly nextFreeze = computed(() =>
+    this.freezes() < MAX_FREEZES ? FREEZE_EVERY - (this.streak() % FREEZE_EVERY) : null,
+  );
+  /** Yesterday's word, while it is unplayed and can still be caught up in the daily game. */
+  protected readonly catchUp = computed(() => {
+    const todayKey = this.today.dateKey();
+    if (!todayKey || !this.today.streak()?.played) return null;
+    return this.missed().find((entry) => entry.dateKey === addDays(todayKey, -1)) ?? null;
   });
 
   protected readonly missed = signal<ArchiveEntryDto[]>([]);

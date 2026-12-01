@@ -82,7 +82,7 @@
         } @else {
           <h2 class="small" i18n="@@home.missed">{{ missed().length }} words missed this week</h2>
         }
-        <p class="muted" i18n="@@home.missedLead">Past words count for no streak and no ranking.</p>
+        <p class="muted" i18n="@@home.missedLead">Yesterday's word can still save your streak. Older ones are just for fun.</p>
       </div>
       @if (missed().length) {
         <span class="days" aria-hidden="true">
@@ -104,9 +104,25 @@
       </p>
       <ol class="week" aria-hidden="true">
         @for (day of week(); track $index) {
-          <li [class.won]="day.won" [class.today]="day.today"><small>{{ day.label }}</small><i></i></li>
+          <li [class.won]="day.won" [class.frozen]="day.frozen" [class.today]="day.today"><small>{{ day.label }}</small><i></i></li>
         }
       </ol>
+      @if (catchUp(); as yesterday) {
+        <div class="catch-up">
+          <p class="small-text" i18n="@@home.catchUpLead">Yesterday's word still counts for your streak until midnight.</p>
+          <a wgButton variant="primary" [routerLink]="['/play', 'lexiq-daily-5']" [queryParams]="{ date: yesterday.dateKey }" i18n="@@home.catchUp">Catch up #{{ yesterday.puzzleNumber }}</a>
+        </div>
+      }
+      @if (today.streak()?.played) {
+        <p class="freezes small-text">
+          <span class="frozen-mark" aria-hidden="true"></span>
+          @if (freezes() > 0) {
+            <span i18n="@@home.freezes">{freezes(), plural, =1 {1 freeze saved: a missed day will not break your streak.} other {{{ freezes() }} freezes saved: a missed day will not break your streak.}}</span>
+          } @else {
+            <span i18n="@@home.nextFreeze">{nextFreeze(), plural, =1 {Win tomorrow's word to earn a freeze for a missed day.} other {Win {{ nextFreeze() }} more days in a row to earn a freeze for a missed day.}}</span>
+          }
+        </p>
+      }
       @if (nextBadge(); as next) {
         <div class="badge">
           <div class="badge-line">

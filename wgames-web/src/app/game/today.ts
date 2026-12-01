@@ -10,6 +10,8 @@ export class Today {
   private readonly language = inject(APP_LANGUAGE);
 
   readonly games = signal<TodayGameDto[] | null>(null);
+  /** Today in Paris, as YYYY-MM-DD, from the API. */
+  readonly dateKey = signal<string | null>(null);
   /** Stats of the 5-letter word of the day, the streak everyone talks about. */
   readonly streak = signal<GameStatsDto | null>(null);
   readonly done = computed(
@@ -20,7 +22,10 @@ export class Today {
   refresh(): void {
     this.api
       .today(this.language)
-      .then((today) => this.games.set(today.games))
+      .then((today) => {
+        this.games.set(today.games);
+        this.dateKey.set(today.dateKey);
+      })
       .catch(() => undefined);
     this.api
       .stats('lexiq-daily-5', this.language)

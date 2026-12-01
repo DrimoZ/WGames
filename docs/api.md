@@ -594,7 +594,8 @@ Lists the games that are not under maintenance, sorted by `sortOrder`.
 
 Starts a game in a language, or resumes it:
 
-- daily modes: today's session in that language if there is one, finished or not. A daily game is played once per day and per language, the day rolls over at midnight Paris time;
+- daily modes: today's session in that language if there is one, finished or not. A daily game is played once per day and per language, the day rolls over at midnight Paris time. With `"date"` set to yesterday, yesterday's word is caught up: it counts for the streak as if it was played on time, unless the player already replayed that day in the archive;
+- archive modes: the session of the past day given in `"date"` (YYYY-MM-DD), which counts for no stats or ranking;
 - free modes: the unfinished session in that language if there is one, otherwise a new word.
 
 The words follow the language: an English game only accepts and picks English words.
@@ -614,6 +615,8 @@ The words follow the language: an English game only accepts and picks English wo
 | `400` | `UNSUPPORTED_LANGUAGE` | Missing or not one of `fr`, `en`. `details: { supported }` |
 | `404` | `GAME_NOT_FOUND` | Unknown slug |
 | `400` | `GAME_UNAVAILABLE` | Game not active |
+| `400` | `INVALID_DATE` | Daily game: a `date` other than today or yesterday. Archive game: missing, malformed or not in the past |
+| `400` | `DAY_ALREADY_PLAYED` | Catch-up of a day already replayed in the archive |
 | `503` | `DAILY_WORD_MISSING` | No word scheduled for today (see `npm run words:schedule`) |
 
 ---
@@ -622,7 +625,7 @@ The words follow the language: an English game only accepts and picks English wo
 
 The current player's results for this game in this language. Given up games count as lost.
 
-A daily streak counts won days in a row: a lost or missed day breaks it, and it stays alive until the end of the day after the last win. In other modes it counts wins in a row.
+A daily streak counts won days in a row: a lost day breaks it, and it stays alive until the end of the day after the last win. Every 7 won days in a row earn a freeze (2 saved at most); a day with no game spends one and the streak goes on, without the day counting. With no freeze left, a missed day breaks it. Caught up later, the day counts as won and its freeze comes back. In other modes it counts wins in a row. The `streak` leaderboard uses the same rules.
 
 **Access** Public. A player without a Bearer token or a `gid` cookie gets empty stats, no guest is created.
 
@@ -743,6 +746,8 @@ Gives up. **Response** `200`, the final `LexiqSessionDto` with the answer. `400 
   won: number;
   currentStreak: number;
   bestStreak: number;
+  freezes: number;              // daily modes: saved freezes, 0 to 2
+  frozenDays: string[];         // days of the current streak covered by a freeze, YYYY-MM-DD
   distribution: number[];       // distribution[i]: games won in i + 1 guesses, one entry per allowed attempt
 }
 ```

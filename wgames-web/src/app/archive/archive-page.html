@@ -72,7 +72,7 @@
               <li>
                 <a
                   [class]="cell.state"
-                  [routerLink]="['/play', slug()]"
+                  [routerLink]="['/play', cell.state === 'open' && cell.dateKey === yesterdayKey ? dailySlug() : slug()]"
                   [queryParams]="{ date: cell.dateKey }"
                   [attr.aria-label]="cell.label"
                 >

@@ -271,6 +271,48 @@ h2.small {
     border-style: solid;
     border-color: var(--state-correct-bg);
   }
+
+  .frozen i {
+    border-style: dashed;
+    border-color: var(--color-text-muted);
+  }
+}
+
+// Hatched like a day kept on ice.
+.frozen i,
+.frozen-mark {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--color-text-muted) 0 2px,
+    transparent 2px 6px
+  );
+}
+
+.frozen-mark {
+  display: inline-block;
+  inline-size: 0.9em;
+  block-size: 0.9em;
+  margin-inline-end: var(--space-1);
+  border: 1px dashed var(--color-text-muted);
+  border-radius: 3px;
+  vertical-align: -0.1em;
+}
+
+.freezes {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.catch-up {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 2px dashed var(--state-correct-bg);
+  border-radius: 8px;
+
+  p {
+    margin: 0;
+  }
 }
 
 .badge {

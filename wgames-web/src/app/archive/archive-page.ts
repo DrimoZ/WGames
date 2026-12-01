@@ -61,6 +61,10 @@ export class ArchivePage {
   protected readonly error = signal<string | null>(null);
 
   private readonly todayKey = parisKey();
+  /** Unplayed, yesterday's word is caught up in the daily game, where it still counts for the streak. */
+  protected readonly yesterdayKey = new Date(Date.parse(`${this.todayKey}T12:00:00Z`) - 86_400_000)
+    .toISOString()
+    .slice(0, 10);
   protected readonly month = signal(this.todayKey.slice(0, 7));
   protected readonly dailySlug = computed(() => DAILY_OF[this.slug()]!);
 

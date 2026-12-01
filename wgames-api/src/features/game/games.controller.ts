@@ -8,8 +8,8 @@ import type { BaseGameService } from "./base-game-service";
 import { lexiqService } from "./lexiq/lexiq.service";
 import { AppError, AuthError, isLanguage, LANGUAGES, LEADERBOARD_PERIODS } from "@wgames/shared";
 import type { ArchiveEntryDto, CalendarDayDto, TodayDto, TodayGameDto, LetterResult, GameDto, GameEngine, GameHistoryEntryDto, Language, LeaderboardDto, LeaderboardPeriod } from "@wgames/shared";
-import { computeStats, type FinishedSession } from "./game-stats.function";
-import { parisDateKey } from "./paris-date.function";
+import { computeStats, rankStreaks, type FinishedSession } from "./game-stats.function";
+import { addDays, parisDateKey } from "./paris-date.function";
 import { dailyWordRepository } from "./lexiq/daily-word.repository";
 
 const SERVICES: Record<GameEngine, BaseGameService> = {
@@ -177,11 +177,12 @@ class GamesController {
 
             const userId = (req as Partial<AuthenticatedRequest>).user?.sub ?? null;
             const dateKey = parisDateKey();
-            // Noon UTC keeps the subtraction on the right calendar day.
-            const weekStart = new Date(Date.parse(`${dateKey}T12:00:00Z`) - 6 * 86_400_000).toISOString().slice(0, 10);
-            const rows = await gameRepository.findRanking(
-                period as LeaderboardPeriod, game.id, language, dateKey, weekStart, LEADERBOARD_SIZE, userId,
-            );
+            const weekStart = addDays(dateKey, -6);
+            const rows = period === "streak"
+                ? rankStreaks(await gameRepository.findDailyResults(game.id, language), dateKey, LEADERBOARD_SIZE, userId)
+                : await gameRepository.findRanking(
+                    period as "day" | "week", game.id, language, dateKey, weekStart, LEADERBOARD_SIZE, userId,
+                );
 
             const entries = rows.map((row) => ({
                 rank: row.rank,
