@@ -2,7 +2,7 @@ import type { GameEngine, GameSessionDto, Language } from "@wgames/shared";
 import { AppError } from "@wgames/shared";
 import { gameRepository } from "./game.repository";
 import type { GameRow, GameSessionRow } from "./game-row.type";
-import { parisDateKey } from "./paris-date.function";
+import { addDays, parisDateKey } from "./paris-date.function";
 
 /**
  * Session lifecycle shared by every game. An engine only decides the initial state,
@@ -12,7 +12,7 @@ export abstract class BaseGameService<TDto extends GameSessionDto = GameSessionD
     public abstract readonly engine: GameEngine;
 
     /**
-     * Resumes today's session (daily modes), the one of `date` (archives) or the unfinished one
+     * Resumes today's session (daily modes, or yesterday's as a catch-up), the one of `date` (archives) or the unfinished one
      * (free modes) in this language, otherwise starts a new one.
      */
     public async startSession(game: GameRow, userId: string, language: Language, date?: unknown): Promise<TDto> {
@@ -20,12 +20,18 @@ export abstract class BaseGameService<TDto extends GameSessionDto = GameSessionD
         if (game.engine !== this.engine) throw AppError.badRequest("Game engine mismatch.", "ENGINE_MISMATCH");
 
         const dateKey = game.config["mode"] === "daily"
-            ? parisDateKey()
+            ? requireDailyDate(date)
             : game.config["mode"] === "archive" ? requirePastDate(date) : null;
         const existing = dateKey
             ? await gameRepository.findDailySession(game.id, userId, language, dateKey)
             : await gameRepository.findPlayingSession(game.id, userId, language);
         if (existing) return this._buildSessionDto(existing, game);
+
+        // A word already replayed in the archive would be a free catch-up.
+        const catchUp = game.config["mode"] === "daily" && dateKey !== parisDateKey();
+        if (catchUp && await gameRepository.hasPlayedDay(userId, language, Number(game.config["wordLength"]), dateKey!)) {
+            throw AppError.badRequest("This day was already played.", "DAY_ALREADY_PLAYED");
+        }
 
         const state = await this._createState(game, language, dateKey);
         const created = await gameRepository.createSession({ gameId: game.id, userId, language, dateKey, state });
@@ -86,6 +92,16 @@ export abstract class BaseGameService<TDto extends GameSessionDto = GameSessionD
             throw AppError.badRequest("This session is already finished.", "SESSION_FINISHED");
         }
     }
+}
+
+/** Today in Paris, or yesterday: the word of the day before can still be caught up for the streak. */
+function requireDailyDate(date: unknown): string {
+    const today = parisDateKey();
+    if (date === undefined || date === null || date === today) return today;
+    if (date !== addDays(today, -1)) {
+        throw AppError.badRequest("A daily word is played today or caught up the day after.", "INVALID_DATE");
+    }
+    return date;
 }
 
 /** A day before today in Paris, as YYYY-MM-DD: today's word is only played in the daily game. */

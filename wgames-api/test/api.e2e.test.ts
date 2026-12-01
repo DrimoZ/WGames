@@ -272,7 +272,9 @@ describe("daily game", () => {
 
     it("counts the win in the player's stats, for this language only", async () => {
         const stats = (await player.call("GET", "/games/lexiq-daily-5/stats?language=fr")).body.data;
-        assert.deepEqual(stats, { played: 1, won: 1, currentStreak: 1, bestStreak: 1, distribution: [0, 1, 0, 0, 0, 0] });
+        assert.deepEqual(stats, {
+            played: 1, won: 1, currentStreak: 1, bestStreak: 1, freezes: 0, frozenDays: [], distribution: [0, 1, 0, 0, 0, 0],
+        });
 
         const english = (await player.call("GET", "/games/lexiq-daily-5/stats?language=en")).body.data;
         assert.equal(english.played, 0);
@@ -510,6 +512,34 @@ describe("archive", () => {
             assert.equal(errorCode(reply), "INVALID_DATE", String(date));
         }
         assert.equal(errorCode(await player.call("GET", "/games/lexiq-free-5/archive?language=fr")), "NOT_AN_ARCHIVE_GAME");
+    });
+});
+
+describe("catching up yesterday", () => {
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
+    const daysAgo = (days: number) => new Date(Date.parse(`${today}T12:00:00Z`) - days * 86_400_000).toISOString().slice(0, 10);
+
+    it("plays yesterday's word in the daily game, for the streak", async () => {
+        const player = new Player();
+        const session = (await player.call("POST", "/games/lexiq-daily-5/sessions", { language: "fr", date: daysAgo(1) })).body.data;
+        assert.equal(session.mode, "daily");
+        assert.equal(session.dateKey, daysAgo(1));
+        await player.guess(session.id, await answerOf(session.id));
+
+        const stats = (await player.call("GET", "/games/lexiq-daily-5/stats?language=fr")).body.data;
+        assert.equal(stats.currentStreak, 1);
+        const archive = (await player.call("GET", "/games/lexiq-archive-5/archive?language=fr")).body.data;
+        assert.equal(archive.find((item: any) => item.dateKey === daysAgo(1)).status, "won");
+    });
+
+    it("refuses an older day, and a day already replayed in the archive", async () => {
+        const player = new Player();
+        const older = await player.call("POST", "/games/lexiq-daily-5/sessions", { language: "fr", date: daysAgo(2) });
+        assert.equal(errorCode(older), "INVALID_DATE");
+
+        await player.call("POST", "/games/lexiq-archive-5/sessions", { language: "fr", date: daysAgo(1) });
+        const replayed = await player.call("POST", "/games/lexiq-daily-5/sessions", { language: "fr", date: daysAgo(1) });
+        assert.equal(errorCode(replayed), "DAY_ALREADY_PLAYED");
     });
 });
 

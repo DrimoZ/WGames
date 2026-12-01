@@ -87,16 +87,12 @@ class GameRepository {
     }
 
     /**
-     * Winners of a daily game on one day, fewest guesses first, then fastest. Guests are left out.
-     * @returns the first `limit` ranks, plus the given player's row when they are ranked lower.
-     */
-    /**
      * A daily game's ranking in one language: the top `limit` and the given player wherever they are.
      * Day: today's winners by guesses then time. Week: words found since `fromKey`, then fewer guesses,
-     * then less time. Streak: won days in a row, alive while the last win is today or yesterday.
+     * then less time. Guests are left out.
      */
     public async findRanking(
-        period: LeaderboardPeriod,
+        period: Exclude<LeaderboardPeriod, "streak">,
         gameId: string,
         language: Language,
         dateKey: string,
@@ -114,12 +110,6 @@ class GameRepository {
                           SUM(score)::int AS guesses
                    FROM wins WHERE date_key BETWEEN $6 AND $3
                    GROUP BY user_id`,
-            streak: `SELECT user_id, COUNT(*)::int AS score, 0 AS duration_seconds, 0 AS guesses
-                     FROM (SELECT user_id, date_key::date AS day,
-                                  date_key::date - (ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY date_key))::int AS run
-                           FROM wins) days
-                     GROUP BY user_id, run
-                     HAVING MAX(day) >= $3::date - 1`,
         }[period];
         const best = period === "day" ? "sc.score" : "sc.score DESC";
 
@@ -144,6 +134,36 @@ class GameRepository {
             period === "week" ? [gameId, language, dateKey, limit, userId, fromKey] : [gameId, language, dateKey, limit, userId],
         );
         return result.rows;
+    }
+
+    /** Every finished day of a daily game in one language, by player then day. Guests are left out. */
+    public async findDailyResults(
+        gameId: string,
+        language: Language,
+    ): Promise<{ user_id: string; display_name: string; date_key: string; status: GameSessionStatus }[]> {
+        // ponytail: reads every finished daily session, keep a streak column on users if this gets slow.
+        const result = await databaseService.query<{ user_id: string; display_name: string; date_key: string; status: GameSessionStatus }>(
+            `SELECT s.user_id, u.display_name, s.date_key, s.status
+             FROM game_sessions s
+             JOIN users u ON u.id = s.user_id
+             WHERE s.game_id = $1 AND s.language = $2 AND s.status <> 'playing' AND u.role <> 'GUEST'
+             ORDER BY s.user_id, s.date_key`,
+            [gameId, language],
+        );
+        return result.rows;
+    }
+
+    /** Whether the player already has a game of this word length on this day, daily or replayed. */
+    public async hasPlayedDay(userId: string, language: Language, wordLength: number, dateKey: string): Promise<boolean> {
+        const result = await databaseService.query(
+            `SELECT 1 FROM game_sessions s
+             JOIN games g ON g.id = s.game_id
+             WHERE s.user_id = $1 AND s.language = $2 AND s.date_key = $3
+               AND (g.config->>'wordLength')::int = $4
+             LIMIT 1`,
+            [userId, language, dateKey, wordLength],
+        );
+        return result.rows.length > 0;
     }
 
     /** Finished sessions of a player, oldest first: daily ones by date, the others by end time. */
