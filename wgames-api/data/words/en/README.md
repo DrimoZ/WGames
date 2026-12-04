@@ -25,4 +25,4 @@ npm run words:build:en -- path/to/scowl-2020.12.07/final
 npm run words:import
 ```
 
-Inflected forms are spotted with suffix rules, so a few real words go with them (CONTEST, EARNEST) and a few comparatives in "-er" stay.
+Inflected forms are spotted with suffix rules, so a few real words go with them (CONTEST, EARNEST). What the rules miss, comparatives in "-er" and irregular forms, is listed in `excluded-answers.txt` after a reading of the answers.

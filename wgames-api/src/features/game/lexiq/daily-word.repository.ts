@@ -28,6 +28,35 @@ class DailyWordRepository {
     }
 
     /**
+     * Gives another word to the days after `today` whose word is no longer an answer. Their number is kept,
+     * and today's word stays: games may be under way.
+     * @returns the number of days changed.
+     */
+    public async replaceRetired(today: string): Promise<number> {
+        const result = await databaseService.query(
+            `WITH stale AS (
+                SELECT d.date_key, d.language, d.length,
+                       row_number() OVER (PARTITION BY d.language, d.length ORDER BY d.date_key) AS rank
+                FROM daily_words d
+                JOIN words w ON w.id = d.word_id
+                WHERE d.date_key > $1::date AND NOT w.is_playable
+             ),
+             picks AS (
+                SELECT id, language, length, row_number() OVER (PARTITION BY language, length ORDER BY random()) AS rank
+                FROM words w
+                WHERE game_type = 'lexiq' AND is_playable
+                  AND NOT EXISTS (SELECT 1 FROM daily_words d WHERE d.word_id = w.id)
+             )
+             UPDATE daily_words d SET word_id = p.id
+             FROM stale s
+             JOIN picks p ON p.language = s.language AND p.length = s.length AND p.rank = s.rank
+             WHERE d.language = s.language AND d.length = s.length AND d.date_key = s.date_key`,
+            [today],
+        );
+        return result.rowCount ?? 0;
+    }
+
+    /**
      * Schedules a word for every day from today to `today + daysAhead`, for each language and length
      * that has answers. Words are picked at random among the ones never scheduled.
      * Days already scheduled are kept, so it is safe to run again or from two instances.
