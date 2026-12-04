@@ -24,6 +24,7 @@ import { APP_LANGUAGE, LANGUAGE_NAMES } from '../core/language';
 import { GameApi } from '../game/game-api';
 import { GameStats } from '../game/game-stats';
 import { modeName, SLUGS } from '../game/modes';
+import { formatDuration } from '../tandem/tandem-view';
 import { StreakBadges } from '../game/streak-badges';
 import { Button } from '../ui/button/button';
 import { Circled } from '../ui/circled/circled';
@@ -69,10 +70,11 @@ export class ProfilePage {
   private readonly appLanguage = inject(APP_LANGUAGE);
 
   protected readonly adminRole = UserRoleEnum.ADMIN;
-  protected readonly slugs = [...SLUGS, 'alveo-daily'];
+  protected readonly slugs = [...SLUGS, 'alveo-daily', 'tandem-daily'];
   protected readonly languages = Object.keys(LANGUAGE_NAMES) as Language[];
   protected readonly languageNames = LANGUAGE_NAMES;
   protected readonly modeName = modeName;
+  protected readonly duration = formatDuration;
   protected readonly weekdays = [...Array(7)].map((_, i) =>
     // 2024-01-01 was a Monday: the week starts on Monday, as in France.
     new Intl.DateTimeFormat(this.appLanguage, { weekday: 'narrow', timeZone: 'UTC' }).format(
@@ -199,7 +201,7 @@ export class ProfilePage {
       if (!signedIn()) return;
       untracked(() => {
         Promise.all(
-          ['lexiq-daily-5', 'lexiq-daily-7', 'alveo-daily'].map((slug) =>
+          ['lexiq-daily-5', 'lexiq-daily-7', 'alveo-daily', 'tandem-daily'].map((slug) =>
             this.api.stats(slug, this.appLanguage),
           ),
         )

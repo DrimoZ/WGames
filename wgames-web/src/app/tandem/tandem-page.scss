@@ -1,0 +1,127 @@
+:host {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  inline-size: 100%;
+  max-inline-size: 30rem;
+  margin-inline: auto;
+  padding: var(--space-4) var(--page-gutter) var(--space-12);
+  box-sizing: border-box;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  h1 {
+    font-size: var(--text-lg);
+  }
+}
+
+.back,
+.help {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+main {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+}
+
+.time {
+  font-size: var(--text-lg);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.status {
+  min-block-size: 2.5rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  inline-size: min(100%, 24rem);
+}
+
+.grid button {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 2px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+
+  // The two marks of the logo: a filled square and a ring.
+  &::after {
+    content: '';
+    box-sizing: border-box;
+    inline-size: 55%;
+    block-size: 55%;
+  }
+
+  &[data-mark='0']::after {
+    border-radius: 5px;
+    background: var(--state-correct-bg);
+  }
+
+  &[data-mark='1']::after {
+    border: 4px solid var(--state-present-mark);
+    border-radius: 50%;
+  }
+
+  &.given {
+    background: var(--color-surface-hover);
+    cursor: default;
+  }
+
+  &.wrong {
+    border: 2px dashed var(--color-danger);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}
+
+dialog {
+  max-inline-size: min(26rem, calc(100vw - 2rem));
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-text);
+
+  h2,
+  p {
+    margin-block-end: var(--space-3);
+  }
+
+  &::backdrop {
+    background: rgb(0 0 0 / 50%);
+  }
+}

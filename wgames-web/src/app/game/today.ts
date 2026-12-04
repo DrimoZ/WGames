@@ -1,5 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import type { GameStatsDto, TodayAlveoDto, TodayGameDto } from '@wgames/shared';
+import type { GameStatsDto, TodayAlveoDto, TodayGameDto, TodayTandemDto } from '@wgames/shared';
 import { APP_LANGUAGE } from '../core/language';
 import { GameApi } from './game-api';
 
@@ -11,6 +11,8 @@ export class Today {
 
   readonly games = signal<TodayGameDto[] | null>(null);
   readonly alveo = signal<TodayAlveoDto | null>(null);
+  readonly tandem = signal<TodayTandemDto | null>(null);
+  readonly tandemStreak = signal(0);
   /** Days in a row with the Alveo goal reached: its own streak. */
   readonly alveoStreak = signal(0);
   /** Today in Paris, as YYYY-MM-DD, from the API. */
@@ -20,7 +22,8 @@ export class Today {
   readonly done = computed(
     () =>
       (this.games()?.filter((game) => game.status && game.status !== 'playing').length ?? 0) +
-      (this.alveo()?.status === 'won' ? 1 : 0),
+      (this.alveo()?.status === 'won' ? 1 : 0) +
+      (this.tandem()?.status === 'won' ? 1 : 0),
   );
 
   /** Read again after a game ends, or when the player signs in or out. */
@@ -30,8 +33,13 @@ export class Today {
       .then((today) => {
         this.games.set(today.games);
         this.alveo.set(today.alveo);
+        this.tandem.set(today.tandem);
         this.dateKey.set(today.dateKey);
       })
+      .catch(() => undefined);
+    this.api
+      .stats('tandem-daily', this.language)
+      .then((stats) => this.tandemStreak.set(stats.currentStreak))
       .catch(() => undefined);
     this.api
       .stats('alveo-daily', this.language)

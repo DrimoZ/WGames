@@ -10,6 +10,12 @@
         @for (card of cards(); track card.slug) {
           <i [class.on]="card.finished"></i>
         }
+        @if (today.alveo(); as alveo) {
+          <i [class.on]="alveo.status === 'won'"></i>
+        }
+        @if (today.tandem(); as tandem) {
+          <i [class.on]="tandem.status === 'won'"></i>
+        }
       </span>
     </div>
     @if (showWelcome()) {
@@ -102,6 +108,38 @@
             <a wgButton variant="primary" routerLink="/play/alveo-daily" i18n="@@home.resume">Resume</a>
           } @else {
             <a wgButton variant="primary" routerLink="/play/alveo-daily" i18n="@@home.play">Play</a>
+          }
+        </div>
+      </article>
+    }
+
+    @if (today.tandem(); as tandem) {
+      <article class="card daily" [class.next]="tandem.status !== 'won'">
+        <div class="cover">
+          @if (tandem.status === 'won') {
+            <span class="chip" i18n="@@home.done">Done</span>
+          }
+          <span class="pairs" aria-hidden="true"><i></i><i class="ring"></i><i class="ring"></i><i></i></span>
+        </div>
+        <div class="body">
+          <h2>Tandem</h2>
+          <p class="muted" i18n="@@home.tandemNumber">Grid of the day #{{ tandem.puzzleNumber }}, by deduction</p>
+          @if (today.tandemStreak()) {
+            <p class="muted" i18n="@@home.tandemStreak">Tandem streak: {{ today.tandemStreak() }}</p>
+          }
+          <p class="state">
+            @if (tandem.status === 'won') {
+              <span class="swipe" i18n="@@home.tandemSolved">Solved in {{ duration(tandem.seconds ?? 0) }}</span>
+            } @else {
+              <span i18n="@@home.tandemToPlay">Two marks, one answer</span>
+            }
+          </p>
+          @if (tandem.status === 'won') {
+            <a wgButton routerLink="/play/tandem-daily" i18n="@@home.review">Look at my game</a>
+          } @else if (tandem.status === 'playing') {
+            <a wgButton variant="primary" routerLink="/play/tandem-daily" i18n="@@home.resume">Resume</a>
+          } @else {
+            <a wgButton variant="primary" routerLink="/play/tandem-daily" i18n="@@home.play">Play</a>
           }
         </div>
       </article>

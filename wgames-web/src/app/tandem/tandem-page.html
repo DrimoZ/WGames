@@ -1,0 +1,68 @@
+<header class="top">
+  <a class="back" routerLink="/" aria-label="Back to the home page" i18n-aria-label="@@game.back">←</a>
+  <h1>
+    Tandem
+    @if (session(); as current) {
+      <span class="muted">#{{ current.puzzleNumber }}</span>
+    }
+  </h1>
+  <button class="help" type="button" aria-haspopup="dialog" aria-label="How to play" i18n-aria-label="@@rules.open" (click)="openRules()">?</button>
+</header>
+
+<main>
+  @if (session(); as current) {
+    <p class="time" role="timer">{{ time() }}</p>
+
+    <div class="status" aria-live="polite">
+      @if (error(); as message) {
+        <wg-notice tone="error">{{ message }}</wg-notice>
+      } @else if (solved()) {
+        <wg-notice i18n="@@tandem.solved">Solved!</wg-notice>
+      } @else if (broken()) {
+        <wg-notice tone="error" i18n="@@tandem.broken">A rule is broken: see the dashed cells</wg-notice>
+      }
+    </div>
+
+    <div class="grid" role="group" aria-label="Grid" i18n-aria-label="@@tandem.grid">
+      @for (cell of cells(); track $index) {
+        <button
+          type="button"
+          [class.given]="cell.given"
+          [class.wrong]="cell.wrong"
+          [attr.data-mark]="cell.mark"
+          [attr.aria-label]="cell.label"
+          [attr.aria-disabled]="cell.given || solved()"
+          (click)="tap($index)"
+        ></button>
+      }
+    </div>
+
+    @if (solved()) {
+      <button wgButton variant="primary" type="button" (click)="share(current)" i18n="@@alveo.share">Share</button>
+      @if (shared(); as message) {
+        <wg-notice>{{ message }}</wg-notice>
+      }
+      @if (stats(); as playerStats) {
+        <wg-game-stats [stats]="playerStats" [solved]="true" />
+      }
+    } @else {
+      <button wgButton type="button" (click)="clear()" i18n="@@tandem.clear">Start over</button>
+    }
+  } @else if (error(); as message) {
+    <wg-notice tone="error">{{ message }}</wg-notice>
+    <button wgButton type="button" (click)="load()" i18n="@@game.tryAgain">Try again</button>
+  } @else {
+    <p class="muted" i18n="@@game.loading">Loading the game…</p>
+  }
+</main>
+
+<dialog #rules aria-labelledby="tandem-rules" (close)="rulesClosed()">
+  <h2 id="tandem-rules" i18n="@@rules.title">How to play</h2>
+  <p i18n="@@tandem.ruleFill">Fill every cell with a square or a ring. Tap a cell to change it.</p>
+  <p i18n="@@tandem.ruleThree">Never three squares or three rings in a row, across or down.</p>
+  <p i18n="@@tandem.ruleHalf">Each row and column holds three squares and three rings.</p>
+  <p i18n="@@tandem.ruleLogic">There is one answer, and it never takes a guess. The same grid for everyone, a new one every day at midnight, Paris time.</p>
+  <form method="dialog">
+    <button wgButton variant="primary" type="submit" i18n="@@home.play">Play</button>
+  </form>
+</dialog>

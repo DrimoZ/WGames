@@ -476,6 +476,16 @@ describe("tandem", () => {
         assert.equal(today.tandem.status, "won");
         assert.equal(today.tandem.seconds, reply.body.data.score);
         assert.equal(errorCode(await player.call("GET", "/games/tandem-daily/leaderboard?language=fr")), "NOT_A_DAILY_GAME");
+
+        const registered = await player.call("POST", "/auth/register", {
+            email: uniqueEmail("tandem"), password: "Correct-Horse-9", displayName: uniqueName("Tandem"),
+        });
+        player.token = registered.body.data.accessToken;
+        const history = (await player.call("GET", "/users/me/games")).body.data;
+        const entry = history.find((game: { slug: string }) => game.slug === "tandem-daily");
+        assert.equal(entry.score, reply.body.data.score);
+        assert.equal(entry.answer, null);
+        assert.equal(entry.words, null);
     });
 });
 

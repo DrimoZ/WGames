@@ -13,6 +13,11 @@ export const routes: Routes = [
     loadComponent: () => import('./alveo/alveo-page').then((m) => m.AlveoPage),
   },
   {
+    path: 'play/tandem-daily',
+    title: 'Tandem - WGames',
+    loadComponent: () => import('./tandem/tandem-page').then((m) => m.TandemPage),
+  },
+  {
     path: 'play/:slug',
     title: 'Lexiq - WGames',
     loadComponent: () => import('./game/game-page').then((m) => m.GamePage),

@@ -450,6 +450,24 @@
     "stats.goals": "Objectifs atteints",
     "home.alveoStreak": "Série Alveo : {$INTERPOLATION}",
     "profile.alveoWords": "{$INTERPOLATION} mots",
-    "profile.alveoPoints": "{$INTERPOLATION} points"
+    "profile.alveoPoints": "{$INTERPOLATION} points",
+    "stats.solved": "Grilles résolues",
+    "home.tandemNumber": "Grille du jour n° {$INTERPOLATION}, par déduction",
+    "home.tandemStreak": "Série Tandem : {$INTERPOLATION}",
+    "home.tandemSolved": "Résolue en {$INTERPOLATION}",
+    "home.tandemToPlay": "Deux marques, une seule solution",
+    "profile.tandemSolved": "Résolue en {$INTERPOLATION}",
+    "tandem.solved": "Résolue !",
+    "tandem.broken": "Une règle est enfreinte : regarde les cases en pointillés",
+    "tandem.grid": "Grille",
+    "tandem.clear": "Recommencer",
+    "tandem.ruleFill": "Remplis chaque case avec un carré ou un rond. Touche une case pour la changer.",
+    "tandem.ruleThree": "Jamais trois carrés ou trois ronds à la suite, en ligne ou en colonne.",
+    "tandem.ruleHalf": "Chaque ligne et chaque colonne contient trois carrés et trois ronds.",
+    "tandem.ruleLogic": "Il n’y a qu’une solution, et jamais besoin de deviner. La même grille pour tout le monde, une nouvelle chaque jour à minuit, heure de Paris.",
+    "tandem.square": "carré",
+    "tandem.ring": "rond",
+    "tandem.empty": "vide",
+    "tandem.cell": "Ligne {$row}, colonne {$column} : {$mark}"
   }
 }
