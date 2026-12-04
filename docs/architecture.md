@@ -132,7 +132,7 @@ Reviewed in #58. What protects what:
 Known limits, accepted for now:
 
 - The refresh token hash uses a fixed HMAC key. Harmless: the tokens themselves are random and long, the hash only avoids storing them as is.
-- Display names are not unique, so two players can show the same name in the ranking.
+- The filter on display names only knows a short list of whole words: an administrator renames what slips through (`PATCH /users/:id`).
 - Rate limits live in memory, per API instance. Several instances would need a shared store.
 - The ranking can be cheated: learn the word in a private window, on another device or with a second account, then play it with your own. Signing in on a browser where you played as a guest does not allow a replay, the guest's game becomes the account's. Marking browsers would only stop the second account, and would shut out people sharing a computer.
 

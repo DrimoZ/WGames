@@ -57,6 +57,8 @@
     "account.emailTaken": "Un compte utilise déjà cet e-mail. Connecte-toi plutôt",
     "account.invalidEmail": "Cette adresse e-mail ne semble pas correcte",
     "account.invalidName": "Ton nom doit faire de 2 à 80 caractères",
+    "account.nameTaken": "Ce pseudo est déjà pris",
+    "account.nameNotAllowed": "Ce pseudo n’est pas accepté, choisis-en un autre",
     "account.weakPassword": "Utilise au moins 12 caractères, avec une minuscule, une majuscule et un chiffre",
     "login.pageTitle": "Connexion - WGames",
     "login.title": "Connexion",

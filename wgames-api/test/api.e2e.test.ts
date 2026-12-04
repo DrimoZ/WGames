@@ -75,6 +75,8 @@ async function wrongWords(answer: string, language = "fr", count = 1, extra = ""
     return rows.map(row => row.word);
 }
 
+const uniqueName = (tag: string) => `${tag} ${Math.floor(Math.random() * 1e9)}`;
+
 const uniqueEmail = (tag: string) => `e2e_${tag}_${Date.now()}_${Math.floor(Math.random() * 1e6)}@test.dev`;
 
 describe("auth", () => {
@@ -91,7 +93,7 @@ describe("auth", () => {
     });
 
     it("refuses the same email twice", async () => {
-        const reply = await new Player().call("POST", "/auth/register", { email, password, displayName: "E2E" });
+        const reply = await new Player().call("POST", "/auth/register", { email, password, displayName: "E2E again" });
         assert.equal(reply.status, 409);
     });
 
@@ -235,7 +237,7 @@ describe("signing in after playing as a guest", () => {
     async function newAccount() {
         const email = uniqueEmail("claim");
         const player = new Player();
-        const reply = await player.call("POST", "/auth/register", { email, password, displayName: "Claimer" });
+        const reply = await player.call("POST", "/auth/register", { email, password, displayName: uniqueName("Claimer") });
         player.token = reply.body.data.accessToken;
         return { email, player };
     }
@@ -298,7 +300,7 @@ describe("word administration", () => {
     before(async () => {
         for (const player of [admin, member]) {
             const reply = await player.call("POST", "/auth/register", {
-                email: uniqueEmail("words"), password: "Correct-Horse-9", displayName: "Words",
+                email: uniqueEmail("words"), password: "Correct-Horse-9", displayName: uniqueName("Words"),
             });
             player.token = reply.body.data.accessToken;
             if (player === admin) await db.query("UPDATE users SET role = 'ADMIN' WHERE id = $1", [reply.body.data.user.id]);
@@ -335,6 +337,30 @@ describe("word administration", () => {
         assert.equal(spawnSync(process.execPath, ["--import", "tsx", "scripts/import-words.ts"]).status, 0);
         const { rows } = await db.query("SELECT is_playable FROM words WHERE language = 'en' AND word = $1", [day.word]);
         assert.equal(rows[0].is_playable, false);
+    });
+});
+
+describe("display names", () => {
+    const register = (displayName: string, player = new Player()) =>
+        player.call("POST", "/auth/register", { email: uniqueEmail("name"), password: "Correct-Horse-9", displayName });
+
+    it("are unique whatever the case and accents, on sign up and on rename", async () => {
+        const taken = uniqueName("Éléonore");
+        assert.equal((await register(taken)).status, 201);
+
+        const copy = await register(taken.replace("Éléonore", "eleonore"));
+        assert.equal(copy.status, 409);
+        assert.equal(errorCode(copy), "DISPLAY_NAME_TAKEN");
+
+        const other = new Player();
+        other.token = (await register(uniqueName("Other"), other)).body.data.accessToken;
+        assert.equal(errorCode(await other.call("PATCH", "/users/me", { displayName: taken.toUpperCase() })), "DISPLAY_NAME_TAKEN");
+    });
+
+    it("refuse insults", async () => {
+        const reply = await register("connard 42");
+        assert.equal(reply.status, 400);
+        assert.equal(errorCode(reply), "DISPLAY_NAME_NOT_ALLOWED");
     });
 });
 

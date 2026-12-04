@@ -121,7 +121,7 @@ Creates a user account and opens a session. If a valid `gid` cookie is present, 
 | Field | Type | Rules |
 |---|---|---|
 | `email` | string | Valid email format, normalized to lowercase |
-| `displayName` | string | 2–80 characters |
+| `displayName` | string | 2–80 characters, unique among accounts (case and accents aside), no insult |
 | `password` | string | 12–128 characters, must contain a lowercase letter, an uppercase letter and a digit |
 
 **Response** `201`
@@ -155,6 +155,8 @@ The `rt` cookie (refresh token) is set in the response.
 | `400` | `PASSWORD_POLICY_COMPLEXITY` | Password does not meet the complexity rules |
 | `400` | `INVALID_EMAIL` | Invalid email format |
 | `400` | `INVALID_DISPLAY_NAME` | Display name out of bounds |
+| `400` | `DISPLAY_NAME_NOT_ALLOWED` | Display name holds an insult |
+| `409` | `DISPLAY_NAME_TAKEN` | Another account uses this name, case and accents aside |
 | `409` | `CONFLICT` | Email already registered |
 
 ---
@@ -370,6 +372,8 @@ Updates the logged-in user's email, display name, or whether they see ads.
 | `400` | `PASSWORD_INVALID` | Wrong `currentPassword` |
 | `400` | `INVALID_EMAIL` | Invalid email format |
 | `400` | `INVALID_DISPLAY_NAME` | Display name out of bounds |
+| `400` | `DISPLAY_NAME_NOT_ALLOWED` | Display name holds an insult |
+| `409` | `DISPLAY_NAME_TAKEN` | Another account uses this name, case and accents aside |
 | `409` | `CONFLICT` | New email already in use |
 
 ---

@@ -35,8 +35,13 @@ export function globalErrorHandler() {
 
         if (error instanceof DatabaseQueryError || error instanceof DatabaseTransactionError) {
             if (error.sqlState === PG_CONSTRAINT_CODES.UNIQUE_VIOLATION) {
+                const nameTaken = (error.rootCause as { constraint?: string } | undefined)?.constraint === "uq_users_display_name";
                 res.status(409).json(
-                    apiResponseBuilder.error([{ code: "CONFLICT", message: "A resource with this value already exists." }], requestId),
+                    apiResponseBuilder.error([
+                        nameTaken
+                            ? { code: "DISPLAY_NAME_TAKEN", message: "Another player already uses this name." }
+                            : { code: "CONFLICT", message: "A resource with this value already exists." },
+                    ], requestId),
                 );
                 return;
             }
