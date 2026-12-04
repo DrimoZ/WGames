@@ -1,10 +1,12 @@
 import { readdirSync, readFileSync } from "node:fs";
+import { dailyWordRepository } from "../src/features/game/lexiq/daily-word.repository";
+import { parisDateKey } from "../src/features/game/paris-date.function";
 import { databaseService } from "../src/system/database/database.service";
 
 /**
  * Loads data/words/<language>/ into the words table: answers.txt, and every allowed*.txt file
  * (one per source, as their licenses do not mix). Safe to run again: existing words only get
- * their is_playable flag updated.
+ * their is_playable flag updated. Coming days whose word is no longer an answer get another one.
  */
 
 const LANGUAGES = ["fr", "en"];
@@ -48,6 +50,9 @@ try {
             `${upserted.rowCount} added or updated, ${retired.rowCount} no longer answers`,
         );
     }
+
+    const replaced = await dailyWordRepository.replaceRetired(parisDateKey());
+    if (replaced) console.log(`${replaced} scheduled days given another word`);
 } finally {
     await databaseService.stop();
 }
