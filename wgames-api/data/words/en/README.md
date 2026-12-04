@@ -8,6 +8,10 @@ One word per line, uppercase, 5 or 7 letters.
 | `answers.txt` | Words that can be the word to find: levels 10 to 35, American and common spellings, without plurals, verb forms, comparatives and superlatives of a word already listed |
 | `excluded-answers.txt` | Words kept out of the answers by hand (MIT, WGames) |
 
+## Alveo
+
+`alveo-allowed.txt` (SCOWL levels 10 to 70) and `alveo-common.txt` (levels 10 to 35, American and common spellings) hold the words of 4 to 20 letters without S and with seven different letters at most. `alveo-excluded.txt` keeps crude words out of the common ones. Rebuilt with `npm run words:build:alveo`, see the French README.
+
 ## Source and license
 
 Both lists are derived from [SCOWL](http://wordlist.aspell.net/) 2020.12.07 (Spell Checker Oriented Word Lists), whose license asks for this notice:

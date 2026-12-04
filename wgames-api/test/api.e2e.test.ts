@@ -70,7 +70,7 @@ async function answerOf(sessionId: string): Promise<string> {
 /** Valid words of the answer's length that are not the answer, in a stable order. */
 async function wrongWords(answer: string, language = "fr", count = 1, extra = ""): Promise<string[]> {
     const { rows } = await db.query<{ word: string }>(
-        `SELECT word FROM words WHERE language = $1 AND length = $2 AND word <> $3 ${extra} ORDER BY word LIMIT $4`,
+        `SELECT word FROM words WHERE game_type = 'lexiq' AND language = $1 AND length = $2 AND word <> $3 ${extra} ORDER BY word LIMIT $4`,
         [language, answer.length, answer, count],
     );
     return rows.map(row => row.word);
@@ -336,7 +336,7 @@ describe("word administration", () => {
         assert.equal(reply.status, 200);
         assert.ok((reply.body.data as Scheduled[]).every((d) => d.word !== day.word));
         assert.equal(spawnSync(process.execPath, ["--import", "tsx", "scripts/import-words.ts"]).status, 0);
-        const { rows } = await db.query("SELECT is_playable FROM words WHERE language = 'en' AND word = $1", [day.word]);
+        const { rows } = await db.query("SELECT is_playable FROM words WHERE game_type = 'lexiq' AND language = 'en' AND word = $1", [day.word]);
         assert.equal(rows[0].is_playable, false);
     });
 });

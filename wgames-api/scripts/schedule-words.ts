@@ -1,3 +1,4 @@
+import { hiveRepository } from "../src/features/game/alveo/hive.repository";
 import { dailyWordRepository } from "../src/features/game/lexiq/daily-word.repository";
 import { parisDateKey } from "../src/features/game/paris-date.function";
 import { databaseService } from "../src/system/database/database.service";
@@ -24,6 +25,7 @@ try {
             `${series.language} ${series.length} letters: ${series.added} days added, ${series.unusedLeft} unused answers left`,
         );
     }
+    console.log(`Alveo: ${await hiveRepository.scheduleAhead(start, daysAhead + daysBack)} grids added`);
 } finally {
     await databaseService.stop();
 }

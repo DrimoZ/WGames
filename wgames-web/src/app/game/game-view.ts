@@ -52,7 +52,11 @@ const MARK_VALUES: Record<LetterResult, number> = { absent: 0, present: 1, corre
  * The short link of a shared result: its preview shows the score and the marks, opening it leads to the
  * game. A skin other than the default one colors the preview image.
  */
-export function shareUrl(session: LexiqSessionDto, slug: string, skin: Skin = DEFAULT_SKIN): string {
+export function shareUrl(
+  session: LexiqSessionDto,
+  slug: string,
+  skin: Skin = DEFAULT_SKIN,
+): string {
   const code = encodeShareCode({
     number: session.puzzleNumber,
     language: session.language,
@@ -130,7 +134,10 @@ export function formatCountdown(seconds: number): string {
 }
 
 function parisOffsetMinutes(date: Date): number {
-  const name = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Paris', timeZoneName: 'longOffset' })
+  const name = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Europe/Paris',
+    timeZoneName: 'longOffset',
+  })
     .formatToParts(date)
     .find((p) => p.type === 'timeZoneName')!.value;
   const [, sign, hours, minutes] = /GMT([+-])(\d{2}):(\d{2})/.exec(name) ?? ['', '+', '0', '0'];
