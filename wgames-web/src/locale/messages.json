@@ -5,6 +5,8 @@
     "account.emailTaken": "An account already uses this email. Sign in instead",
     "account.invalidEmail": "This email address doesn't look right",
     "account.invalidName": "Your name needs 2 to 80 characters",
+    "account.nameTaken": "Another player already uses this name",
+    "account.nameNotAllowed": "This name is not allowed, pick another one",
     "account.weakPassword": "Use at least 12 characters with a lowercase letter, an uppercase letter and a digit",
     "account.wrongPassword": "Wrong password",
     "account.skinLocked": "Keep your streak going to earn this skin",

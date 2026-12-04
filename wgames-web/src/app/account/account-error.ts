@@ -11,6 +11,10 @@ export function accountMessage(error: unknown): string {
       return $localize`:@@account.invalidEmail:This email address doesn't look right`;
     case 'INVALID_DISPLAY_NAME':
       return $localize`:@@account.invalidName:Your name needs 2 to 80 characters`;
+    case 'DISPLAY_NAME_TAKEN':
+      return $localize`:@@account.nameTaken:Another player already uses this name`;
+    case 'DISPLAY_NAME_NOT_ALLOWED':
+      return $localize`:@@account.nameNotAllowed:This name is not allowed, pick another one`;
     case 'PASSWORD_POLICY_LENGTH':
     case 'PASSWORD_POLICY_COMPLEXITY':
       return $localize`:@@account.weakPassword:Use at least 12 characters with a lowercase letter, an uppercase letter and a digit`;
