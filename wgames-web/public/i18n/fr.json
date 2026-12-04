@@ -446,6 +446,10 @@
     "home.alveoDone": "{$INTERPOLATION} points, objectif atteint",
     "home.alveoPlaying": "{$INTERPOLATION} points sur {$INTERPOLATION_1} pour l’objectif",
     "home.alveoToPlay": "Forme des mots autour de la lettre centrale",
-    "home.alveoMore": "Chercher d’autres mots"
+    "home.alveoMore": "Chercher d’autres mots",
+    "stats.goals": "Objectifs atteints",
+    "home.alveoStreak": "Série Alveo : {$INTERPOLATION}",
+    "profile.alveoWords": "{$INTERPOLATION} mots",
+    "profile.alveoPoints": "{$INTERPOLATION} points"
   }
 }

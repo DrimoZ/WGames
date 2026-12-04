@@ -4,16 +4,19 @@ import {
   ElementRef,
   afterNextRender,
   computed,
+  effect,
   inject,
   input,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { AlveoSessionDto } from '@wgames/shared';
+import type { AlveoSessionDto, GameStatsDto } from '@wgames/shared';
 import { ApiError } from '../core/api';
 import { APP_LANGUAGE } from '../core/language';
 import { GameApi } from '../game/game-api';
+import { GameStats } from '../game/game-stats';
 import { keyFromEvent, messageFor } from '../game/game-view';
 import { Sound } from '../game/sound';
 import { Today } from '../game/today';
@@ -28,7 +31,7 @@ const MAX_LENGTH = 20;
 /** The grid of seven letters of the day: type or tap words, each one with the center letter. */
 @Component({
   selector: 'wg-alveo-page',
-  imports: [Button, Notice, RouterLink],
+  imports: [Button, GameStats, Notice, RouterLink],
   templateUrl: './alveo-page.html',
   styleUrl: './alveo-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -81,7 +84,19 @@ export class AlveoPage {
       .map((entry) => ({ ...entry, pangram: isPangram(entry.word) })),
   );
 
+  /** The streak and totals, once the goal of this grid is reached. */
+  protected readonly stats = signal<GameStatsDto | null>(null);
+
   constructor() {
+    effect(() => {
+      if (!this.reached()) return;
+      untracked(() => {
+        this.api
+          .stats(SLUG, this.language)
+          .then((stats) => this.stats.set(stats))
+          .catch(() => undefined);
+      });
+    });
     afterNextRender(() => {
       if (!readSeen()) this.openRules();
       void this.load();

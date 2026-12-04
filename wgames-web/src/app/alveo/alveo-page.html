@@ -72,6 +72,9 @@
           <wg-notice>{{ message }}</wg-notice>
         }
       }
+      @if (stats(); as playerStats) {
+        <wg-game-stats [stats]="playerStats" [goals]="true" />
+      }
     </aside>
   } @else if (loadError(); as error) {
     <div class="problem">

@@ -69,7 +69,7 @@ export class ProfilePage {
   private readonly appLanguage = inject(APP_LANGUAGE);
 
   protected readonly adminRole = UserRoleEnum.ADMIN;
-  protected readonly slugs = SLUGS;
+  protected readonly slugs = [...SLUGS, 'alveo-daily'];
   protected readonly languages = Object.keys(LANGUAGE_NAMES) as Language[];
   protected readonly languageNames = LANGUAGE_NAMES;
   protected readonly modeName = modeName;
@@ -84,7 +84,7 @@ export class ProfilePage {
   protected readonly language = signal<Language>(this.appLanguage);
   protected readonly stats = signal<GameStatsDto | null>(null);
   protected readonly daily = signal<GameStatsDto | null>(null);
-  /** Badges count the best streak of either word of the day, in the site's language. */
+  /** Badges count the best streak of any daily game, in the site's language. */
   protected readonly bestStreak = signal(0);
   protected readonly history = signal<GameHistoryEntryDto[] | null>(null);
 
@@ -199,11 +199,13 @@ export class ProfilePage {
       if (!signedIn()) return;
       untracked(() => {
         Promise.all(
-          ['lexiq-daily-5', 'lexiq-daily-7'].map((slug) => this.api.stats(slug, this.appLanguage)),
+          ['lexiq-daily-5', 'lexiq-daily-7', 'alveo-daily'].map((slug) =>
+            this.api.stats(slug, this.appLanguage),
+          ),
         )
-          .then(([five, seven]) => {
-            this.daily.set(five!);
-            this.bestStreak.set(Math.max(five!.bestStreak, seven!.bestStreak));
+          .then((all) => {
+            this.daily.set(all[0]!);
+            this.bestStreak.set(Math.max(...all.map((stats) => stats.bestStreak)));
           })
           .catch(() => undefined);
         this.api

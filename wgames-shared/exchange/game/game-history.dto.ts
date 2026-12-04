@@ -8,12 +8,15 @@ export type GameHistoryEntryDto = {
     slug: string;
     language: Language;
     status: Exclude<GameSessionStatus, "playing">;
-    /** Guesses used to win, null otherwise. */
+    /** Lexiq: guesses used to win, null otherwise. Alveo: points. */
     score: number | null;
     /** Daily games only. */
     puzzleNumber: number | null;
-    answer: string;
-    /** The marks of each guess, to draw the grid. */
+    /** The word to find, null in Alveo. */
+    answer: string | null;
+    /** The marks of each guess, to draw the grid; none in Alveo. */
     marks: LetterResult[][];
+    /** Words found in Alveo, null in Lexiq. */
+    words: number | null;
     endedAt: string;
 };
