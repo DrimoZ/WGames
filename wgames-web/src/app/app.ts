@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  untracked,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
@@ -34,13 +41,14 @@ export class App {
   );
 
   protected readonly inGame = computed(() => this.url().startsWith('/play/'));
-  protected readonly initial = computed(() => this.auth.user()?.displayName.charAt(0).toUpperCase() ?? '');
+  protected readonly initial = computed(
+    () => this.auth.user()?.displayName.charAt(0).toUpperCase() ?? '',
+  );
   protected readonly streak = computed(() => this.today.streak()?.currentStreak ?? 0);
-  protected readonly streakLabel = computed(
-    () =>
-      this.streak() === 1
-        ? $localize`:@@nav.streakOne:1-day streak`
-        : $localize`:@@nav.streak:${this.streak()}:days:-day streak`,
+  protected readonly streakLabel = computed(() =>
+    this.streak() === 1
+      ? $localize`:@@nav.streakOne:1-day streak`
+      : $localize`:@@nav.streak:${this.streak()}:days:-day streak`,
   );
 
   constructor() {

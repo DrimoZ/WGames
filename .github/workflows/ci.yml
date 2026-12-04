@@ -47,6 +47,9 @@ jobs:
       - run: npm ci
       - run: cp wgames-api/.env.example wgames-api/.env
 
+      - name: Front formatting
+        run: npm run format:check
+
       - name: Typecheck
         run: npm run typecheck
 

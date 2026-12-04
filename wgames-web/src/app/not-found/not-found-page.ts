@@ -15,7 +15,9 @@ import { Tile } from '../ui/tile/tile';
         <wg-tile letter="4" state="absent" [revealOrder]="2" />
       </div>
       <h1 i18n="@@notFound.title">This word is not in our list</h1>
-      <p class="muted" i18n="@@notFound.lead">The page you are looking for does not exist, or not anymore.</p>
+      <p class="muted" i18n="@@notFound.lead">
+        The page you are looking for does not exist, or not anymore.
+      </p>
       <a wgButton variant="primary" routerLink="/" i18n="@@notFound.home">Back to today's games</a>
     </main>
   `,

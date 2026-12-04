@@ -3,7 +3,11 @@ import type { AlveoSessionDto } from '@wgames/shared';
 export type Level = 'start' | 'warm' | 'goal' | 'great' | 'brilliant' | 'complete';
 
 /** Where the points stand, as shares of what the common words are worth. The goal is the API's. */
-export function levelOf({ points, goal, commonPoints }: Pick<AlveoSessionDto, 'points' | 'goal' | 'commonPoints'>): Level {
+export function levelOf({
+  points,
+  goal,
+  commonPoints,
+}: Pick<AlveoSessionDto, 'points' | 'goal' | 'commonPoints'>): Level {
   if (points >= commonPoints) return 'complete';
   if (points >= commonPoints * 0.7) return 'brilliant';
   if (points >= commonPoints * 0.5) return 'great';

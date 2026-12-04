@@ -139,11 +139,7 @@ button {
 // A word run over with the highlighter, the same mark as a letter in the right place.
 .swipe {
   padding-inline: 0.15em;
-  background: linear-gradient(
-    transparent 36%,
-    var(--state-correct-bg) 36% 90%,
-    transparent 90%
-  );
+  background: linear-gradient(transparent 36%, var(--state-correct-bg) 36% 90%, transparent 90%);
   color: var(--state-correct-text);
   box-decoration-break: clone;
 }

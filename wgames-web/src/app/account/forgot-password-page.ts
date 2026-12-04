@@ -14,11 +14,14 @@ import { AccountShowcase } from './account-showcase';
     <main>
       <div class="form-side">
         <h1 i18n="@@forgot.title">Forgot your password?</h1>
-        <p class="lead" i18n="@@forgot.lead">Give your email: if an account uses it, a link to choose a new password is on its way.</p>
+        <p class="lead" i18n="@@forgot.lead">
+          Give your email: if an account uses it, a link to choose a new password is on its way.
+        </p>
 
         @if (sent()) {
           <wg-notice i18n="@@forgot.sent">
-            If an account uses this address, the email is on its way. The link works for one hour. Check your spam too.
+            If an account uses this address, the email is on its way. The link works for one hour.
+            Check your spam too.
           </wg-notice>
         } @else {
           <form (submit)="submit($event)">
@@ -29,7 +32,15 @@ import { AccountShowcase } from './account-showcase';
             @if (error(); as message) {
               <wg-notice tone="error">{{ message }}</wg-notice>
             }
-            <button wgButton variant="primary" type="submit" [disabled]="busy()" i18n="@@forgot.submit">Send the link</button>
+            <button
+              wgButton
+              variant="primary"
+              type="submit"
+              [disabled]="busy()"
+              i18n="@@forgot.submit"
+            >
+              Send the link
+            </button>
           </form>
         }
 

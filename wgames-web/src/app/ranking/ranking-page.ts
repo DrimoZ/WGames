@@ -8,7 +8,12 @@ import {
   untracked,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { Language, LeaderboardDto, LeaderboardEntryDto, LeaderboardPeriod } from '@wgames/shared';
+import type {
+  Language,
+  LeaderboardDto,
+  LeaderboardEntryDto,
+  LeaderboardPeriod,
+} from '@wgames/shared';
 import { Auth } from '../core/auth';
 import { APP_LANGUAGE, LANGUAGE_NAMES } from '../core/language';
 import { GameApi } from '../game/game-api';
@@ -104,7 +109,9 @@ export class RankingPage {
     const n = entry.score;
     switch (this.leaderboard()?.period) {
       case 'week':
-        return n === 1 ? $localize`:@@rank.wordOne:1 word` : $localize`:@@rank.words:${n}:count: words`;
+        return n === 1
+          ? $localize`:@@rank.wordOne:1 word`
+          : $localize`:@@rank.words:${n}:count: words`;
       case 'streak':
         return n === 1 ? $localize`:@@rank.dayOne:1 day` : $localize`:@@rank.days:${n}:count: days`;
       default:

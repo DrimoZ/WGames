@@ -7,7 +7,11 @@
   <div class="controls">
     <div class="tabs" role="group" aria-label="Period" i18n-aria-label="@@ranking.period">
       @for (option of periods; track option.value) {
-        <button type="button" [attr.aria-pressed]="option.value === period()" (click)="period.set(option.value)">
+        <button
+          type="button"
+          [attr.aria-pressed]="option.value === period()"
+          (click)="period.set(option.value)"
+        >
           {{ option.label }}
         </button>
       }
@@ -25,7 +29,9 @@
         <span class="visually-hidden" i18n="@@language.label">Language</span>
         <select (change)="chooseLanguage($event)">
           @for (option of languages; track option) {
-            <option [value]="option" [selected]="option === language()">{{ languageNames[option] }}</option>
+            <option [value]="option" [selected]="option === language()">
+              {{ languageNames[option] }}
+            </option>
           }
         </select>
       </label>
@@ -51,7 +57,9 @@
             }
           }
           <p class="muted" i18n="@@rank.emptyLead">The first place is free.</p>
-          <a wgButton variant="primary" [routerLink]="['/play', slug()]" i18n="@@home.playDaily">Play today's word</a>
+          <a wgButton variant="primary" [routerLink]="['/play', slug()]" i18n="@@home.playDaily"
+            >Play today's word</a
+          >
         </div>
       } @else {
         <ol class="podium">

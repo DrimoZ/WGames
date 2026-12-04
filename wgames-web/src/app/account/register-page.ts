@@ -20,7 +20,13 @@ import { AccountShowcase } from './account-showcase';
         <form (submit)="submit($event)">
           <label>
             <span i18n="@@register.name">Name shown to other players</span>
-            <input name="displayName" autocomplete="nickname" required minlength="2" maxlength="80" />
+            <input
+              name="displayName"
+              autocomplete="nickname"
+              required
+              minlength="2"
+              maxlength="80"
+            />
           </label>
           <label>
             <span i18n="@@account.email">Email</span>
@@ -46,7 +52,13 @@ import { AccountShowcase } from './account-showcase';
             <wg-notice tone="error">{{ message }}</wg-notice>
           }
 
-          <button wgButton variant="primary" type="submit" [disabled]="busy()" i18n="@@register.submit">
+          <button
+            wgButton
+            variant="primary"
+            type="submit"
+            [disabled]="busy()"
+            i18n="@@register.submit"
+          >
             Create my account
           </button>
         </form>

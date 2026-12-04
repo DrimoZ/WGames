@@ -7,7 +7,9 @@
     "build": "ng build web",
     "watch": "ng build web --watch --configuration development",
     "test": "ng test",
-    "i18n:extract": "ng extract-i18n --format json --output-path src/locale"
+    "i18n:extract": "ng extract-i18n --format json --output-path src/locale",
+    "format": "prettier --write \"src/**/*.{ts,html,scss}\" public/sw.js public/theme-init.js",
+    "format:check": "prettier --check \"src/**/*.{ts,html,scss}\" public/sw.js public/theme-init.js"
   },
   "private": true,
   "packageManager": "npm@11.15.0",

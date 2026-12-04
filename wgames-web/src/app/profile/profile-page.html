@@ -11,7 +11,12 @@
     <div class="calendar-head">
       <h2 id="calendar-title" class="month">{{ monthLabel() }}</h2>
       <div class="arrows">
-        <button type="button" (click)="shiftMonth(-1)" aria-label="Previous month" i18n-aria-label="@@calendar.previous">
+        <button
+          type="button"
+          (click)="shiftMonth(-1)"
+          aria-label="Previous month"
+          i18n-aria-label="@@calendar.previous"
+        >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
         </button>
         <button
@@ -50,7 +55,9 @@
         <span><i class="missed"></i><span i18n="@@calendar.legendMissed">Not played</span></span>
       </p>
     } @else {
-      <p class="muted" i18n="@@calendar.guest">With an account, every word of the day you play fills a day.</p>
+      <p class="muted" i18n="@@calendar.guest">
+        With an account, every word of the day you play fills a day.
+      </p>
     }
   </section>
 </ng-template>
@@ -64,9 +71,13 @@
         <p class="muted" i18n="@@profile.memberSince">Playing since {{ memberSince() }}</p>
         @if (daily(); as stats) {
           @if (stats.played === 1) {
-            <p class="facts" i18n="@@profile.factsOne">1 word of the day played, {{ winRate() }}% found</p>
+            <p class="facts" i18n="@@profile.factsOne">
+              1 word of the day played, {{ winRate() }}% found
+            </p>
           } @else if (stats.played) {
-            <p class="facts" i18n="@@profile.facts">{{ stats.played }} words of the day played, {{ winRate() }}% found</p>
+            <p class="facts" i18n="@@profile.facts">
+              {{ stats.played }} words of the day played, {{ winRate() }}% found
+            </p>
           }
         }
       </div>
@@ -74,7 +85,10 @@
         <div class="streak">
           <p class="count">
             <wg-circled>{{ stats.currentStreak }}</wg-circled>
-            <span i18n="@@streak.daysInARow">{stats.currentStreak, plural, =1 {day in a row} other {days in a row}}</span>
+            <span i18n="@@streak.daysInARow">{stats.currentStreak, plural,
+              =1 {day in a row}
+              other {days in a row}
+            }</span>
           </p>
           <p class="muted" i18n="@@profile.record">Record: {{ stats.bestStreak }}</p>
         </div>
@@ -101,7 +115,11 @@
           <div class="filters">
             <div class="modes" role="group" aria-label="Game" i18n-aria-label="@@profile.game">
               @for (option of slugs; track option) {
-                <button type="button" [attr.aria-pressed]="option === slug()" (click)="slug.set(option)">
+                <button
+                  type="button"
+                  [attr.aria-pressed]="option === slug()"
+                  (click)="slug.set(option)"
+                >
                   {{ modeName(option) }}
                 </button>
               }
@@ -120,7 +138,11 @@
 
           @if (stats(); as playerStats) {
             @if (playerStats.played) {
-              <wg-game-stats [stats]="playerStats" [goals]="slug() === 'alveo-daily'" [solved]="slug() === 'tandem-daily'" />
+              <wg-game-stats
+                [stats]="playerStats"
+                [goals]="slug() === 'alveo-daily'"
+                [solved]="slug() === 'tandem-daily'"
+              />
             } @else {
               <p class="muted" i18n="@@profile.noStats">No finished game here yet.</p>
             }
@@ -153,21 +175,29 @@
                       <span class="muted">
                         {{ dayOf(game) }}
                         @if (game.language !== language() && game.slug !== 'tandem-daily') {
-                          <abbr class="tag" [title]="languageNames[game.language]">{{ game.language }}</abbr>
+                          <abbr class="tag" [title]="languageNames[game.language]">{{
+                            game.language
+                          }}</abbr>
                         }
                       </span>
                     </span>
                     @if (game.slug === 'tandem-daily') {
                       <span class="answer"></span>
-                      <span class="result won" i18n="@@profile.tandemSolved">Solved in {{ duration(game.score ?? 0) }}</span>
+                      <span class="result won" i18n="@@profile.tandemSolved"
+                        >Solved in {{ duration(game.score ?? 0) }}</span
+                      >
                     } @else if (game.words !== null) {
                       <span class="answer" i18n="@@profile.alveoWords">{{ game.words }} words</span>
-                      <span class="result won" i18n="@@profile.alveoPoints">{{ game.score }} points</span>
+                      <span class="result won" i18n="@@profile.alveoPoints"
+                        >{{ game.score }} points</span
+                      >
                     } @else {
                       <span class="answer" [attr.lang]="game.language">{{ game.answer }}</span>
                       @switch (game.status) {
                         @case ('won') {
-                          <span class="result won" i18n="@@profile.won">Found in {{ game.score }}</span>
+                          <span class="result won" i18n="@@profile.won"
+                            >Found in {{ game.score }}</span
+                          >
                         }
                         @case ('lost') {
                           <span class="result" i18n="@@profile.lost">Not found</span>
@@ -203,17 +233,31 @@
         <form (submit)="saveName($event)">
           <label>
             <span i18n="@@register.name">Name shown to other players</span>
-            <input name="displayName" autocomplete="nickname" required minlength="2" maxlength="80" [value]="user.displayName" />
+            <input
+              name="displayName"
+              autocomplete="nickname"
+              required
+              minlength="2"
+              maxlength="80"
+              [value]="user.displayName"
+            />
           </label>
           <ng-container *ngTemplateOutlet="message; context: { $implicit: 'name' }" />
-          <button wgButton type="submit" [disabled]="busy() === 'name'" i18n="@@profile.saveName">Save the name</button>
+          <button wgButton type="submit" [disabled]="busy() === 'name'" i18n="@@profile.saveName">
+            Save the name
+          </button>
         </form>
 
         @if (!user.emailVerified) {
           <form (submit)="resendVerification($event)">
-            <p class="muted" i18n="@@profile.unverified">Your email is not confirmed yet: open the link sent to {{ user.email }}, or get a new one.</p>
+            <p class="muted" i18n="@@profile.unverified">
+              Your email is not confirmed yet: open the link sent to {{ user.email }}, or get a new
+              one.
+            </p>
             <ng-container *ngTemplateOutlet="message; context: { $implicit: 'verify' }" />
-            <button wgButton type="submit" [disabled]="busy() === 'verify'" i18n="@@profile.resend">Send the link again</button>
+            <button wgButton type="submit" [disabled]="busy() === 'verify'" i18n="@@profile.resend">
+              Send the link again
+            </button>
           </form>
         }
 
@@ -224,16 +268,28 @@
           </label>
           <label>
             <span i18n="@@profile.currentPassword">Current password</span>
-            <input name="currentPassword" type="password" autocomplete="current-password" required />
+            <input
+              name="currentPassword"
+              type="password"
+              autocomplete="current-password"
+              required
+            />
           </label>
           <ng-container *ngTemplateOutlet="message; context: { $implicit: 'email' }" />
-          <button wgButton type="submit" [disabled]="busy() === 'email'" i18n="@@profile.saveEmail">Change the email</button>
+          <button wgButton type="submit" [disabled]="busy() === 'email'" i18n="@@profile.saveEmail">
+            Change the email
+          </button>
         </form>
 
         <form (submit)="savePassword($event)">
           <label>
             <span i18n="@@profile.currentPassword">Current password</span>
-            <input name="currentPassword" type="password" autocomplete="current-password" required />
+            <input
+              name="currentPassword"
+              type="password"
+              autocomplete="current-password"
+              required
+            />
           </label>
           <label>
             <span i18n="@@profile.newPassword">New password</span>
@@ -250,25 +306,49 @@
             </span>
           </label>
           <ng-container *ngTemplateOutlet="message; context: { $implicit: 'password' }" />
-          <button wgButton type="submit" [disabled]="busy() === 'password'" i18n="@@profile.savePassword">Change the password</button>
+          <button
+            wgButton
+            type="submit"
+            [disabled]="busy() === 'password'"
+            i18n="@@profile.savePassword"
+          >
+            Change the password
+          </button>
         </form>
 
         <form (submit)="downloadData($event)">
-          <p class="muted" i18n="@@profile.exportLead">Everything WGames keeps about you, in a file you can open or take elsewhere.</p>
+          <p class="muted" i18n="@@profile.exportLead">
+            Everything WGames keeps about you, in a file you can open or take elsewhere.
+          </p>
           <ng-container *ngTemplateOutlet="message; context: { $implicit: 'export' }" />
-          <button wgButton type="submit" [disabled]="busy() === 'export'" i18n="@@profile.export">Download my data</button>
+          <button wgButton type="submit" [disabled]="busy() === 'export'" i18n="@@profile.export">
+            Download my data
+          </button>
         </form>
 
         <details>
           <summary i18n="@@profile.delete">Delete my account</summary>
           <form (submit)="deleteAccount($event)">
-            <p i18n="@@profile.deleteWarning">Your games, stats and ranking go with it. This cannot be undone.</p>
+            <p i18n="@@profile.deleteWarning">
+              Your games, stats and ranking go with it. This cannot be undone.
+            </p>
             <label>
               <span i18n="@@profile.currentPassword">Current password</span>
-              <input name="currentPassword" type="password" autocomplete="current-password" required />
+              <input
+                name="currentPassword"
+                type="password"
+                autocomplete="current-password"
+                required
+              />
             </label>
             <ng-container *ngTemplateOutlet="message; context: { $implicit: 'delete' }" />
-            <button wgButton variant="danger" type="submit" [disabled]="busy() === 'delete'" i18n="@@profile.deleteConfirm">
+            <button
+              wgButton
+              variant="danger"
+              type="submit"
+              [disabled]="busy() === 'delete'"
+              i18n="@@profile.deleteConfirm"
+            >
               Delete for good
             </button>
           </form>
@@ -281,11 +361,13 @@
       <div class="identity">
         <h1 i18n="@@profile.guestTitle">Keep your progress</h1>
         <p class="muted" i18n="@@profile.guestLead">
-          With an account, your streaks, stats and history follow you on every device. The games you played
-          here come with you.
+          With an account, your streaks, stats and history follow you on every device. The games you
+          played here come with you.
         </p>
         <div class="actions">
-          <a wgButton variant="primary" routerLink="/register" i18n="@@profile.register">Create an account</a>
+          <a wgButton variant="primary" routerLink="/register" i18n="@@profile.register"
+            >Create an account</a
+          >
           <a wgButton routerLink="/login" i18n="@@account.signIn">Sign in</a>
         </div>
       </div>
@@ -309,7 +391,9 @@
           </li>
           <li>
             <i class="present" aria-hidden="true"></i>
-            <span i18n="@@profile.perkCalendar">A calendar of every word of the day you played</span>
+            <span i18n="@@profile.perkCalendar"
+              >A calendar of every word of the day you played</span
+            >
           </li>
           <li>
             <i class="absent" aria-hidden="true"></i>

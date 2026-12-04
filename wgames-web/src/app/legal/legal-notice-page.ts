@@ -13,9 +13,10 @@ import { SITE_INFO, SOURCE_URL } from './site-info';
       <section>
         <h2 i18n="@@legal.publisherTitle">Publisher</h2>
         <p i18n="@@legal.publisher">
-          WGames is published by a private individual, on a non-professional basis. As French law allows
-          (article 1-1 II of the law of 21 June 2004 on confidence in the digital economy), the publisher's
-          identity has been given to the host, who keeps it confidential except for the courts.
+          WGames is published by a private individual, on a non-professional basis. As French law
+          allows (article 1-1 II of the law of 21 June 2004 on confidence in the digital economy),
+          the publisher's identity has been given to the host, who keeps it confidential except for
+          the courts.
         </p>
       </section>
 
@@ -32,10 +33,13 @@ import { SITE_INFO, SOURCE_URL } from './site-info';
         <h2 i18n="@@legal.contactTitle">Contact</h2>
         @if (site.contactEmail; as email) {
           <p i18n="@@legal.contact">
-            For any question, a request about your data or a report of content: <a [href]="'mailto:' + email">{{ email }}</a>.
+            For any question, a request about your data or a report of content:
+            <a [href]="'mailto:' + email">{{ email }}</a>.
           </p>
         } @else {
-          <p class="missing" i18n="@@legal.contactMissing">An address is given when the site goes live.</p>
+          <p class="missing" i18n="@@legal.contactMissing">
+            An address is given when the site goes live.
+          </p>
         }
       </section>
 

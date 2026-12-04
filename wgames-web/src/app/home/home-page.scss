@@ -330,11 +330,7 @@ h2.small {
 // Hatched like a day kept on ice.
 .frozen i,
 .frozen-mark {
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--color-text-muted) 0 2px,
-    transparent 2px 6px
-  );
+  background: repeating-linear-gradient(-45deg, var(--color-text-muted) 0 2px, transparent 2px 6px);
 }
 
 .frozen-mark {

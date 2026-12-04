@@ -31,7 +31,14 @@ import { Today } from './today';
 import { Circled } from '../ui/circled/circled';
 import { Tile } from '../ui/tile/tile';
 import { AdSlot } from '../ads/ad-slot';
-import { buildRows, keepsOwnEnter, keyFromEvent, messageFor, shareText, shareUrl } from './game-view';
+import {
+  buildRows,
+  keepsOwnEnter,
+  keyFromEvent,
+  messageFor,
+  shareText,
+  shareUrl,
+} from './game-view';
 
 const LAYOUTS: Record<Language, KeyboardLayout> = { fr: 'azerty', en: 'qwerty' };
 
@@ -108,8 +115,12 @@ export class GamePage {
   protected readonly next = computed(() => {
     const game = this.today
       .games()
-      ?.find((item) => item.slug !== this.slug() && (item.status === null || item.status === 'playing'));
-    return game ? { slug: game.slug, name: game.wordLength === 5 ? 'Lexiq' : `Lexiq ${game.wordLength}` } : null;
+      ?.find(
+        (item) => item.slug !== this.slug() && (item.status === null || item.status === 'playing'),
+      );
+    return game
+      ? { slug: game.slug, name: game.wordLength === 5 ? 'Lexiq' : `Lexiq ${game.wordLength}` }
+      : null;
   });
   protected readonly checklist = computed(() =>
     (this.today.games() ?? []).map((game) => ({
@@ -252,7 +263,10 @@ export class GamePage {
       this.typed.set('');
       this.session.set(next);
       this.announce(next);
-      const stagger = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--reveal-stagger')) || 250;
+      const stagger =
+        parseFloat(
+          getComputedStyle(document.documentElement).getPropertyValue('--reveal-stagger'),
+        ) || 250;
       this.sound.reveal(next.guesses.at(-1)?.result ?? [], stagger);
       if (next.status === 'won') this.sound.win(stagger * next.wordLength + 300);
     } catch (error) {

@@ -8,7 +8,9 @@
     }
     <h1 class="title">{{ title() }}</h1>
     @if (playing()) {
-      <p class="guess-line muted" i18n="@@home.attempt">Guess {{ currentGuess() }} of {{ session()?.maxAttempts }}</p>
+      <p class="guess-line muted" i18n="@@home.attempt">
+        Guess {{ currentGuess() }} of {{ session()?.maxAttempts }}
+      </p>
     }
   </div>
   <wg-how-to-play />
@@ -28,11 +30,23 @@
     </div>
   }
   <div class="card legend">
-    <p><wg-tile letter="O" state="correct" /><span i18n="@@game.legendCorrect">Right letter, right place</span></p>
-    <p><wg-tile letter="O" state="present" /><span i18n="@@game.legendPresent">In the word, elsewhere</span></p>
-    <p><wg-tile letter="O" state="absent" /><span i18n="@@game.legendAbsent">Not in the word</span></p>
+    <p>
+      <wg-tile letter="O" state="correct" /><span i18n="@@game.legendCorrect"
+        >Right letter, right place</span
+      >
+    </p>
+    <p>
+      <wg-tile letter="O" state="present" /><span i18n="@@game.legendPresent"
+        >In the word, elsewhere</span
+      >
+    </p>
+    <p>
+      <wg-tile letter="O" state="absent" /><span i18n="@@game.legendAbsent">Not in the word</span>
+    </p>
   </div>
-  <p class="muted hint" i18n="@@game.keyboardHint">Type on your keyboard: <kbd>Enter</kbd> to check, <kbd>Backspace</kbd> to erase.</p>
+  <p class="muted hint" i18n="@@game.keyboardHint">
+    Type on your keyboard: <kbd>Enter</kbd> to check, <kbd>Backspace</kbd> to erase.
+  </p>
 </aside>
 
 <main class="play">
@@ -49,7 +63,12 @@
   </div>
 
   @if (session(); as current) {
-    <wg-board [rows]="rows()" [cols]="current.wordLength" [shakeRow]="shakeRow()" [winRow]="winRow()" />
+    <wg-board
+      [rows]="rows()"
+      [cols]="current.wordLength"
+      [shakeRow]="shakeRow()"
+      [winRow]="winRow()"
+    />
   } @else if (loadError(); as error) {
     <div class="problem">
       <wg-notice tone="error">{{ error }}</wg-notice>
@@ -75,7 +94,12 @@
   @if (session(); as current) {
     @if (finished()) {
       <section class="card result" [class.lowered]="!sheetOpen()" aria-labelledby="result-title">
-        <button type="button" class="handle" (click)="sheetOpen.set(!sheetOpen())" [attr.aria-expanded]="sheetOpen()">
+        <button
+          type="button"
+          class="handle"
+          (click)="sheetOpen.set(!sheetOpen())"
+          [attr.aria-expanded]="sheetOpen()"
+        >
           <span aria-hidden="true"></span>
           @if (sheetOpen()) {
             <span class="visually-hidden" i18n="@@game.hideResult">Hide the result</span>
@@ -86,13 +110,19 @@
 
         <h2 id="result-title" class="headline">
           @if (current.status === 'won') {
-            <ng-container i18n="@@game.foundIn">Found in <span class="swipe">{{ current.score }}</span></ng-container>
+            <ng-container i18n="@@game.foundIn"
+              >Found in <span class="swipe">{{ current.score }}</span></ng-container
+            >
           } @else {
-            <ng-container i18n="@@game.wordWas">The word was <span class="swipe">{{ current.answer }}</span></ng-container>
+            <ng-container i18n="@@game.wordWas"
+              >The word was <span class="swipe">{{ current.answer }}</span></ng-container
+            >
           }
         </h2>
         @if (leaderboard()?.me; as me) {
-          <p class="muted" i18n="@@game.rankLine">Rank {{ me.rank }} of {{ leaderboard()?.players }} today</p>
+          <p class="muted" i18n="@@game.rankLine">
+            Rank {{ me.rank }} of {{ leaderboard()?.players }} today
+          </p>
         }
 
         <!-- Sharing is what most players do next: right under the result, before the numbers. -->
@@ -109,9 +139,17 @@
             </button>
           }
           @if (current.mode === 'archive') {
-            <a wgButton variant="primary" routerLink="/archive" i18n="@@game.backToArchive">Other past words</a>
+            <a wgButton variant="primary" routerLink="/archive" i18n="@@game.backToArchive"
+              >Other past words</a
+            >
           } @else if (current.mode !== 'daily') {
-            <button wgButton variant="primary" type="button" (click)="load()" i18n="@@game.playAgain">
+            <button
+              wgButton
+              variant="primary"
+              type="button"
+              (click)="load()"
+              i18n="@@game.playAgain"
+            >
               Play again
             </button>
           }
@@ -125,13 +163,18 @@
           <wg-notice i18n="@@badges.earned">New badge: {{ days }}-day streak!</wg-notice>
         }
         @if (newSkin(); as skin) {
-          <wg-notice i18n="@@skins.unlocked">New board skin: {{ skin }}. Pick it on your profile.</wg-notice>
+          <wg-notice i18n="@@skins.unlocked"
+            >New board skin: {{ skin }}. Pick it on your profile.</wg-notice
+          >
         }
 
         @if (current.mode === 'daily' && stats(); as playerStats) {
           <p class="streak-line">
             <wg-circled class="display">{{ playerStats.currentStreak }}</wg-circled>
-            <span i18n="@@streak.daysInARow">{playerStats.currentStreak, plural, =1 {day in a row} other {days in a row}}</span>
+            <span i18n="@@streak.daysInARow">{playerStats.currentStreak, plural,
+              =1 {day in a row}
+              other {days in a row}
+            }</span>
           </p>
         }
 
@@ -167,14 +210,18 @@
         <section class="card stake">
           <wg-circled class="display">{{ streak() }}</wg-circled>
           @if (streak()) {
-            <p i18n="@@game.stake">Find this word and your streak goes to <strong>{{ streak() + 1 }} days</strong>.</p>
+            <p i18n="@@game.stake">
+              Find this word and your streak goes to <strong>{{ streak() + 1 }} days</strong>.
+            </p>
           } @else {
             <p i18n="@@game.stakeStart">Find this word to start a streak.</p>
           }
         </section>
       } @else {
         <section class="card stake">
-          <p class="muted" i18n="@@game.practiceNote">Practice games count for no streak: play as much as you like.</p>
+          <p class="muted" i18n="@@game.practiceNote">
+            Practice games count for no streak: play as much as you like.
+          </p>
         </section>
       }
 
@@ -207,7 +254,13 @@
 
       <section class="card sound">
         <span id="sound-label" i18n="@@settings.sound">Sounds</span>
-        <button type="button" role="switch" aria-labelledby="sound-label" [attr.aria-checked]="sound.enabled()" (click)="sound.toggle()">
+        <button
+          type="button"
+          role="switch"
+          aria-labelledby="sound-label"
+          [attr.aria-checked]="sound.enabled()"
+          (click)="sound.toggle()"
+        >
           <span></span>
         </button>
       </section>

@@ -10,7 +10,9 @@ import { Notice } from '../ui/notice/notice';
   selector: 'wg-skin-picker',
   imports: [Notice],
   template: `
-    <p i18n="@@skins.lead">Earned with your streak. Only the colors change: the marks keep their shapes.</p>
+    <p i18n="@@skins.lead">
+      Earned with your streak. Only the colors change: the marks keep their shapes.
+    </p>
     <ul class="skins">
       @for (skin of skins; track skin.id) {
         <li>
@@ -22,7 +24,10 @@ import { Notice } from '../ui/notice/notice';
             [disabled]="best() < skin.streak || busy()"
             (click)="choose(skin.id)"
           >
-            <span class="preview" aria-hidden="true"><i class="correct">W</i><i class="present">O</i><i class="absent">R</i><i class="correct">D</i></span>
+            <span class="preview" aria-hidden="true"
+              ><i class="correct">W</i><i class="present">O</i><i class="absent">R</i
+              ><i class="correct">D</i></span
+            >
             <span class="name">{{ names[skin.id] }}</span>
             @if (best() < skin.streak) {
               <span class="state" i18n="@@skins.locked">{{ skin.streak }}-day streak</span>

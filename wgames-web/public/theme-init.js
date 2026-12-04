@@ -2,5 +2,6 @@
 try {
   var theme = localStorage.getItem('wgames.theme');
   if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
-  if (localStorage.getItem('wgames.contrast') === 'true') document.documentElement.dataset.contrast = 'more';
+  if (localStorage.getItem('wgames.contrast') === 'true')
+    document.documentElement.dataset.contrast = 'more';
 } catch (e) {}

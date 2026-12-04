@@ -126,7 +126,8 @@ export class TandemPage {
 
   private tick(): void {
     const session = this.session();
-    if (session?.status !== 'playing' || document.hidden || document.querySelector('dialog[open]')) return;
+    if (session?.status !== 'playing' || document.hidden || document.querySelector('dialog[open]'))
+      return;
     this.elapsed.update((seconds) => seconds + 1);
     write(GRID_KEY + session.id + '.seconds', String(this.elapsed()));
   }
@@ -143,7 +144,9 @@ export class TandemPage {
 
   private async submit(session: TandemSessionDto, grid: string): Promise<void> {
     try {
-      this.show(await this.api.guess<TandemSessionDto>(session.id, grid, Math.max(1, this.elapsed())));
+      this.show(
+        await this.api.guess<TandemSessionDto>(session.id, grid, Math.max(1, this.elapsed())),
+      );
       this.sound.win(0);
       this.today.refresh();
     } catch (error) {

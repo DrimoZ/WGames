@@ -1,24 +1,43 @@
 <header class="top">
-  <a class="back" routerLink="/" aria-label="Back to the home page" i18n-aria-label="@@game.back">←</a>
+  <a class="back" routerLink="/" aria-label="Back to the home page" i18n-aria-label="@@game.back"
+    >←</a
+  >
   <h1>
     Alveo
     @if (session(); as current) {
       <span class="muted">#{{ current.puzzleNumber }}</span>
     }
   </h1>
-  <button class="help" type="button" aria-haspopup="dialog" aria-label="How to play" i18n-aria-label="@@rules.open" (click)="openRules()">?</button>
+  <button
+    class="help"
+    type="button"
+    aria-haspopup="dialog"
+    aria-label="How to play"
+    i18n-aria-label="@@rules.open"
+    (click)="openRules()"
+  >
+    ?
+  </button>
 </header>
 
 <main>
   @if (session(); as current) {
     <section class="play">
       <div class="score">
-        <p><strong>{{ level() }}</strong></p>
-        <span class="bar" aria-hidden="true"><i [style.inline-size.%]="progress()" [class.reached]="reached()"></i></span>
+        <p>
+          <strong>{{ level() }}</strong>
+        </p>
+        <span class="bar" aria-hidden="true"
+          ><i [style.inline-size.%]="progress()" [class.reached]="reached()"></i
+        ></span>
         @if (reached()) {
-          <p class="muted" i18n="@@alveo.scoreBeyond">{{ current.points }} of {{ current.commonPoints }} points</p>
+          <p class="muted" i18n="@@alveo.scoreBeyond">
+            {{ current.points }} of {{ current.commonPoints }} points
+          </p>
         } @else {
-          <p class="muted" i18n="@@alveo.scoreToGoal">{{ current.points }} of {{ current.goal }} points to the goal</p>
+          <p class="muted" i18n="@@alveo.scoreToGoal">
+            {{ current.points }} of {{ current.goal }} points to the goal
+          </p>
         }
       </div>
 
@@ -40,7 +59,12 @@
         @for (row of cells(); track $index) {
           <div class="row">
             @for (letter of row; track letter) {
-              <button type="button" [class.center]="letter === center()" (mousedown)="$event.preventDefault()" (click)="type(letter)">
+              <button
+                type="button"
+                [class.center]="letter === center()"
+                (mousedown)="$event.preventDefault()"
+                (click)="type(letter)"
+              >
                 {{ letter }}
                 @if (letter === center()) {
                   <span class="visually-hidden" i18n="@@alveo.center">center letter</span>
@@ -52,22 +76,54 @@
       </div>
 
       <div class="actions">
-        <button wgButton type="button" (mousedown)="$event.preventDefault()" (click)="erase()" i18n="@@alveo.erase">Erase</button>
-        <button wgButton type="button" (mousedown)="$event.preventDefault()" (click)="shuffle()" i18n="@@alveo.shuffle">Shuffle</button>
-        <button wgButton variant="primary" type="button" [disabled]="busy()" (mousedown)="$event.preventDefault()" (click)="submit()" i18n="@@alveo.enter">Enter</button>
+        <button
+          wgButton
+          type="button"
+          (mousedown)="$event.preventDefault()"
+          (click)="erase()"
+          i18n="@@alveo.erase"
+        >
+          Erase
+        </button>
+        <button
+          wgButton
+          type="button"
+          (mousedown)="$event.preventDefault()"
+          (click)="shuffle()"
+          i18n="@@alveo.shuffle"
+        >
+          Shuffle
+        </button>
+        <button
+          wgButton
+          variant="primary"
+          type="button"
+          [disabled]="busy()"
+          (mousedown)="$event.preventDefault()"
+          (click)="submit()"
+          i18n="@@alveo.enter"
+        >
+          Enter
+        </button>
       </div>
     </section>
 
     <aside class="card found" aria-labelledby="found-title">
       <h2 id="found-title" i18n="@@alveo.found">Words found: {{ current.words.length }}</h2>
-      <p class="muted" i18n="@@alveo.commonCount">This grid holds {{ current.commonWords }} common words. Rare ones count too.</p>
+      <p class="muted" i18n="@@alveo.commonCount">
+        This grid holds {{ current.commonWords }} common words. Rare ones count too.
+      </p>
       <ul>
         @for (entry of found(); track entry.word) {
-          <li [class.pangram]="entry.pangram"><span>{{ entry.word }}</span><span class="muted">+{{ entry.points }}</span></li>
+          <li [class.pangram]="entry.pangram">
+            <span>{{ entry.word }}</span><span class="muted">+{{ entry.points }}</span>
+          </li>
         }
       </ul>
       @if (current.words.length) {
-        <button wgButton type="button" (click)="shareResult(current)" i18n="@@alveo.share">Share</button>
+        <button wgButton type="button" (click)="shareResult(current)" i18n="@@alveo.share">
+          Share
+        </button>
         @if (shared(); as message) {
           <wg-notice>{{ message }}</wg-notice>
         }
@@ -88,9 +144,18 @@
 
 <dialog #rules aria-labelledby="alveo-rules" (close)="rulesClosed()">
   <h2 id="alveo-rules" i18n="@@rules.title">How to play</h2>
-  <p i18n="@@alveo.ruleWords">Make words of 4 letters or more with the seven letters of the grid. Each one uses the center letter, and letters can repeat.</p>
-  <p i18n="@@alveo.rulePoints">4 letters are worth 1 point, longer words 1 point a letter. A word with all seven letters earns 7 more.</p>
-  <p i18n="@@alveo.ruleGoal">Reach the goal to make the day count, then keep going if you like. A new grid every day at midnight, Paris time.</p>
+  <p i18n="@@alveo.ruleWords">
+    Make words of 4 letters or more with the seven letters of the grid. Each one uses the center
+    letter, and letters can repeat.
+  </p>
+  <p i18n="@@alveo.rulePoints">
+    4 letters are worth 1 point, longer words 1 point a letter. A word with all seven letters earns
+    7 more.
+  </p>
+  <p i18n="@@alveo.ruleGoal">
+    Reach the goal to make the day count, then keep going if you like. A new grid every day at
+    midnight, Paris time.
+  </p>
   <form method="dialog">
     <button wgButton variant="primary" type="submit" i18n="@@home.play">Play</button>
   </form>
