@@ -1,5 +1,13 @@
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 import { UserRoleEnum } from '@wgames/shared';
 import type { Language, ReturnDto, ScheduledWordDto } from '@wgames/shared';
 import type { Observable } from 'rxjs';
@@ -41,7 +49,9 @@ export class WordsPage {
     }));
   });
   /** In Paris, where the day of the word rolls over. */
-  private readonly today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
+  private readonly today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(
+    new Date(),
+  );
 
   constructor() {
     effect(() => {
@@ -49,7 +59,10 @@ export class WordsPage {
       if (!this.isAdmin()) return;
       untracked(() => {
         this.words.set(null);
-        void this.apply(language, this.http.get<Schedule>(apiUrl(`/admin/words?language=${language}`)));
+        void this.apply(
+          language,
+          this.http.get<Schedule>(apiUrl(`/admin/words?language=${language}`)),
+        );
       });
     });
   }
@@ -63,21 +76,30 @@ export class WordsPage {
   }
 
   protected dayOf(word: ScheduledWordDto): string {
-    return new Intl.DateTimeFormat(this.locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
-      new Date(`${word.dateKey}T12:00:00Z`),
-    );
+    return new Intl.DateTimeFormat(this.locale, {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      timeZone: 'UTC',
+    }).format(new Date(`${word.dateKey}T12:00:00Z`));
   }
 
   protected replace({ length, dateKey }: ScheduledWordDto): void {
     const language = this.language();
-    void this.apply(language, this.http.post<Schedule>(apiUrl('/admin/words/replace'), { language, length, dateKey }));
+    void this.apply(
+      language,
+      this.http.post<Schedule>(apiUrl('/admin/words/replace'), { language, length, dateKey }),
+    );
   }
 
   protected ban({ word }: ScheduledWordDto): void {
     const question = $localize`:@@adminWords.confirmBan:Never pick ${word}:word: as a word to find again? This cannot be undone here.`;
     if (!confirm(question)) return;
     const language = this.language();
-    void this.apply(language, this.http.post<Schedule>(apiUrl('/admin/words/ban'), { language, word }));
+    void this.apply(
+      language,
+      this.http.post<Schedule>(apiUrl('/admin/words/ban'), { language, word }),
+    );
   }
 
   private async apply(language: Language, request: Observable<Schedule>): Promise<void> {
