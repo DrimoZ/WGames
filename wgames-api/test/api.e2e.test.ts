@@ -567,7 +567,7 @@ describe("daily game", () => {
     it("counts the win in the player's stats, for this language only", async () => {
         const stats = (await player.call("GET", "/games/lexiq-daily-5/stats?language=fr")).body.data;
         assert.deepEqual(stats, {
-            played: 1, won: 1, currentStreak: 1, bestStreak: 1, freezes: 0, frozenDays: [], distribution: [0, 1, 0, 0, 0, 0],
+            played: 1, won: 1, currentStreak: 1, bestStreak: 1, freezes: 0, frozenDays: [], bestScore: 2, distribution: [0, 1, 0, 0, 0, 0],
         });
 
         const english = (await player.call("GET", "/games/lexiq-daily-5/stats?language=en")).body.data;

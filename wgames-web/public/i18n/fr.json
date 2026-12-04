@@ -458,7 +458,7 @@
     "tandem.ruleFill": "Remplis chaque case avec un carré ou un rond. Touche une case pour la changer.",
     "tandem.ruleThree": "Jamais trois carrés ou trois ronds à la suite, en ligne ou en colonne.",
     "tandem.ruleHalf": "Chaque ligne et chaque colonne contient trois carrés et trois ronds.",
-    "tandem.ruleLogic": "Il n’y a qu’une solution, et jamais besoin de deviner. La même grille pour tout le monde, une nouvelle chaque jour à minuit, heure de Paris.",
+    "tandem.ruleLogic": "Il n’y a qu’une solution, et jamais besoin de deviner. La même grille pour tout le monde, une nouvelle chaque jour à minuit, heure de Paris. Elles se corsent du lundi au dimanche.",
     "tandem.square": "carré",
     "tandem.ring": "rond",
     "tandem.empty": "vide",
@@ -472,6 +472,7 @@
     "alveo.today": "Jouer la grille du jour",
     "alveo.yesterday": "Les mots de la veille",
     "calendar.scope": "Les mots du jour de Lexiq",
-    "account.showPassword": "Afficher le mot de passe"
+    "account.showPassword": "Afficher le mot de passe",
+    "stats.bestTime": "Meilleur temps"
   }
 }

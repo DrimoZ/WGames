@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { tandemMistakes } from "@wgames/shared";
-import { deduce, generateGrid } from "./tandem-engine";
+import { deduce, generateGrid, helpOf } from "./tandem-engine";
 
 const empty = (row: string) => row.padEnd(36, ".");
 
@@ -30,5 +30,14 @@ describe("tandem grids", () => {
         }
         assert.deepEqual(generateGrid("2026-12-04"), generateGrid("2026-12-04"));
         assert.notEqual(generateGrid("2026-12-04").solution, generateGrid("2026-12-05").solution);
+    });
+
+    it("give less help as the week goes", () => {
+        assert.equal(helpOf("2026-11-30"), 6);
+        assert.equal(helpOf("2026-12-06"), 0);
+
+        const count = (help: number) => generateGrid("week", help).givens.replaceAll(".", "").length;
+        assert.equal(count(6), count(0) + 6);
+        assert.equal(deduce(generateGrid("week", 6).givens), generateGrid("week").solution);
     });
 });

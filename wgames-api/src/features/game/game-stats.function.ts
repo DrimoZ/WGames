@@ -30,6 +30,7 @@ export function computeStats(sessions: FinishedSession[], maxAttempts: number, t
     let won = 0;
     let run = 0;
     let bestRun = 0;
+    let bestScore: number | null = null;
 
     for (const session of sessions) {
         if (session.status !== "won") {
@@ -37,6 +38,7 @@ export function computeStats(sessions: FinishedSession[], maxAttempts: number, t
             continue;
         }
         won++;
+        if (session.score !== null && (bestScore === null || session.score < bestScore)) bestScore = session.score;
         if (session.score && session.score <= maxAttempts) distribution[session.score - 1]!++;
         bestRun = Math.max(bestRun, ++run);
     }
@@ -51,6 +53,7 @@ export function computeStats(sessions: FinishedSession[], maxAttempts: number, t
         bestStreak: streak.best,
         freezes: streak.freezes,
         frozenDays: streak.frozenDays,
+        bestScore,
         distribution,
     };
 }

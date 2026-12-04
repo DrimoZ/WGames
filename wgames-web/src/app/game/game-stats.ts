@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import type { GameStatsDto } from '@wgames/shared';
+import { formatDuration } from '../tandem/tandem-view';
 
 /** A player's results under a finished game: totals, streaks and wins by number of guesses. */
 @Component({
@@ -24,6 +25,12 @@ import type { GameStatsDto } from '@wgames/shared';
         <div>
           <dt i18n="@@stats.winRate">Wins</dt>
           <dd>{{ winRate() }}%</dd>
+        </div>
+      }
+      @if (solved() && stats().bestScore !== null) {
+        <div>
+          <dt i18n="@@stats.bestTime">Best time</dt>
+          <dd>{{ bestTime() }}</dd>
         </div>
       }
       <div>
@@ -63,6 +70,7 @@ export class GameStats {
   /** Tandem: the same, counted as grids solved. */
   readonly solved = input(false);
 
+  protected readonly bestTime = computed(() => formatDuration(this.stats().bestScore ?? 0));
   protected readonly winRate = computed(() => {
     const { played, won } = this.stats();
     return played ? Math.round((won / played) * 100) : 0;
