@@ -9,6 +9,9 @@ RUN npm ci --workspace wgames-web --ignore-scripts
 COPY wgames-shared wgames-shared
 COPY wgames-web wgames-web
 RUN npm run build:web
+# Link previews need a full address for the home page image.
+ARG PUBLIC_URL=
+RUN if [ -n "$PUBLIC_URL" ]; then sed -i "s#content=\"og-image.png\"#content=\"$PUBLIC_URL/og-image.png\"#" wgames-web/dist/web/browser/index.html; fi
 
 # Caddy serves the site, passes /api/ to the API and gets the HTTPS certificate for SITE_ADDRESS.
 FROM caddy:2-alpine

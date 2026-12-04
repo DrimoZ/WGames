@@ -3,8 +3,10 @@ import { shareController } from "../../features/share/share.controller";
 
 const shareRouter = Router();
 
-// Before /:slug, or "image.png" would be read as a game.
 shareRouter.get("/image.png", shareController.image);
-shareRouter.get("/:slug", shareController.page);
 
-export { shareRouter };
+// Mounted at /s, outside the API prefix: this is the link players send.
+const shortShareRouter = Router();
+shortShareRouter.get("/:slug/:code", shareController.page);
+
+export { shareRouter, shortShareRouter };

@@ -709,15 +709,17 @@ Whether the site shows ads at all: `{ "enabled": boolean }`, from the `ADS_ENABL
 
 ---
 
-## Share routes: `/api/v1/share`
+## Share routes: `/s` and `/api/v1/share`
 
 Not JSON: they serve link previews for shared results.
 
-### GET `/api/v1/share/:slug?n=42&lang=fr&g=00102.22222`
+### GET `/s/:slug/:code`
 
-A small HTML page with Open Graph tags: the title is the score (`Lexiq #42 (FR) 2/6`, `X` when the last row is not the word) and the image is the grid of marks. It redirects people to the game on `WEB_URL`. `g` holds one row per guess, split by dots: `0` not in the word, `1` wrong spot, `2` right spot. Never the letters. `n` is optional (free modes have no grid number).
+The link players send, outside the API prefix. A small HTML page with Open Graph tags: the title is the score (`Lexiq #42 (FR) 2/6`, `X` when the last row is not the word) and the image is the grid of marks. It redirects people to the game on `WEB_URL`.
 
-**Response** `200` HTML. `404 SHARE_NOT_FOUND` for an unknown game, a language that is not supported or a `g` that is not 1 to 10 rows of 3 to 10 marks.
+`code` is `<number>-<language>-<rows>[-<skin>]`, for example `42-fr-1h6q`, built by `encodeShareCode` in `@wgames/shared`. `number` is `0` in free modes. Each row is its marks (`0` not in the word, `1` wrong spot, `2` right spot) read as one base 3 number, written in base 36 on 2 characters for 5 letters and 3 for 7. Never the letters. Nothing is stored.
+
+**Response** `200` HTML. `404 SHARE_NOT_FOUND` for an unknown game, a language that is not supported or rows that are not 1 to 10 rows of the game's word length.
 
 ### GET `/api/v1/share/image.png?g=00102.22222`
 

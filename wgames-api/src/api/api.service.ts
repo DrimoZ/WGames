@@ -6,6 +6,7 @@ import { loggerService } from "../system/logger/logger.service";
 import { config } from "../system/config/config";
 import { securityMiddlewareFactory } from "./middleware/security-middleware.service";
 import { createApiRouter } from "./api.router";
+import { shortShareRouter } from "./routes/share.route";
 import { notFoundHandler } from "./middleware/not-found.middleware";
 import { globalErrorHandler } from "./middleware/global-error.middleware";
 import { heartbeatService } from "../system/heartbeat/heartbeat.service";
@@ -161,6 +162,7 @@ class ApiService {
         this._app.use(securityMiddlewareFactory.jsonErrorHandler());
 
         this._app.use(API_PREFIX, createApiRouter());
+        this._app.use("/s", shortShareRouter);
 
         this._app.use(notFoundHandler());
 

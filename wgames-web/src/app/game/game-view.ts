@@ -1,8 +1,9 @@
-import { DEFAULT_SKIN, type Skin } from '@wgames/shared';
+import { DEFAULT_SKIN, encodeShareCode, type Skin } from '@wgames/shared';
+import { environment } from '../../environments/environment';
 import type { LetterResult, LexiqSessionDto } from '@wgames/shared';
 import type { BoardTile } from '../ui/board/board';
 import type { KeyboardKey } from '../ui/keyboard/keyboard';
-import { ApiError, apiUrl } from '../core/api';
+import { ApiError } from '../core/api';
 
 /** Played rows, then the row being typed, then empty rows up to the last attempt. */
 export function buildRows(session: LexiqSessionDto, typed: string): BoardTile[][] {
@@ -45,22 +46,21 @@ export function shareText(session: LexiqSessionDto, url: string): string {
   ].join('\n');
 }
 
-const MARK_DIGITS: Record<LetterResult, string> = { absent: '0', present: '1', correct: '2' };
+const MARK_VALUES: Record<LetterResult, number> = { absent: 0, present: 1, correct: 2 };
 
-/** Link to the shared result: its preview shows the score and the marks, opening it leads to the game. */
-/** The link of a shared result. A skin other than the default one colors its preview image. */
+/**
+ * The short link of a shared result: its preview shows the score and the marks, opening it leads to the
+ * game. A skin other than the default one colors the preview image.
+ */
 export function shareUrl(session: LexiqSessionDto, slug: string, skin: Skin = DEFAULT_SKIN): string {
-  const params = new URLSearchParams();
-  if (session.puzzleNumber !== null) params.set('n', String(session.puzzleNumber));
-  params.set('lang', session.language);
-  params.set(
-    'g',
-    session.guesses
-      .map(({ result }) => result.map((state) => MARK_DIGITS[state]).join(''))
-      .join('.'),
-  );
-  if (skin !== DEFAULT_SKIN) params.set('s', skin);
-  return apiUrl(`/share/${slug}?${params}`);
+  const code = encodeShareCode({
+    number: session.puzzleNumber,
+    language: session.language,
+    grid: session.guesses.map(({ result }) => result.map((state) => MARK_VALUES[state])),
+    skin: skin === DEFAULT_SKIN ? undefined : skin,
+  });
+  // The site serves /s itself; in development the API does, on its own port.
+  return `${environment.shareBaseUrl || location.origin}/s/${slug}/${code}`;
 }
 
 /** Reads a physical key: accented letters count as their base letter, like on the server. */
