@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Button } from '../ui/button/button';
-import { Tile } from '../ui/tile/tile';
 
 const WELCOMED_KEY = 'wgames.welcomed';
 
@@ -14,29 +13,17 @@ export function readWelcomed(): boolean {
   }
 }
 
-/** The game in one line and three tiles, for someone who never played. */
+/** The three games in a line each, for someone who never played. */
 @Component({
   selector: 'wg-welcome',
-  imports: [Button, RouterLink, Tile],
+  imports: [Button, RouterLink],
   template: `
     <section class="card" aria-labelledby="welcome-title">
-      <div class="text">
-        <h2 id="welcome-title" i18n="@@welcome.title">One word a day, six tries to find it</h2>
-        <p class="muted" i18n="@@welcome.lead">After each try, every letter gets a mark:</p>
-      </div>
+      <h2 id="welcome-title" i18n="@@welcome.title">Three daily games, a few minutes each</h2>
       <ul>
-        <li>
-          <wg-tile letter="L" state="correct" [revealOrder]="0" />
-          <span i18n="@@welcome.correct">in the right spot</span>
-        </li>
-        <li>
-          <wg-tile letter="E" state="present" [revealOrder]="1" />
-          <span i18n="@@welcome.present">in the word, elsewhere</span>
-        </li>
-        <li>
-          <wg-tile letter="X" state="absent" [revealOrder]="2" />
-          <span i18n="@@welcome.absent">not in the word</span>
-        </li>
+        <li i18n="@@welcome.lexiq"><strong>Lexiq</strong>: find the word in six tries.</li>
+        <li i18n="@@welcome.alveo"><strong>Alveo</strong>: make words around the center letter.</li>
+        <li i18n="@@welcome.tandem"><strong>Tandem</strong>: fill a grid by deduction.</li>
       </ul>
       <div class="actions">
         <a wgButton variant="primary" routerLink="/play/lexiq-daily-5" i18n="@@home.playDaily"
@@ -51,40 +38,21 @@ export function readWelcomed(): boolean {
   styles: `
     section {
       display: grid;
-      gap: var(--space-5);
-      padding: var(--space-6);
+      gap: var(--space-3);
+      padding: var(--space-4) var(--space-5);
       border-color: var(--color-text);
     }
 
     h2 {
-      font-size: var(--text-xl);
-    }
-
-    .text {
-      display: grid;
-      gap: var(--space-2);
-    }
-
-    .muted {
-      color: var(--color-text-muted);
+      font-size: var(--text-lg);
     }
 
     ul {
-      --tile-size: 2.75rem;
-
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-4) var(--space-8);
+      display: grid;
+      gap: var(--space-1);
       margin: 0;
       padding: 0;
       list-style: none;
-    }
-
-    li {
-      display: flex;
-      align-items: center;
-      gap: var(--space-3);
-      font-weight: 700;
     }
 
     .actions {
