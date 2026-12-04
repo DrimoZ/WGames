@@ -547,6 +547,8 @@ describe("daily game", () => {
         assert.equal(reply.body.data.status, "won");
         assert.equal(reply.body.data.score, 2);
         assert.equal(reply.body.data.answer, answer);
+        assert.equal(reply.body.data.remaining.length, 2);
+        assert.equal(reply.body.data.remaining[1], 1);
     });
 
     it("cannot be played again the same day", async () => {

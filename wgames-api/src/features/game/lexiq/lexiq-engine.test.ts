@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { evaluateGuess, findHardModeViolation, normalizeWord } from "./lexiq-engine";
+import { evaluateGuess, findHardModeViolation, normalizeWord, remainingAfter } from "./lexiq-engine";
 
 describe("normalizeWord", () => {
     it("uppercases, trims and strips accents", () => {
@@ -72,5 +72,13 @@ describe("findHardModeViolation", () => {
         const lilas = { guess: "LILAS", result: evaluateGuess("SALLE", "LILAS") };
         assert.deepEqual(findHardModeViolation([lilas], "SALUE"), { letter: "L" });
         assert.equal(findHardModeViolation([lilas], "SALLE"), null);
+    });
+});
+
+describe("remaining words", () => {
+    it("are the answers that would have given the same colors", () => {
+        const answers = ["CHIEN", "CHIEF", "LIGNE", "PIANO"];
+        const guess = (word: string) => ({ guess: word, result: evaluateGuess("CHIEN", word) });
+        assert.deepEqual(remainingAfter(answers, [guess("CHIOT"), guess("CHIEN")]), [2, 1]);
     });
 });

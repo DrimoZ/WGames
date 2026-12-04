@@ -73,3 +73,12 @@ export function findHardModeViolation(previous: EvaluatedGuess[], guess: string)
 
     return null;
 }
+
+/** How many of `answers` still fit after each guess. */
+export function remainingAfter(answers: string[], guesses: { guess: string; result: LetterResult[] }[]): number[] {
+    let left = answers;
+    return guesses.map(({ guess, result }) => {
+        left = left.filter(word => evaluateGuess(word, guess).every((state, i) => state === result[i]));
+        return left.length;
+    });
+}

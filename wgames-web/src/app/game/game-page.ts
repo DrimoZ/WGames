@@ -135,6 +135,12 @@ export class GamePage {
   });
 
   protected readonly stats = signal<GameStatsDto | null>(null);
+  /** Share of today's players ranked below, when there is someone to compare with. */
+  protected readonly betterThan = computed(() => {
+    const board = this.leaderboard();
+    const me = board?.me;
+    return board && me ? Math.round(((board.players - me.rank) / board.players) * 100) : 0;
+  });
   protected readonly leaderboard = signal<LeaderboardDto | null>(null);
   protected readonly shared = signal<string | null>(null);
   /** A badge this daily win just earned, announced once the stats are in. */
