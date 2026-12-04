@@ -4,7 +4,7 @@ import { BaseGameService } from "../base-game-service";
 import { gameRepository } from "../game.repository";
 import type { GameRow, GameSessionRow } from "../game-row.type";
 import { addDays, parisDateKey } from "../paris-date.function";
-import { generateGrid } from "./tandem-engine";
+import { generateGrid, helpOf } from "./tandem-engine";
 
 /** Grid number 1. */
 const FIRST_DAY = "2026-12-01";
@@ -25,7 +25,7 @@ class TandemService extends BaseGameService<TandemSessionDto> {
 
     protected async _createState(_game: GameRow, _language: Language, dateKey: string | null): Promise<TandemState> {
         const day = dateKey ?? parisDateKey();
-        return { ...generateGrid(`tandem ${day}`), puzzleNumber: tandemNumber(day), guesses: [] };
+        return { ...generateGrid(`tandem ${day}`, helpOf(day)), puzzleNumber: tandemNumber(day), guesses: [] };
     }
 
     /** Today's grid, or yesterday's left unfinished. */

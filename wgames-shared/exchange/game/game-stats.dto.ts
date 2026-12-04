@@ -9,6 +9,8 @@ export type GameStatsDto = {
     freezes: number;
     /** Days of the current streak covered by a freeze, as YYYY-MM-DD. */
     frozenDays: string[];
+    /** Lowest score of a won game: the best time in Tandem, in seconds. */
+    bestScore: number | null;
     /** distribution[i] is the number of games won in i + 1 guesses. */
     distribution: number[];
 };

@@ -844,6 +844,7 @@ One grid a day per language, started with `POST /api/v1/games/alveo-daily/sessio
   bestStreak: number;
   freezes: number;              // daily modes: saved freezes, 0 to 2
   frozenDays: string[];         // days of the current streak covered by a freeze, YYYY-MM-DD
+  bestScore: number | null;     // lowest score of a won game: the best time of Tandem, in seconds
   distribution: number[];       // distribution[i]: games won in i + 1 guesses, one entry per allowed attempt
 }
 ```

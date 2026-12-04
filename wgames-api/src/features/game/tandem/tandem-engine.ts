@@ -76,17 +76,26 @@ export function deduce(grid: string): string {
     return cells.join("");
 }
 
-/** The grid of a seed: as few givens as the three rules need, so there is one answer and no guessing. */
-export function generateGrid(seed: string): TandemGrid {
+/** Cells handed over on top of the needed ones: six on a Monday, none on a Sunday. */
+export const helpOf = (dateKey: string): number => 6 - (new Date(`${dateKey}T12:00:00Z`).getUTCDay() + 6) % 7;
+
+/**
+ * The grid of a seed: as few givens as the three rules need, so there is one answer and no guessing,
+ * plus `help` more to make it easier.
+ */
+export function generateGrid(seed: string, help = 0): TandemGrid {
     const random = seeded(seed);
     const full = new Array<string>(TANDEM_SIZE ** 2).fill(".");
     fill(full, 0, random);
     const solution = full.join("");
 
     const givens = [...full];
+    const removed: number[] = [];
     for (const i of shuffled([...givens.keys()], random)) {
         givens[i] = ".";
         if (deduce(givens.join("")) !== solution) givens[i] = solution[i]!;
+        else removed.push(i);
     }
+    for (const i of removed.slice(0, help)) givens[i] = solution[i]!;
     return { givens: givens.join(""), solution };
 }

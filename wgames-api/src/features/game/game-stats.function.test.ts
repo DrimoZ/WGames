@@ -14,6 +14,7 @@ describe("computeStats", () => {
             bestStreak: 0,
             freezes: 0,
             frozenDays: [],
+            bestScore: null,
             distribution: [0, 0, 0, 0, 0, 0],
         });
     });
