@@ -259,11 +259,7 @@
     "notFound.lead": "La page que tu cherches n'existe pas, ou plus.",
     "notFound.home": "Retour aux défis du jour",
     "notFound.pageTitle": "Page introuvable - WGames",
-    "welcome.title": "Un mot par jour, six essais pour le trouver",
-    "welcome.lead": "Après chaque essai, chaque lettre reçoit une marque :",
-    "welcome.correct": "bien placée",
-    "welcome.present": "dans le mot, ailleurs",
-    "welcome.absent": "absente du mot",
+    "welcome.title": "Trois jeux par jour, quelques minutes chacun",
     "welcome.close": "J'ai compris",
     "state.loading": "Chargement…",
     "ads.label": "Publicité",
@@ -448,12 +444,10 @@
     "home.alveoToPlay": "Forme des mots autour de la lettre centrale",
     "home.alveoMore": "Chercher d’autres mots",
     "stats.goals": "Objectifs atteints",
-    "home.alveoStreak": "Série Alveo : {$INTERPOLATION}",
     "profile.alveoWords": "{$INTERPOLATION} mots",
     "profile.alveoPoints": "{$INTERPOLATION} points",
     "stats.solved": "Grilles résolues",
     "home.tandemNumber": "Grille du jour n° {$INTERPOLATION}, par déduction",
-    "home.tandemStreak": "Série Tandem : {$INTERPOLATION}",
     "home.tandemSolved": "Résolue en {$INTERPOLATION}",
     "home.tandemToPlay": "Deux marques, une seule solution",
     "profile.tandemSolved": "Résolue en {$INTERPOLATION}",
@@ -468,6 +462,10 @@
     "tandem.square": "carré",
     "tandem.ring": "rond",
     "tandem.empty": "vide",
-    "tandem.cell": "Ligne {$row}, colonne {$column} : {$mark}"
+    "tandem.cell": "Ligne {$row}, colonne {$column} : {$mark}",
+    "welcome.lexiq": "{$START_TAG_STRONG}Lexiq{$CLOSE_TAG_STRONG} : trouve le mot en six essais.",
+    "welcome.alveo": "{$START_TAG_STRONG}Alveo{$CLOSE_TAG_STRONG} : forme des mots autour de la lettre centrale.",
+    "welcome.tandem": "{$START_TAG_STRONG}Tandem{$CLOSE_TAG_STRONG} : remplis une grille par déduction.",
+    "home.streaks": "Séries : Lexiq {$INTERPOLATION} · Alveo {$INTERPOLATION_1} · Tandem {$INTERPOLATION_2}"
   }
 }

@@ -17,6 +17,10 @@
           <i [class.on]="tandem.status === 'won'"></i>
         }
       </span>
+      <span class="streaks" i18n="@@home.streaks"
+        >Streaks: Lexiq {{ streak() }} · Alveo {{ today.alveoStreak() }} · Tandem
+        {{ today.tandemStreak() }}</span
+      >
     </div>
     @if (showWelcome()) {
       <wg-welcome (closed)="welcomed.set(true)" />
@@ -109,9 +113,6 @@
           <p class="muted" i18n="@@home.alveoNumber">
             Grid of the day #{{ alveo.puzzleNumber }}, seven letters
           </p>
-          @if (today.alveoStreak()) {
-            <p class="muted" i18n="@@home.alveoStreak">Alveo streak: {{ today.alveoStreak() }}</p>
-          }
           <p class="state">
             @if (alveo.status === 'won') {
               <span class="swipe" i18n="@@home.alveoDone"
@@ -153,11 +154,6 @@
           <p class="muted" i18n="@@home.tandemNumber">
             Grid of the day #{{ tandem.puzzleNumber }}, by deduction
           </p>
-          @if (today.tandemStreak()) {
-            <p class="muted" i18n="@@home.tandemStreak">
-              Tandem streak: {{ today.tandemStreak() }}
-            </p>
-          }
           <p class="state">
             @if (tandem.status === 'won') {
               <span class="swipe" i18n="@@home.tandemSolved"
