@@ -7,6 +7,8 @@ import type { GameRow, GameSessionRow } from "./game-row.type";
 import type { BaseGameService } from "./base-game-service";
 import { lexiqService } from "./lexiq/lexiq.service";
 import { alveoService } from "./alveo/alveo.service";
+import { hiveRepository } from "./alveo/hive.repository";
+import type { TodayAlveoDto } from "@wgames/shared";
 import { AppError, AuthError, isLanguage, LANGUAGES, LEADERBOARD_PERIODS } from "@wgames/shared";
 import type { ArchiveEntryDto, CalendarDayDto, TodayDto, TodayGameDto, LetterResult, GameDto, GameEngine, GameHistoryEntryDto, Language, LeaderboardDto, LeaderboardPeriod } from "@wgames/shared";
 import { computeStats, rankStreaks, type FinishedSession } from "./game-stats.function";
@@ -112,7 +114,7 @@ class GamesController {
             const language = requireLanguage(req.query["language"]);
             const userId = (req as Partial<AuthenticatedRequest>).user?.sub ?? null;
             const dateKey = parisDateKey();
-            // Word games only: the home page has no card for the other engines yet.
+            // The word games here, Alveo apart: their summaries differ.
             const dailies = (await gameRepository.findAll())
                 .filter((game) => game.engine === "lexiq" && game.status === "active" && game.config["mode"] === "daily");
 
@@ -137,7 +139,7 @@ class GamesController {
                 };
             }));
 
-            const today: TodayDto = { dateKey, games };
+            const today: TodayDto = { dateKey, games, alveo: await todayAlveo(language, dateKey, userId) };
             res.status(200).json(apiResponseBuilder.success(today, getRequestId(req)));
         } catch (error) { next(error); }
     };
@@ -235,6 +237,22 @@ class GamesController {
             const dto = await SERVICES[game.engine].abandonSession(session, game, userId);
             res.status(200).json(apiResponseBuilder.success(dto, getRequestId(req)));
         } catch (error) { next(error); }
+    };
+}
+
+async function todayAlveo(language: Language, dateKey: string, userId: string | null): Promise<TodayAlveoDto | null> {
+    const game = (await gameRepository.findAll()).find((row) => row.engine === "alveo" && row.status === "active");
+    const hive = game ? await hiveRepository.findForDate(language, dateKey) : null;
+    if (!game || !hive) return null;
+
+    const session = userId ? await gameRepository.findDailySession(game.id, userId, language, dateKey) : null;
+    const state = session?.state as { goal?: number; guesses?: string[] } | undefined;
+    return {
+        puzzleNumber: hive.number,
+        status: session?.status ?? null,
+        points: session?.score ?? 0,
+        goal: state?.goal ?? null,
+        words: state?.guesses?.length ?? 0,
     };
 }
 

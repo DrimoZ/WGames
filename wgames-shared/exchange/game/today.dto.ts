@@ -16,8 +16,21 @@ export type TodayGameDto = {
     marks: LetterResult[][] | null;
 };
 
+/** Where the player stands on today's Alveo grid. */
+export type TodayAlveoDto = {
+    puzzleNumber: number;
+    /** null when not started. */
+    status: GameSessionStatus | null;
+    points: number;
+    /** null until the game is started. */
+    goal: number | null;
+    words: number;
+};
+
 /** Today's daily games in one language, for the home page. */
 export type TodayDto = {
     dateKey: string;
     games: TodayGameDto[];
+    /** null when no grid is scheduled today. */
+    alveo: TodayAlveoDto | null;
 };

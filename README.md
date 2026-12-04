@@ -2,7 +2,7 @@
 
 Daily mini-games: one quick round, the same challenge for everyone, streaks to keep up and a result to share.
 
-The first game is a word guessing game (word of the day, free play, hard mode). All the game logic lives in the API: the client only shows what the server sends back.
+Lexiq is a word guessing game (word of the day, free play, hard mode); Alveo asks for words made of seven letters, the center one in each. All the game logic lives in the API: the client only shows what the server sends back.
 
 The product vision is in [docs/ambition.md](docs/ambition.md).
 

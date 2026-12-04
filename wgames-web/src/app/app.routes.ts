@@ -8,6 +8,11 @@ export const routes: Routes = [
     loadComponent: () => import('./home/home-page').then((m) => m.HomePage),
   },
   {
+    path: 'play/alveo-daily',
+    title: 'Alveo - WGames',
+    loadComponent: () => import('./alveo/alveo-page').then((m) => m.AlveoPage),
+  },
+  {
     path: 'play/:slug',
     title: 'Lexiq - WGames',
     loadComponent: () => import('./game/game-page').then((m) => m.GamePage),
