@@ -64,7 +64,8 @@ class GameRepository {
     }
 
     /**
-     * Saves a move only if the session still has the state it was read with.
+     * Saves a move only if the session still has the status and state it was read with. The end time is
+     * the first one: Alveo goes on after the day is won.
      * @returns null when another request changed the session in between.
      */
     public async saveProgress(
@@ -78,10 +79,10 @@ class GameRepository {
              SET state    = $2,
                  status   = $3::game_session_status,
                  score    = $4,
-                 ended_at = CASE WHEN $3::game_session_status = 'playing' THEN NULL ELSE NOW() END
-             WHERE id = $1 AND status = 'playing' AND state = $5::jsonb
+                 ended_at = CASE WHEN $3::game_session_status = 'playing' THEN NULL ELSE COALESCE(ended_at, NOW()) END
+             WHERE id = $1 AND status = $6::game_session_status AND state = $5::jsonb
              RETURNING *`,
-            [session.id, state, status, score, session.state],
+            [session.id, state, status, score, session.state, session.status],
         );
         return result.rows[0] ?? null;
     }
@@ -295,7 +296,7 @@ class GameRepository {
             `SELECT s.date_key, g.slug, s.status, s.score
              FROM game_sessions s
              JOIN games g ON g.id = s.game_id
-             WHERE s.user_id = $1 AND s.language = $2 AND g.config->>'mode' = 'daily'
+             WHERE s.user_id = $1 AND s.language = $2 AND g.config->>'mode' = 'daily' AND g.engine = 'lexiq'
                AND s.date_key BETWEEN $3 AND $4
              ORDER BY s.date_key, g.sort_order`,
             [userId, language, fromKey, toKey],
@@ -312,7 +313,7 @@ class GameRepository {
                     (s.state->>'puzzleNumber')::int AS puzzle_number
              FROM game_sessions s
              JOIN games g ON g.id = s.game_id
-             WHERE s.user_id = $1 AND s.status != 'playing'
+             WHERE s.user_id = $1 AND s.status != 'playing' AND g.engine = 'lexiq'
              ORDER BY s.ended_at DESC
              LIMIT $2`,
             [userId, limit],

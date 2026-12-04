@@ -140,7 +140,8 @@ Known limits, accepted for now:
 
 1. Add the engine name to `GameEngine` in `wgames-shared` and its session DTO.
 2. Write a service extending `BaseGameService` in `wgames-api/src/features/game/<engine>/`, and register it in `SERVICES` in `games.controller.ts`.
-3. Add a migration with the new `game_engine` value and the game rows.
+3. Add a migration with the new `game_engine` value and the game rows. All migrations share a transaction, so the type is recreated rather than extended (see `0022_add_alveo_game`).
+   The home page, history, calendar, ranking and skins only take the `lexiq` engine today.
 4. Build its screen in the front from the `ui` components.
 
 ## Decisions

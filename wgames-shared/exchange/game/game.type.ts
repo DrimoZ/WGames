@@ -1,6 +1,6 @@
 import type { Language } from "./language.type.js";
 
-export type GameEngine = "lexiq";
+export type GameEngine = "lexiq" | "alveo";
 export type GameStatus = "active" | "inactive" | "maintenance";
 export type GameSessionStatus = "playing" | "won" | "lost" | "abandoned";
 

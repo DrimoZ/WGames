@@ -365,6 +365,71 @@ describe("display names", () => {
     });
 });
 
+describe("alveo", () => {
+    const player = new Player();
+    let session: { id: string; letters: string; goal: number; points: number; status: string; endedAt: string | null; words: { word: string }[] };
+    let common: string[] = [];
+
+    before(async () => {
+        session = (await player.start("alveo-daily")).body.data;
+        const { rows } = await db.query<{ word: string }>(
+            "SELECT word FROM words WHERE game_type = \x27alveo\x27 AND language = \x27fr\x27 AND is_playable AND strpos(word, $1) > 0 AND word ~ $2 ORDER BY length(word) DESC, word",
+            [session.letters[0], "^[" + session.letters + "]+$"],
+        );
+        common = rows.map((row) => row.word);
+    });
+
+    const find = async (word: string) => await player.guess(session.id, word);
+
+    it("starts the grid of the day without any of its words", () => {
+        assert.equal(session.letters.length, 7);
+        assert.ok(session.goal > 0);
+        assert.deepEqual(session.words, []);
+        assert.ok(!JSON.stringify(session).includes(common[0]!));
+    });
+
+    it("refuses what is not a new word of the grid", async () => {
+        const [center, other] = session.letters;
+        assert.equal(errorCode(await find(center!.repeat(3))), "TOO_SHORT");
+        assert.equal(errorCode(await find(other!.repeat(4))), "MISSING_CENTER");
+        assert.equal(errorCode(await find(center + "SSS")), "WRONG_LETTERS");
+        assert.equal(errorCode(await find(center!.repeat(19))), "UNKNOWN_WORD");
+
+        assert.equal((await find(common.at(-1)!)).status, 200);
+        assert.equal(errorCode(await find(common.at(-1)!)), "ALREADY_GUESSED");
+    });
+
+    it("wins the day at the goal and still takes words after it", async () => {
+        let won = session;
+        let next = 0;
+        while (won.status !== "won") won = (await find(common[next++]!)).body.data;
+        assert.ok(won.points >= won.goal);
+        assert.ok(won.endedAt);
+
+        const more = await find(common[next]!);
+        assert.equal(more.status, 200);
+        assert.equal(more.body.data.status, "won");
+        assert.equal(more.body.data.endedAt, won.endedAt);
+        assert.ok(more.body.data.points > won.points);
+        assert.equal((await player.start("alveo-daily")).body.data.words.length, more.body.data.words.length);
+    });
+
+    it("stays out of the word games\x27 home, history and ranking", async () => {
+        const today = await player.call("GET", "/games/today?language=fr");
+        assert.ok(today.body.data.games.every((game: { slug: string }) => game.slug.startsWith("lexiq")));
+        assert.equal(errorCode(await player.call("GET", "/games/alveo-daily/leaderboard?language=fr")), "NOT_A_DAILY_GAME");
+    });
+
+    it("lets yesterday\x27s grid be caught up", async () => {
+        const yesterday = new Date(Date.parse(parisToday() + "T12:00:00Z") - 86_400_000).toISOString().slice(0, 10);
+        const reply = await player.call("POST", "/games/alveo-daily/sessions", { language: "fr", date: yesterday });
+        assert.equal(reply.status, 200);
+        assert.equal(reply.body.data.dateKey, yesterday);
+    });
+});
+
+const parisToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
+
 describe("daily game", () => {
     const player = new Player();
     let sessionId = "";
