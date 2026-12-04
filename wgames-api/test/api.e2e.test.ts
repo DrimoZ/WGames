@@ -184,6 +184,29 @@ describe("guests", () => {
         assert.equal(visitor.cookie("gid"), undefined);
     });
 
+    it("renews the guest cookie while the guest plays", async () => {
+        const guest = new Player();
+        await guest.start("lexiq-free-5");
+        const first = guest.cookie("gid");
+        // Token times have a one-second precision.
+        await new Promise((resolve) => setTimeout(resolve, 1100));
+        await guest.call("GET", "/games/today?language=fr");
+        assert.notEqual(guest.cookie("gid"), first);
+    });
+
+    it("never signs an account in through the guest cookie", async () => {
+        const account = new Player();
+        const registered = await account.call("POST", "/auth/register", {
+            email: uniqueEmail("gid"),
+            password: "Correct-Horse-9",
+            displayName: "Not a guest",
+        });
+        const forger = new Player();
+        forger.setCookie("gid", registered.body.data.accessToken);
+        const reply = await forger.call("GET", "/sessions/00000000-0000-0000-0000-000000000000");
+        assert.equal(reply.status, 401);
+    });
+
     it("keeps a guest's games when they register", async () => {
         const guest = new Player();
         const started = await guest.start("lexiq-free-5");

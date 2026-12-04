@@ -61,7 +61,7 @@ On failure `data` is `null` and `errors` holds `{ code, message, details? }` ite
 
 ### Players
 
-- **Guest.** Starting a game without being signed in creates a `GUEST` user. Its access token (7 days) is stored in the `HttpOnly` cookie `gid`. Only that route creates guests.
+- **Guest.** Starting a game without being signed in creates a `GUEST` user. Its access token (7 days, renewed on each visit) is stored in the `HttpOnly` cookie `gid`. Only that route creates guests.
 - **Account.** Register or log in to get an access token (15 minutes, sent as `Authorization: Bearer`) and a refresh token (30 days) in the `HttpOnly` cookie `rt`, scoped to `/api/v1/auth`. A guest who registers keeps the same user, so their games stay theirs.
 - **Refresh.** Each refresh rotates the token within a family. A revoked token used again revokes the whole family, since it was probably stolen. Within 10 seconds of a rotation it is only refused: two tabs share the cookie.
 - `resolvePlayer` reads the Bearer token first, then the guest cookie.
