@@ -16,6 +16,8 @@ export type TodayGameDto = {
     marks: LetterResult[][] | null;
 };
 
+import type { TodayTandemDto } from "./tandem.js";
+
 /** Where the player stands on today's Alveo grid. */
 export type TodayAlveoDto = {
     puzzleNumber: number;
@@ -33,4 +35,6 @@ export type TodayDto = {
     games: TodayGameDto[];
     /** null when no grid is scheduled today. */
     alveo: TodayAlveoDto | null;
+    /** null when the game is unavailable. */
+    tandem: TodayTandemDto | null;
 };

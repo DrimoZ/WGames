@@ -448,6 +448,37 @@ describe("alveo", () => {
 
 const parisToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
 
+describe("tandem", () => {
+    const player = new Player();
+
+    it("gives everyone the same grid whatever the language, without its solution", async () => {
+        const mine = (await player.start("tandem-daily", "en")).body.data;
+        assert.equal(mine.givens.length, 36);
+        assert.equal(mine.solution, null);
+        assert.equal((await player.start("tandem-daily", "fr")).body.data.id, mine.id);
+        assert.equal((await new Player().start("tandem-daily", "fr")).body.data.givens, mine.givens);
+    });
+
+    it("is won with the solved grid only, and the time is the score", async () => {
+        const { id, givens } = (await player.start("tandem-daily")).body.data;
+        assert.equal(errorCode(await player.guess(id, givens.replaceAll(".", "0"))), "WRONG_GRID");
+
+        const { rows } = await db.query<{ solution: string }>("SELECT state->>\x27solution\x27 AS solution FROM game_sessions WHERE id = $1", [id]);
+        const reply = await player.guess(id, rows[0]!.solution);
+        assert.equal(reply.body.data.status, "won");
+        assert.equal(reply.body.data.solution, rows[0]!.solution);
+        assert.ok(reply.body.data.score >= 1);
+        assert.equal(errorCode(await player.guess(id, rows[0]!.solution)), "SESSION_FINISHED");
+
+        const stats = (await player.call("GET", "/games/tandem-daily/stats?language=en")).body.data;
+        assert.equal(stats.currentStreak, 1);
+        const today = (await player.call("GET", "/games/today?language=en")).body.data;
+        assert.equal(today.tandem.status, "won");
+        assert.equal(today.tandem.seconds, reply.body.data.score);
+        assert.equal(errorCode(await player.call("GET", "/games/tandem-daily/leaderboard?language=fr")), "NOT_A_DAILY_GAME");
+    });
+});
+
 describe("daily game", () => {
     const player = new Player();
     let sessionId = "";
