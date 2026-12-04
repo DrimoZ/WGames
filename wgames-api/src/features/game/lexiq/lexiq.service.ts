@@ -5,7 +5,7 @@ import { gameRepository } from "../game.repository";
 import type { GameRow, GameSessionRow } from "../game-row.type";
 import { dailyWordRepository } from "./daily-word.repository";
 import { wordRepository } from "./word.repository";
-import { evaluateGuess, findHardModeViolation, normalizeWord, type HardModeViolation } from "./lexiq-engine";
+import { evaluateGuess, findHardModeViolation, normalizeWord, remainingAfter, type HardModeViolation } from "./lexiq-engine";
 
 const MAX_GUESS_INPUT_LENGTH = 32;
 
@@ -13,6 +13,8 @@ type LexiqState = {
     answer: string;
     puzzleNumber: number | null;
     guesses: EvaluatedGuess[];
+    /** Answers still possible after each guess, worked out once the game ends by a guess. */
+    remaining?: number[];
 };
 
 class LexiqService extends BaseGameService<LexiqSessionDto> {
@@ -53,7 +55,10 @@ class LexiqService extends BaseGameService<LexiqSessionDto> {
         const won = result.every(letter => letter === "correct");
         const status: GameSessionStatus = won ? "won" : guesses.length >= config.maxAttempts ? "lost" : "playing";
 
-        const saved = await gameRepository.saveProgress(session, { ...state, guesses }, status, won ? guesses.length : null);
+        const remaining = status === "playing"
+            ? undefined
+            : remainingAfter(await wordRepository.answers(session.language, config.wordLength), guesses);
+        const saved = await gameRepository.saveProgress(session, { ...state, guesses, remaining }, status, won ? guesses.length : null);
         if (!saved) throw AppError.conflict("The game changed in the meantime. Reload it.", "SESSION_CHANGED");
         return saved;
     }
@@ -72,6 +77,7 @@ class LexiqService extends BaseGameService<LexiqSessionDto> {
             guesses: config.mode === "hardcore" && !over ? state.guesses.slice(-1) : state.guesses,
             puzzleNumber: state.puzzleNumber,
             answer: over ? state.answer : null,
+            ...(state.remaining && { remaining: state.remaining }),
         };
     }
 }

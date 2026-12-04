@@ -123,6 +123,11 @@
           <p class="muted" i18n="@@game.rankLine">
             Rank {{ me.rank }} of {{ leaderboard()?.players }} today
           </p>
+          @if (betterThan(); as percent) {
+            <p class="muted" i18n="@@game.betterThan">
+              Better than {{ percent }}% of today's players
+            </p>
+          }
         }
 
         <!-- Sharing is what most players do next: right under the result, before the numbers. -->
@@ -185,6 +190,20 @@
             [stats]="playerStats"
             [highlight]="current.status === 'won' ? current.score : null"
           />
+        }
+
+        @if (current.remaining; as remaining) {
+          <section class="review" aria-labelledby="review-title">
+            <h3 id="review-title" i18n="@@game.review">Words still possible</h3>
+            <ol>
+              @for (entry of current.guesses; track entry.guess) {
+                <li>
+                  <span>{{ entry.guess }}</span>
+                  <strong>{{ remaining[$index] }}</strong>
+                </li>
+              }
+            </ol>
+          </section>
         }
 
         @if (leaderboard(); as ranking) {

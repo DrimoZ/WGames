@@ -831,6 +831,7 @@ One grid a day per language, started with `POST /api/v1/games/alveo-daily/sessio
   guesses: { guess: string; result: ("correct" | "present" | "absent")[] }[];  // hardcore: last one only while playing
   puzzleNumber: number | null;  // grid number in daily modes, for sharing
   answer: string | null;        // only once the session is over
+  remaining?: number[];         // answers still possible after each guess, once the game ends by a guess
 }
 ```
 

@@ -473,6 +473,8 @@
     "alveo.yesterday": "Les mots de la veille",
     "calendar.scope": "Les mots du jour de Lexiq",
     "account.showPassword": "Afficher le mot de passe",
-    "stats.bestTime": "Meilleur temps"
+    "stats.bestTime": "Meilleur temps",
+    "game.betterThan": "Mieux que {$INTERPOLATION} % des joueurs du jour",
+    "game.review": "Mots encore possibles"
   }
 }

@@ -13,6 +13,8 @@ export type LexiqSessionDto = GameSessionDto & {
     puzzleNumber: number | null;
     /** Only sent once the session is over. */
     answer: string | null;
+    /** Answers still possible after each guess, once a game ends by a guess. */
+    remaining?: number[];
 };
 
 export type GuessRequestDto = {
