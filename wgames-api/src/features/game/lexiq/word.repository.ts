@@ -10,6 +10,20 @@ class WordRepository {
         return (result.rowCount ?? 0) > 0;
     }
 
+    /**
+     * The word is never an answer again. It stays a valid guess.
+     * ponytail: no way back from the screen, clear `banned` in the database if it happens.
+     * @returns false when the word is not in the list.
+     */
+    public async ban(language: string, word: string): Promise<boolean> {
+        const result = await databaseService.query(
+            `UPDATE words SET banned = true, is_playable = false
+             WHERE word = $1 AND game_type = 'lexiq' AND language = $2`,
+            [word, language],
+        );
+        return (result.rowCount ?? 0) > 0;
+    }
+
     public async randomAnswer(language: string, length: number): Promise<string | null> {
         const result = await databaseService.query<{ word: string }>(
             `SELECT word FROM words

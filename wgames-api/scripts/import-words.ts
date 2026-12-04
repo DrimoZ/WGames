@@ -33,8 +33,8 @@ try {
              FROM unnest($1::text[]) AS w
              LEFT JOIN unnest($2::text[]) AS a ON a = w
              ON CONFLICT (word, game_type, language) DO UPDATE
-                SET is_playable = EXCLUDED.is_playable
-                WHERE words.is_playable IS DISTINCT FROM EXCLUDED.is_playable`,
+                SET is_playable = EXCLUDED.is_playable AND NOT words.banned
+                WHERE words.is_playable IS DISTINCT FROM (EXCLUDED.is_playable AND NOT words.banned)`,
             [allowed, answers, language],
         );
 

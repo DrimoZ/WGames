@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
+import { UserRoleEnum } from '@wgames/shared';
 import type {
   CalendarDayDto,
   GameHistoryEntryDto,
@@ -46,7 +47,17 @@ const parisKey = (date = new Date()) =>
 
 @Component({
   selector: 'wg-profile-page',
-  imports: [SkinPicker, Button, Circled, GameStats, NgTemplateOutlet, Notice, RouterLink, Skeleton, StreakBadges],
+  imports: [
+    SkinPicker,
+    Button,
+    Circled,
+    GameStats,
+    NgTemplateOutlet,
+    Notice,
+    RouterLink,
+    Skeleton,
+    StreakBadges,
+  ],
   templateUrl: './profile-page.html',
   styleUrl: './profile-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -57,6 +68,7 @@ export class ProfilePage {
   private readonly router = inject(Router);
   private readonly appLanguage = inject(APP_LANGUAGE);
 
+  protected readonly adminRole = UserRoleEnum.ADMIN;
   protected readonly slugs = SLUGS;
   protected readonly languages = Object.keys(LANGUAGE_NAMES) as Language[];
   protected readonly languageNames = LANGUAGE_NAMES;
@@ -143,7 +155,13 @@ export class ProfilePage {
               ? 'none'
               : 'missed';
       const date = this.longDay.format(new Date(`${dateKey}T12:00:00Z`));
-      cells.push({ day, dateKey, state, label: `${date}, ${STATE_LABELS[state]}`, today: dateKey === this.todayKey });
+      cells.push({
+        day,
+        dateKey,
+        state,
+        label: `${date}, ${STATE_LABELS[state]}`,
+        today: dateKey === this.todayKey,
+      });
     }
     return cells;
   });
@@ -180,7 +198,9 @@ export class ProfilePage {
     effect(() => {
       if (!signedIn()) return;
       untracked(() => {
-        Promise.all(['lexiq-daily-5', 'lexiq-daily-7'].map((slug) => this.api.stats(slug, this.appLanguage)))
+        Promise.all(
+          ['lexiq-daily-5', 'lexiq-daily-7'].map((slug) => this.api.stats(slug, this.appLanguage)),
+        )
           .then(([five, seven]) => {
             this.daily.set(five!);
             this.bestStreak.set(Math.max(five!.bestStreak, seven!.bestStreak));
@@ -224,7 +244,9 @@ export class ProfilePage {
         email: String(form.get('email')),
         currentPassword: String(form.get('currentPassword')),
       });
-      await this.signInAgain($localize`:@@profile.emailSaved:Email changed. Sign in with the new one`);
+      await this.signInAgain(
+        $localize`:@@profile.emailSaved:Email changed. Sign in with the new one`,
+      );
       return null;
     });
   }
@@ -245,7 +267,9 @@ export class ProfilePage {
   protected downloadData(event: SubmitEvent): Promise<void> {
     return this.run(event, 'export', async () => {
       const data = await this.auth.exportData();
-      const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+      const url = URL.createObjectURL(
+        new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
+      );
       const link = document.createElement('a');
       link.href = url;
       link.download = `wgames-${data.exportedAt.slice(0, 10)}.json`;

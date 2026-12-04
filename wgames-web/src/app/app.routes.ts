@@ -53,6 +53,11 @@ export const routes: Routes = [
     loadComponent: () => import('./profile/profile-page').then((m) => m.ProfilePage),
   },
   {
+    path: 'admin/words',
+    title: () => $localize`:@@adminWords.pageTitle:Words to come - WGames`,
+    loadComponent: () => import('./admin/words-page').then((m) => m.WordsPage),
+  },
+  {
     path: 'design',
     title: 'Design system - WGames',
     loadComponent: () => import('./design/design-page').then((m) => m.DesignPage),

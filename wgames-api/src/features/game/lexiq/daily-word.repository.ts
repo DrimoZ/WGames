@@ -1,3 +1,4 @@
+import type { ScheduledWordDto } from "@wgames/shared";
 import { databaseService } from "../../../system/database/database.service";
 
 export type DailyWord = {
@@ -25,6 +26,38 @@ class DailyWordRepository {
             [language, length, dateKey],
         );
         return result.rows[0] ?? null;
+    }
+
+    public async listFrom(language: string, today: string): Promise<ScheduledWordDto[]> {
+        const result = await databaseService.query<ScheduledWordDto>(
+            `SELECT to_char(d.date_key, 'YYYY-MM-DD') AS "dateKey", d.length, d.number AS "puzzleNumber", w.word
+             FROM daily_words d
+             JOIN words w ON w.id = d.word_id
+             WHERE d.language = $1 AND d.date_key >= $2::date
+             ORDER BY d.length, d.date_key`,
+            [language, today],
+        );
+        return result.rows;
+    }
+
+    /**
+     * Gives a day another word, picked among the answers never scheduled.
+     * @returns false when the day is not scheduled or no answer is left.
+     */
+    public async replaceDay(language: string, length: number, dateKey: string): Promise<boolean> {
+        const result = await databaseService.query(
+            `UPDATE daily_words d SET word_id = p.id
+             FROM (
+                SELECT id FROM words w
+                WHERE game_type = 'lexiq' AND language = $1 AND length = $2 AND is_playable
+                  AND NOT EXISTS (SELECT 1 FROM daily_words used WHERE used.word_id = w.id)
+                ORDER BY random()
+                LIMIT 1
+             ) p
+             WHERE d.language = $1 AND d.length = $2 AND d.date_key = $3::date`,
+            [language, length, dateKey],
+        );
+        return (result.rowCount ?? 0) > 0;
     }
 
     /**

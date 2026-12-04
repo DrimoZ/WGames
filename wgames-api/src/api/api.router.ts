@@ -4,6 +4,7 @@ import { authRouter } from "./routes/auth.route";
 import { gamesRouter, sessionsRouter } from "./routes/game.route";
 import { shareRouter } from "./routes/share.route";
 import { adsRouter } from "./routes/ads.route";
+import { adminRouter } from "./routes/admin.route";
 
 export function createApiRouter(): Router {
     const router = Router();
@@ -14,6 +15,7 @@ export function createApiRouter(): Router {
     router.use("/users",    usersRouter);
     router.use("/share",    shareRouter);
     router.use("/ads",      adsRouter);
+    router.use("/admin",    adminRouter);
 
     return router;
 }

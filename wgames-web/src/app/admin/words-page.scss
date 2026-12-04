@@ -1,0 +1,61 @@
+main {
+  display: grid;
+  gap: var(--space-6);
+  max-inline-size: 60rem;
+  margin-inline: auto;
+  padding: var(--space-8) var(--page-gutter) var(--space-12);
+}
+
+.head {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.language {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.card {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5);
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.date {
+  inline-size: 8rem;
+}
+
+.number {
+  inline-size: 3rem;
+}
+
+.word {
+  flex: 1;
+  letter-spacing: 0.08em;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-2);
+}

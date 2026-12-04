@@ -604,6 +604,24 @@ Permanently deletes a user.
 
 ---
 
+## Word administration: `/api/v1/admin` (ADMIN role required)
+
+The words of the day from today on. Every route answers with the updated list of one language, sorted by length then day:
+
+```json
+[{ "dateKey": "2026-12-05", "length": 5, "puzzleNumber": 8, "word": "MONTE" }]
+```
+
+| Route | Body | Does |
+|---|---|---|
+| `GET /admin/words?language=fr` | | Lists the words |
+| `POST /admin/words/replace` | `{ "language", "length", "dateKey" }` | Gives a coming day another word, picked at random among the ones never used. `400 INVALID_DAY` for today or before, `404 NOTHING_TO_REPLACE` for a day not scheduled or when no word is left |
+| `POST /admin/words/ban` | `{ "language", "word" }` | The word is never picked again, in any mode, and stays a valid guess. Coming days that used it get another one; today's does not move. `404 UNKNOWN_WORD` |
+
+A ban is kept in the database and survives the word import.
+
+---
+
 ## Games routes: `/api/v1/games`
 
 ### GET `/api/v1/games`
