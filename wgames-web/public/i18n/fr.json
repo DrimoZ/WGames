@@ -83,7 +83,7 @@
     "settings.themeDark": "Sombre",
     "settings.highContrast": "Contraste élevé",
     "settings.close": "Fermer",
-    "ranking.title": "Classement du jour",
+    "ranking.title": "Classement Lexiq du jour",
     "ranking.you": "(toi)",
     "ranking.score": "{$INTERPOLATION} essais",
     "ranking.scoreOne": "1 essai",
@@ -151,7 +151,7 @@
     "ranking.day": "Aujourd'hui",
     "ranking.week": "7 derniers jours",
     "ranking.streak": "Séries",
-    "ranking.pageHeading": "Classements",
+    "ranking.pageHeading": "Classements Lexiq",
     "ranking.pageTitle": "Classements - WGames",
     "ranking.period": "Période",
     "nav.ranking": "Classement",
@@ -164,7 +164,7 @@
     "mode.archive5": "Archives",
     "mode.archive7": "Archives, 7 lettres",
     "archive.pageTitle": "Archives - WGames",
-    "archive.heading": "Archives",
+    "archive.heading": "Archives Lexiq",
     "archive.lead": " Les mots des jours passés. Celui d'hier compte encore pour ta série, les plus anciens c'est pour le plaisir. ",
     "nav.archive": "Archives",
     "nav.days": "{VAR_PLURAL, plural, =1 {jour} other {jours}}",
@@ -209,7 +209,7 @@
     "home.freezes": "{VAR_PLURAL, plural, =1 {1 gel en réserve : un jour manqué ne casse pas ta série.} other {{INTERPOLATION} gels en réserve : un jour manqué ne casse pas ta série.}}",
     "home.nextFreeze": "{VAR_PLURAL, plural, =1 {Trouve le mot de demain pour gagner un gel contre un jour manqué.} other {Encore {INTERPOLATION} jours d'affilée pour gagner un gel contre un jour manqué.}}",
     "home.openArchive": "Ouvrir les archives",
-    "home.yourStreak": "Ta série",
+    "home.yourStreak": "Ta série Lexiq",
     "home.nextBadge": "Badge {$INTERPOLATION} jours",
     "home.daysLeft": "encore {$INTERPOLATION}",
     "home.seeRanking": "Voir tout le classement",
@@ -470,6 +470,7 @@
     "alveo.closed": "Cette grille est fermée. Voici ses mots courants.",
     "alveo.wasFound": "trouvé",
     "alveo.today": "Jouer la grille du jour",
-    "alveo.yesterday": "Les mots de la veille"
+    "alveo.yesterday": "Les mots de la veille",
+    "calendar.scope": "Les mots du jour de Lexiq"
   }
 }

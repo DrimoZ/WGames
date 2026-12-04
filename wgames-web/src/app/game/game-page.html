@@ -178,15 +178,7 @@
           </p>
         }
 
-        @if (next(); as other) {
-          <a class="next" [routerLink]="['/play', other.slug]">
-            <span>
-              <strong i18n="@@game.nextTitle">Keep going with {{ other.name }}</strong>
-              <small class="muted" i18n="@@game.nextLead">Your next challenge of the day</small>
-            </span>
-            <span class="go" i18n="@@home.play">Play</span>
-          </a>
-        }
+        <wg-next-game [current]="slug()" />
 
         @if (stats(); as playerStats) {
           <wg-game-stats
@@ -238,7 +230,7 @@
                     @case ('playing') {
                       <small class="muted" i18n="@@game.todayPlaying">in progress</small>
                     }
-                    @case (null) {
+                    @case ('todo') {
                       <small class="muted" i18n="@@game.todayToPlay">to play</small>
                     }
                     @default {

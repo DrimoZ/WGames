@@ -16,6 +16,7 @@ import type { GameStatsDto, TandemSessionDto } from '@wgames/shared';
 import { APP_LANGUAGE } from '../core/language';
 import { GameApi } from '../game/game-api';
 import { GameStats } from '../game/game-stats';
+import { NextGame } from '../game/next-game';
 import { messageFor } from '../game/game-view';
 import { Sound } from '../game/sound';
 import { Today } from '../game/today';
@@ -30,7 +31,7 @@ const GRID_KEY = 'wgames.tandem.';
 /** The grid of the day: two marks to place by deduction. It stays in the browser until solved. */
 @Component({
   selector: 'wg-tandem-page',
-  imports: [Button, GameStats, Notice, RouterLink],
+  imports: [Button, GameStats, NextGame, Notice, RouterLink],
   templateUrl: './tandem-page.html',
   styleUrl: './tandem-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

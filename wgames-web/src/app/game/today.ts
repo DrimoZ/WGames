@@ -3,6 +3,8 @@ import type { GameStatsDto, TodayAlveoDto, TodayGameDto, TodayTandemDto } from '
 import { APP_LANGUAGE } from '../core/language';
 import { GameApi } from './game-api';
 
+export type Challenge = { slug: string; name: string; status: 'todo' | 'playing' | 'done' };
+
 /** Today's daily games and the streak: read by the top bar, the home page and the game. */
 @Injectable({ providedIn: 'root' })
 export class Today {
@@ -19,12 +21,27 @@ export class Today {
   readonly dateKey = signal<string | null>(null);
   /** Stats of the 5-letter word of the day, the streak everyone talks about. */
   readonly streak = signal<GameStatsDto | null>(null);
-  readonly done = computed(
-    () =>
-      (this.games()?.filter((game) => game.status && game.status !== 'playing').length ?? 0) +
-      (this.alveo()?.status === 'won' ? 1 : 0) +
-      (this.tandem()?.status === 'won' ? 1 : 0),
-  );
+  /** Every daily challenge with where the player stands, in the order of the home page. */
+  readonly challenges = computed<Challenge[]>(() => {
+    const alveo = this.alveo();
+    const tandem = this.tandem();
+    const challenges: Challenge[] = (this.games() ?? []).map((game) => ({
+      slug: game.slug,
+      name: game.wordLength === 5 ? 'Lexiq' : `Lexiq ${game.wordLength}`,
+      status: game.status === null ? 'todo' : game.status === 'playing' ? 'playing' : 'done',
+    }));
+    // The day of Alveo and Tandem counts once the goal is reached, or the grid solved.
+    if (alveo) {
+      const status = alveo.status === 'won' ? 'done' : alveo.words ? 'playing' : 'todo';
+      challenges.push({ slug: 'alveo-daily', name: 'Alveo', status });
+    }
+    if (tandem) {
+      const status = tandem.status === 'won' ? 'done' : 'todo';
+      challenges.push({ slug: 'tandem-daily', name: 'Tandem', status });
+    }
+    return challenges;
+  });
+  readonly done = computed(() => this.challenges().filter((game) => game.status === 'done').length);
 
   /** Read again after a game ends, or when the player signs in or out. */
   refresh(): void {
