@@ -22,6 +22,8 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+  // The API and share previews are not the app: caching one of them under '/' would replace it offline.
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/s/')) return;
 
   if (HASHED.test(url.pathname)) {
     event.respondWith(caches.match(request).then((cached) => cached ?? fromNetwork(request)));

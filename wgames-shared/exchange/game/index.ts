@@ -6,6 +6,7 @@ export * from './game-history.dto.js';
 export * from './calendar-day.dto.js';
 export * from './archive-entry.dto.js';
 export * from './scheduled-word.dto.js';
+export * from './share-code.js';
 export * from './today.dto.js';
 export * from './leaderboard.dto.js';
 export * from './language.type.js';

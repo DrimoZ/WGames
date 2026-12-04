@@ -16,6 +16,11 @@
 		reverse_proxy api:8080
 	}
 
+	# Short links of shared results.
+	handle /s/* {
+		reverse_proxy api:8080
+	}
+
 	handle {
 		root * /srv
 		# Hashed file names never change: cache them for a year. Everything else, index.html first, is checked every time.

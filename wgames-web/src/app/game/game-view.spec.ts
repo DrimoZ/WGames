@@ -142,7 +142,7 @@ describe('shareText', () => {
       session({ status: 'won', puzzleNumber: 42, guesses, answer: 'GELER' }),
       'lexiq-daily-5',
     );
-    expect(url).toMatch(/\/share\/lexiq-daily-5\?n=42&lang=fr&g=20001\.22222$/);
+    expect(url).toMatch(/\/s\/lexiq-daily-5\/42-fr-[0-9a-z]{4}$/);
     expect(url).not.toContain('GELER');
   });
 

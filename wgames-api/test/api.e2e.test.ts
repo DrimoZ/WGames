@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { after, before, describe, it } from "node:test";
+import { encodeShareCode } from "@wgames/shared";
 import pg from "pg";
 
 /**
@@ -750,8 +751,13 @@ describe("bad input", () => {
 
 // Last: it uses up the guess budget of this IP for a minute.
 describe("shared results", () => {
+    const SITE = API.replace(/\/api\/v1$/, "");
+    const grid = [[0, 0, 1, 0, 2], [0, 2, 2, 0, 2], [2, 2, 2, 2, 2]];
+    const link = (slug: string, language: "fr" | "en", rows = grid, number: number | null = 42) =>
+        SITE + "/s/" + slug + "/" + encodeShareCode({ number, language, grid: rows });
+
     it("serve a link preview with the score and an image of the marks, then send people to the game", async () => {
-        const response = await fetch(`${API}/share/lexiq-daily-5?n=42&lang=fr&g=00102.02202.22222`);
+        const response = await fetch(link("lexiq-daily-5", "fr"));
         assert.equal(response.status, 200);
         const html = await response.text();
 
@@ -759,22 +765,22 @@ describe("shared results", () => {
         assert.match(html, /<meta property="og:image" content="http:\/\/[^"]+\/api\/v1\/share\/image\.png\?g=00102\.02202\.22222">/);
         assert.match(html, /http-equiv="refresh" content="0;url=[^"]+\/play\/lexiq-daily-5\?lang=fr"/);
 
-        const image = await fetch(`${API}/share/image.png?g=00102.02202.22222`);
+        const image = await fetch(API + "/share/image.png?g=00102.02202.22222");
         assert.equal(image.headers.get("content-type"), "image/png");
         assert.equal((await image.arrayBuffer()).byteLength > 1000, true);
     });
 
     it("score a grid that does not end on the word as lost", async () => {
-        const html = await (await fetch(`${API}/share/lexiq-free-5?lang=en&g=00102.02202`)).text();
+        const html = await (await fetch(link("lexiq-free-5", "en", grid.slice(0, 2), null))).text();
         assert.match(html, /content="Lexiq \(EN\) X\/6"/);
     });
 
-    it("refuse anything that is not a grid of marks", async () => {
-        for (const query of ["lang=fr&g=%3Cscript%3E", "lang=xx&g=22222", "lang=fr"]) {
-            assert.equal((await fetch(`${API}/share/lexiq-daily-5?${query}`)).status, 404, query);
+    it("refuse anything that is not a grid of the game", async () => {
+        for (const code of ["%3Cscript%3E", "42-xx-0606", "42-fr", "42-fr-zz"]) {
+            assert.equal((await fetch(SITE + "/s/lexiq-daily-5/" + code)).status, 404, code);
         }
-        assert.equal((await fetch(`${API}/share/image.png?g=abc`)).status, 404);
-        assert.equal((await fetch(`${API}/share/no-such-game?lang=fr&g=22222`)).status, 404);
+        assert.equal((await fetch(API + "/share/image.png?g=abc")).status, 404);
+        assert.equal((await fetch(link("no-such-game", "fr"))).status, 404);
     });
 });
 

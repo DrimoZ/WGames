@@ -4,7 +4,7 @@ WGames runs as four containers, started together by [`docker-compose.prod.yml`](
 
 | Service | Image | Role |
 |---|---|---|
-| `web` | built from `wgames-web/Dockerfile` | Caddy: serves the site, passes `/api/` to the API, gets and renews the HTTPS certificate |
+| `web` | built from `wgames-web/Dockerfile` | Caddy: serves the site, passes `/api/` and `/s/` (shared results) to the API, gets and renews the HTTPS certificate |
 | `api` | built from `wgames-api/Dockerfile` | The API. On each start: migrations, then the word lists (idempotent, a few seconds) |
 | `db` | `postgres:16-alpine` | The database, in the `db_data` volume |
 | `backup` | `postgres:16-alpine` | A dump a day in `./backups`, the last 14 days kept |
