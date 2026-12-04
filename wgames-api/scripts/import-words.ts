@@ -16,6 +16,32 @@ function readWords(language: string, file: string): string[] {
     return readFileSync(new URL(`${language}/${file}`, DATA_DIR), "utf8").split(/\r?\n/).filter(Boolean);
 }
 
+/** @param playable the words of `allowed` that can be picked or counted. */
+async function load(gameType: "lexiq" | "alveo", language: string, allowed: string[], playable: string[]): Promise<void> {
+    const upserted = await databaseService.query(
+        `INSERT INTO words (word, length, game_type, is_playable, language)
+         SELECT w, char_length(w), $4::word_game_type, a IS NOT NULL, $3
+         FROM unnest($1::text[]) AS w
+         LEFT JOIN unnest($2::text[]) AS a ON a = w
+         ON CONFLICT (word, game_type, language) DO UPDATE
+            SET is_playable = EXCLUDED.is_playable AND NOT words.banned
+            WHERE words.is_playable IS DISTINCT FROM (EXCLUDED.is_playable AND NOT words.banned)`,
+        [allowed, playable, language, gameType],
+    );
+
+    // Rows are never deleted: a word dropped from the lists may still be referenced by past games.
+    const retired = await databaseService.query(
+        `UPDATE words SET is_playable = false
+         WHERE language = $1 AND game_type = $3::word_game_type AND is_playable AND NOT (word = ANY($2::text[]))`,
+        [language, playable, gameType],
+    );
+
+    console.log(
+        `${gameType} ${language}: ${allowed.length} words, ${playable.length} playable, ` +
+        `${upserted.rowCount} added or updated, ${retired.rowCount} no longer playable`,
+    );
+}
+
 await databaseService.start();
 
 try {
@@ -25,30 +51,9 @@ try {
                 .filter(file => /^allowed.*\.txt$/.test(file))
                 .flatMap(file => readWords(language, file)),
         )];
-        const answers = readWords(language, "answers.txt");
-
-        const upserted = await databaseService.query(
-            `INSERT INTO words (word, length, game_type, is_playable, language)
-             SELECT w, char_length(w), 'lexiq', a IS NOT NULL, $3
-             FROM unnest($1::text[]) AS w
-             LEFT JOIN unnest($2::text[]) AS a ON a = w
-             ON CONFLICT (word, game_type, language) DO UPDATE
-                SET is_playable = EXCLUDED.is_playable AND NOT words.banned
-                WHERE words.is_playable IS DISTINCT FROM (EXCLUDED.is_playable AND NOT words.banned)`,
-            [allowed, answers, language],
-        );
-
-        // Rows are never deleted: a word dropped from the lists may still be referenced by past games.
-        const retired = await databaseService.query(
-            `UPDATE words SET is_playable = false
-             WHERE language = $1 AND game_type = 'lexiq' AND is_playable AND NOT (word = ANY($2::text[]))`,
-            [language, answers],
-        );
-
-        console.log(
-            `${language}: ${allowed.length} words, ${answers.length} answers, ` +
-            `${upserted.rowCount} added or updated, ${retired.rowCount} no longer answers`,
-        );
+        await load("lexiq", language, allowed, readWords(language, "answers.txt"));
+        // The common words of Alveo count towards the goal of a grid, as the answers of Lexiq.
+        await load("alveo", language, readWords(language, "alveo-allowed.txt"), readWords(language, "alveo-common.txt"));
     }
 
     const replaced = await dailyWordRepository.replaceRetired(parisDateKey());

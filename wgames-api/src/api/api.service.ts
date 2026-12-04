@@ -14,6 +14,7 @@ import { refreshTokenRepository } from "../features/user/auth/refresh-token.repo
 import { emailTokenRepository } from "../features/user/auth/email-token.repository";
 import { dailyWordRepository } from "../features/game/lexiq/daily-word.repository";
 import { parisDateKey } from "../features/game/paris-date.function";
+import { hiveRepository } from "../features/game/alveo/hive.repository";
 import { userRepository } from "../features/user/user.repository";
 
 const GRACEFUL_SHUTDOWN_TIMEOUT_MS = 8_000;
@@ -32,6 +33,8 @@ async function scheduleDailyWords(): Promise<void> {
             loggerService.warn(`[Daily] ${name}: only ${series.unusedLeft} unused answers left.`, "Game");
         }
     }
+    const grids = await hiveRepository.scheduleAhead(parisDateKey(), DAILY_WORDS_DAYS_AHEAD);
+    if (grids > 0) loggerService.info(`[Daily] Alveo: ${grids} grids scheduled.`, "Game");
 }
 
 class ApiService {
