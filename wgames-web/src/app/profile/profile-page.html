@@ -188,6 +188,10 @@
       <aside class="card padded account" aria-labelledby="account-title">
         <h2 id="account-title" i18n="@@settings.account">Account</h2>
 
+        @if (user.role === adminRole) {
+          <a wgButton routerLink="/admin/words" i18n="@@adminWords.heading">Words to come</a>
+        }
+
         <form (submit)="saveName($event)">
           <label>
             <span i18n="@@register.name">Name shown to other players</span>

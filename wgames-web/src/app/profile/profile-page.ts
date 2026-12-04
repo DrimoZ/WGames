@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
+import { UserRoleEnum } from '@wgames/shared';
 import type {
   CalendarDayDto,
   GameHistoryEntryDto,
@@ -57,6 +58,7 @@ export class ProfilePage {
   private readonly router = inject(Router);
   private readonly appLanguage = inject(APP_LANGUAGE);
 
+  protected readonly adminRole = UserRoleEnum.ADMIN;
   protected readonly slugs = SLUGS;
   protected readonly languages = Object.keys(LANGUAGE_NAMES) as Language[];
   protected readonly languageNames = LANGUAGE_NAMES;

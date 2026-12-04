@@ -1,7 +1,8 @@
 import "dotenv/config";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { after, describe, it } from "node:test";
+import { after, before, describe, it } from "node:test";
 import pg from "pg";
 
 /**
@@ -286,6 +287,54 @@ describe("signing in after playing as a guest", () => {
         await signIn(visitor, email);
 
         assert.equal((await visitor.start("lexiq-daily-5")).body.data.id, asGuest);
+    });
+});
+
+describe("word administration", () => {
+    type Scheduled = { dateKey: string; length: number; puzzleNumber: number; word: string };
+    const admin = new Player();
+    const member = new Player();
+
+    before(async () => {
+        for (const player of [admin, member]) {
+            const reply = await player.call("POST", "/auth/register", {
+                email: uniqueEmail("words"), password: "Correct-Horse-9", displayName: "Words",
+            });
+            player.token = reply.body.data.accessToken;
+            if (player === admin) await db.query("UPDATE users SET role = 'ADMIN' WHERE id = $1", [reply.body.data.user.id]);
+        }
+    });
+
+    const schedule = async () => (await admin.call("GET", "/admin/words?language=en")).body.data as Scheduled[];
+    const sameDay = (list: Scheduled[], day: Scheduled) => list.find((d) => d.dateKey === day.dateKey && d.length === day.length)!;
+
+    it("is for administrators only", async () => {
+        assert.equal((await member.call("GET", "/admin/words?language=en")).status, 403);
+        assert.equal((await new Player().call("GET", "/admin/words?language=en")).status, 401);
+    });
+
+    it("gives a coming day another word, never today", async () => {
+        const [today, tomorrow] = await schedule();
+        const replace = (day: Scheduled) => admin.call("POST", "/admin/words/replace", { language: "en", length: day.length, dateKey: day.dateKey });
+
+        const reply = await replace(tomorrow!);
+        assert.equal(reply.status, 200);
+        const changed = sameDay(reply.body.data, tomorrow!);
+        assert.notEqual(changed.word, tomorrow!.word);
+        assert.equal(changed.puzzleNumber, tomorrow!.puzzleNumber);
+        assert.equal(errorCode(await replace(today!)), "INVALID_DAY");
+    });
+
+    it("bans a word from the coming days, and the word import keeps it banned", async () => {
+        const day = (await schedule())[2]!;
+
+        const reply = await admin.call("POST", "/admin/words/ban", { language: "en", word: day.word });
+
+        assert.equal(reply.status, 200);
+        assert.ok((reply.body.data as Scheduled[]).every((d) => d.word !== day.word));
+        assert.equal(spawnSync(process.execPath, ["--import", "tsx", "scripts/import-words.ts"]).status, 0);
+        const { rows } = await db.query("SELECT is_playable FROM words WHERE language = 'en' AND word = $1", [day.word]);
+        assert.equal(rows[0].is_playable, false);
     });
 });
 

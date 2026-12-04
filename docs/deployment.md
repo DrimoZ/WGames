@@ -62,6 +62,16 @@ gunzip -c backups/wgames-2026-12-01.sql.gz | docker compose -f docker-compose.pr
 
 Restore into an empty database, and test a restore from time to time.
 
+## Administrators
+
+No screen makes the first one. Create the account on the site, then:
+
+```sh
+docker compose -f docker-compose.prod.yml --env-file deploy/.env exec db psql -U wgames wgames -c "UPDATE users SET role = 'ADMIN' WHERE email = 'you@example.com'"
+```
+
+The profile page then links to the words to come (`/admin/words`).
+
 ## Before opening to players
 
 See [legal.md](legal.md): name the host in `wgames-web/src/app/legal/site-info.ts`, set the contact address,

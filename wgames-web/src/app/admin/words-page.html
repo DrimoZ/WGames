@@ -1,0 +1,71 @@
+<main>
+  <header class="head">
+    <h1 i18n="@@adminWords.heading">Words to come</h1>
+    <p class="muted" i18n="@@adminWords.lead">Today's word cannot change: games may be under way.</p>
+  </header>
+
+  @if (!isAdmin()) {
+    <wg-notice i18n="@@adminWords.forbidden">This page is for administrators.</wg-notice>
+  } @else {
+    <label class="language">
+      <span i18n="@@language.label">Language</span>
+      <select (change)="chooseLanguage($event)">
+        @for (option of languages; track option) {
+          <option [value]="option" [selected]="option === language()">{{ languageNames[option] }}</option>
+        }
+      </select>
+    </label>
+
+    @if (error(); as message) {
+      <wg-notice tone="error">{{ message }}</wg-notice>
+    }
+
+    @if (words()) {
+      @for (group of series(); track group.length) {
+        <section class="card">
+          <h2 i18n="@@adminWords.letters">{{ group.length }} letters</h2>
+          <ul>
+            @for (day of group.days; track day.dateKey) {
+              <li>
+                <span class="date">{{ dayOf(day) }}</span>
+                <span class="number muted">#{{ day.puzzleNumber }}</span>
+                <strong class="word">{{ day.word }}</strong>
+                @if (isToday(day)) {
+                  <span class="muted" i18n="@@adminWords.today">Today</span>
+                } @else {
+                  <span class="actions">
+                    <button
+                      wgButton
+                      type="button"
+                      [disabled]="busy()"
+                      (click)="replace(day)"
+                      aria-label="Another word for {{ dayOf(day) }}"
+                      i18n-aria-label="@@adminWords.replaceFor"
+                      i18n="@@adminWords.replace"
+                    >
+                      Another word
+                    </button>
+                    <button
+                      wgButton
+                      variant="danger"
+                      type="button"
+                      [disabled]="busy()"
+                      (click)="ban(day)"
+                      aria-label="Ban {{ day.word }}"
+                      i18n-aria-label="@@adminWords.banWord"
+                      i18n="@@adminWords.ban"
+                    >
+                      Ban
+                    </button>
+                  </span>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    } @else if (!error()) {
+      <wg-skeleton [count]="5" />
+    }
+  }
+</main>

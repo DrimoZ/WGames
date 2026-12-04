@@ -403,6 +403,17 @@
     "skins.lead": "Gagnés avec ta série. Seules les couleurs changent : les marques gardent leur forme.",
     "skins.locked": "Série de {$INTERPOLATION} jours",
     "skins.current": "Utilisé",
-    "nav.skip": "Aller au contenu"
+    "nav.skip": "Aller au contenu",
+    "adminWords.heading": "Mots à venir",
+    "adminWords.lead": "Le mot du jour ne peut plus changer : des parties sont peut-être en cours.",
+    "adminWords.forbidden": "Cette page est réservée aux administrateurs.",
+    "adminWords.letters": "{$INTERPOLATION} lettres",
+    "adminWords.today": "Aujourd’hui",
+    "adminWords.replaceFor": "Un autre mot pour {$INTERPOLATION}",
+    "adminWords.replace": "Un autre mot",
+    "adminWords.banWord": "Bannir {$INTERPOLATION}",
+    "adminWords.ban": "Bannir",
+    "adminWords.confirmBan": "Ne plus jamais tirer {$word} comme mot à trouver ? Impossible à annuler ici.",
+    "adminWords.pageTitle": "Mots à venir - WGames"
   }
 }
