@@ -31,7 +31,7 @@ import { Today } from './today';
 import { Circled } from '../ui/circled/circled';
 import { Tile } from '../ui/tile/tile';
 import { AdSlot } from '../ads/ad-slot';
-import { buildRows, keyFromEvent, messageFor, shareText, shareUrl } from './game-view';
+import { buildRows, keepsOwnEnter, keyFromEvent, messageFor, shareText, shareUrl } from './game-view';
 
 const LAYOUTS: Record<Language, KeyboardLayout> = { fr: 'azerty', en: 'qwerty' };
 
@@ -214,7 +214,7 @@ export class GamePage {
     // Typing in the settings dialog must not reach the board.
     if (event.target instanceof Element && event.target.closest('dialog')) return;
     // Let a focused button or link (Try again, the header, the skip link...) handle its own Enter.
-    if (event.key === 'Enter' && event.target instanceof Element && event.target.closest('button, a[href]')) return;
+    if (event.key === 'Enter' && keepsOwnEnter(event.target, this.typed().length > 0)) return;
 
     const key = keyFromEvent(event);
     if (!key) return;

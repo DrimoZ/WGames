@@ -70,7 +70,7 @@
           </p>
           @if (card.finished) {
             <a wgButton [routerLink]="['/play', card.slug]" i18n="@@home.review">Look at my game</a>
-          } @else if (card.status === 'playing') {
+          } @else if (card.status === 'playing' && card.attempts) {
             <a wgButton variant="primary" [routerLink]="['/play', card.slug]" i18n="@@home.resume">Resume</a>
           } @else {
             <a wgButton variant="primary" [routerLink]="['/play', card.slug]" i18n="@@home.play">Play</a>
@@ -136,7 +136,7 @@
           </p>
           @if (tandem.status === 'won') {
             <a wgButton routerLink="/play/tandem-daily" i18n="@@home.review">Look at my game</a>
-          } @else if (tandem.status === 'playing') {
+          } @else if (tandem.status === 'playing' && tandemStarted()) {
             <a wgButton variant="primary" routerLink="/play/tandem-daily" i18n="@@home.resume">Resume</a>
           } @else {
             <a wgButton variant="primary" routerLink="/play/tandem-daily" i18n="@@home.play">Play</a>
@@ -154,7 +154,9 @@
         } @else {
           <h2 class="small" i18n="@@home.missed">{{ missed().length }} words missed this week</h2>
         }
-        <p class="muted" i18n="@@home.missedLead">Yesterday's word can still save your streak. Older ones are just for fun.</p>
+        @if (missed().length) {
+          <p class="muted" i18n="@@home.missedLead">Yesterday's word can still save your streak. Older ones are just for fun.</p>
+        }
       </div>
       @if (missed().length) {
         <span class="days" aria-hidden="true">

@@ -9,7 +9,7 @@ import { modeName } from '../game/modes';
 import { NextWordCountdown } from '../game/next-word-countdown';
 import { STREAK_BADGES } from '../game/streak-badges';
 import { Today } from '../game/today';
-import { formatDuration } from '../tandem/tandem-view';
+import { formatDuration, STARTED_KEY } from '../tandem/tandem-view';
 import { readWelcomed, Welcome } from './welcome';
 import { AdSlot } from '../ads/ad-slot';
 import { Button } from '../ui/button/button';
@@ -109,6 +109,8 @@ export class HomePage {
       .sort((a, b) => Number(a.finished) - Number(b.finished)),
   );
   protected readonly duration = formatDuration;
+  /** A grid only opened is still to play: the marks stay in this browser. */
+  protected readonly tandemStarted = computed(() => readStarted() === this.today.dateKey());
   protected readonly total = computed(() => this.cards().length + (this.today.alveo() ? 1 : 0) + (this.today.tandem() ? 1 : 0));
 
   protected readonly streak = computed(() => this.today.streak()?.currentStreak ?? 0);
@@ -184,6 +186,14 @@ export class HomePage {
     return new Intl.DateTimeFormat(this.language, { weekday: 'short', timeZone: 'UTC' }).format(
       new Date(`${entry.dateKey}T12:00:00Z`),
     );
+  }
+}
+
+function readStarted(): string | null {
+  try {
+    return localStorage.getItem(STARTED_KEY);
+  } catch {
+    return null;
   }
 }
 

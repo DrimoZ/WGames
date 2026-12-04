@@ -17,7 +17,7 @@ import { ApiError } from '../core/api';
 import { APP_LANGUAGE } from '../core/language';
 import { GameApi } from '../game/game-api';
 import { GameStats } from '../game/game-stats';
-import { keyFromEvent, messageFor } from '../game/game-view';
+import { keepsOwnEnter, keyFromEvent, messageFor } from '../game/game-view';
 import { Sound } from '../game/sound';
 import { Today } from '../game/today';
 import { Button } from '../ui/button/button';
@@ -173,12 +173,7 @@ export class AlveoPage {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.target instanceof Element && event.target.closest('dialog')) return;
     // A focused button or link keeps its own Enter.
-    if (
-      event.key === 'Enter' &&
-      event.target instanceof Element &&
-      event.target.closest('button, a[href]')
-    )
-      return;
+    if (event.key === 'Enter' && keepsOwnEnter(event.target, this.typed().length > 0)) return;
 
     const key = keyFromEvent(event);
     if (!key) return;

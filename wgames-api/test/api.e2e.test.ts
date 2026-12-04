@@ -464,8 +464,10 @@ describe("tandem", () => {
         assert.equal(errorCode(await player.guess(id, givens.replaceAll(".", "0"))), "WRONG_GRID");
 
         const { rows } = await db.query<{ solution: string }>("SELECT state->>\x27solution\x27 AS solution FROM game_sessions WHERE id = $1", [id]);
-        const reply = await player.guess(id, rows[0]!.solution);
+        // A claimed time longer than the game has been open is cut down to it.
+        const reply = await player.call("POST", `/sessions/${id}/guesses`, { guess: rows[0]!.solution, seconds: 99999 });
         assert.equal(reply.body.data.status, "won");
+        assert.ok(reply.body.data.score < 600);
         assert.equal(reply.body.data.solution, rows[0]!.solution);
         assert.ok(reply.body.data.score >= 1);
         assert.equal(errorCode(await player.guess(id, rows[0]!.solution)), "SESSION_FINISHED");

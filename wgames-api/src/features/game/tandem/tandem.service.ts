@@ -41,7 +41,10 @@ class TandemService extends BaseGameService<TandemSessionDto> {
             throw AppError.badRequest("This grid is not solved.", "WRONG_GRID");
         }
 
-        const seconds = Math.max(1, Math.round((Date.now() - session.started_at.getTime()) / 1000));
+        // The browser counts the time spent on the grid, never more than the time since it was opened.
+        const since = Math.max(1, Math.round((Date.now() - session.started_at.getTime()) / 1000));
+        const spent = Number((action as { seconds?: unknown }).seconds);
+        const seconds = Number.isInteger(spent) && spent >= 1 ? Math.min(spent, since) : since;
         const saved = await gameRepository.saveProgress(session, { ...state, guesses: [grid] }, "won", seconds);
         if (!saved) throw AppError.conflict("The game changed in the meantime. Reload it.", "SESSION_CHANGED");
         return saved;

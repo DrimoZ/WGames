@@ -38,11 +38,12 @@ export class GameApi {
     );
   }
 
-  guess<T = LexiqSessionDto>(sessionId: string, guess: string): Promise<T> {
+  /** `seconds`: the time spent, for the games that count it in the browser. */
+  guess<T = LexiqSessionDto>(sessionId: string, guess: string, seconds?: number): Promise<T> {
     return send(
       this.http.post<ReturnDto<T>>(
         apiUrl(`/sessions/${sessionId}/guesses`),
-        { guess },
+        { guess, seconds },
         { withCredentials: true },
       ),
     );
