@@ -225,7 +225,7 @@
     "calendar.legendWon": "Trouvé",
     "calendar.legendLost": "Pas trouvé",
     "calendar.legendMissed": "Pas joué",
-    "calendar.guest": "Avec un compte, chaque mot du jour joué remplit une case.",
+    "calendar.guest": "Ces parties sont gardées sur ce navigateur. Un compte les garde sur tous tes appareils.",
     "profile.facts": "{$INTERPOLATION} mots du jour joués, {$INTERPOLATION_1} % trouvés",
     "profile.record": "Record : {$INTERPOLATION}",
     "profile.perksTitle": "Ce que garde un compte",
@@ -471,6 +471,7 @@
     "alveo.wasFound": "trouvé",
     "alveo.today": "Jouer la grille du jour",
     "alveo.yesterday": "Les mots de la veille",
-    "calendar.scope": "Les mots du jour de Lexiq"
+    "calendar.scope": "Les mots du jour de Lexiq",
+    "account.showPassword": "Afficher le mot de passe"
   }
 }

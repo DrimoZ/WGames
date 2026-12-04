@@ -35,6 +35,7 @@ import { AccountShowcase } from './account-showcase';
           <label>
             <span i18n="@@account.password">Password</span>
             <input
+              #password
               name="password"
               type="password"
               autocomplete="new-password"
@@ -46,6 +47,13 @@ import { AccountShowcase } from './account-showcase';
             <span id="password-hint" class="hint" i18n="@@register.passwordHint">
               At least 12 characters, with a lowercase letter, an uppercase letter and a digit.
             </span>
+          </label>
+          <label class="show">
+            <input
+              type="checkbox"
+              (change)="password.type = $any($event.target).checked ? 'text' : 'password'"
+            />
+            <span i18n="@@account.showPassword">Show password</span>
           </label>
 
           @if (error(); as message) {

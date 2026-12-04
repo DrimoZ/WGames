@@ -25,10 +25,23 @@ import { AccountShowcase } from './account-showcase';
           </label>
           <label>
             <span i18n="@@account.password">Password</span>
-            <input name="password" type="password" autocomplete="current-password" required />
+            <input
+              #password
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+            />
             <a class="hint" routerLink="/forgot-password" i18n="@@login.forgot"
               >Forgot your password?</a
             >
+          </label>
+          <label class="show">
+            <input
+              type="checkbox"
+              (change)="password.type = $any($event.target).checked ? 'text' : 'password'"
+            />
+            <span i18n="@@account.showPassword">Show password</span>
           </label>
 
           @if (error(); as message) {

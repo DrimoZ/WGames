@@ -31,6 +31,7 @@ export function takeLinkToken(): string | null {
             <label>
               <span i18n="@@profile.newPassword">New password</span>
               <input
+                #password
                 name="password"
                 type="password"
                 autocomplete="new-password"
@@ -41,6 +42,13 @@ export function takeLinkToken(): string | null {
               <span id="password-hint" class="hint" i18n="@@register.passwordHint">
                 At least 12 characters, with a lowercase letter, an uppercase letter and a digit.
               </span>
+            </label>
+            <label class="show">
+              <input
+                type="checkbox"
+                (change)="password.type = $any($event.target).checked ? 'text' : 'password'"
+              />
+              <span i18n="@@account.showPassword">Show password</span>
             </label>
             @if (error(); as message) {
               <wg-notice tone="error">{{ message }}</wg-notice>

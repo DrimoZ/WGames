@@ -6,6 +6,115 @@
   }
 </ng-template>
 
+<ng-template #statsCard>
+  <section class="card padded" aria-labelledby="stats-title">
+    <h2 id="stats-title" i18n="@@profile.stats">Stats</h2>
+
+    <div class="filters">
+      <div class="modes" role="group" aria-label="Game" i18n-aria-label="@@profile.game">
+        @for (option of slugs; track option) {
+          <button type="button" [attr.aria-pressed]="option === slug()" (click)="slug.set(option)">
+            {{ modeName(option) }}
+          </button>
+        }
+      </div>
+      <label>
+        <span i18n="@@language.label">Language</span>
+        <select (change)="chooseLanguage($event)">
+          @for (option of languages; track option) {
+            <option [value]="option" [selected]="option === language()">
+              {{ languageNames[option] }}
+            </option>
+          }
+        </select>
+      </label>
+    </div>
+
+    @if (stats(); as playerStats) {
+      @if (playerStats.played) {
+        <wg-game-stats
+          [stats]="playerStats"
+          [goals]="slug() === 'alveo-daily'"
+          [solved]="slug() === 'tandem-daily'"
+        />
+      } @else {
+        <p class="muted" i18n="@@profile.noStats">No finished game here yet.</p>
+      }
+    } @else {
+      <wg-skeleton [count]="2" />
+    }
+  </section>
+</ng-template>
+
+<ng-template #historyCard>
+  <section class="card padded" aria-labelledby="history-title">
+    <h2 id="history-title" i18n="@@profile.history">Last games</h2>
+    @if (history(); as games) {
+      @if (games.length) {
+        <ol class="history">
+          @for (game of games; track game.sessionId) {
+            <li>
+              <span class="mini" aria-hidden="true" [style.--cols]="game.answer?.length ?? 1">
+                @for (row of game.marks; track $index) {
+                  @for (mark of row; track $index) {
+                    <i [class]="mark"></i>
+                  }
+                }
+              </span>
+              <span class="what">
+                <strong>
+                  {{ modeName(game.slug) }}
+                  @if (game.puzzleNumber) {
+                    #{{ game.puzzleNumber }}
+                  }
+                </strong>
+                <span class="muted">
+                  {{ dayOf(game) }}
+                  @if (game.language !== language() && game.slug !== 'tandem-daily') {
+                    <abbr class="tag" [title]="languageNames[game.language]">{{
+                      game.language
+                    }}</abbr>
+                  }
+                </span>
+              </span>
+              @if (game.slug === 'tandem-daily') {
+                <span class="answer"></span>
+                <span class="result won" i18n="@@profile.tandemSolved"
+                  >Solved in {{ duration(game.score ?? 0) }}</span
+                >
+              } @else if (game.words !== null) {
+                <span class="answer" i18n="@@profile.alveoWords">{{ game.words }} words</span>
+                <span class="result won" i18n="@@profile.alveoPoints">{{ game.score }} points</span>
+              } @else {
+                <span class="answer" [attr.lang]="game.language">{{ game.answer }}</span>
+                @switch (game.status) {
+                  @case ('won') {
+                    <span class="result won" i18n="@@profile.won">Found in {{ game.score }}</span>
+                  }
+                  @case ('lost') {
+                    <span class="result" i18n="@@profile.lost">Not found</span>
+                  }
+                  @default {
+                    <span class="result" i18n="@@profile.abandoned">Gave up</span>
+                  }
+                }
+              }
+            </li>
+          }
+        </ol>
+      } @else {
+        <p class="muted">
+          <span i18n="@@profile.noHistory">Your finished games will show up here.</span>
+          {{ ' ' }}
+          <a routerLink="/" i18n="@@profile.goPlay">Pick a game</a>
+        </p>
+      }
+    } @else {
+      <wg-skeleton [count]="4" />
+    }
+  </section>
+</ng-template>
+
 <ng-template #calendar>
   <section class="card calendar" aria-labelledby="calendar-title">
     <p class="muted" i18n="@@calendar.scope">Lexiq words of the day</p>
@@ -49,15 +158,14 @@
       }
     </ol>
 
-    @if (auth.user()) {
-      <p class="legend" aria-hidden="true">
-        <span><i class="won"></i><span i18n="@@calendar.legendWon">Found</span></span>
-        <span><i class="lost"></i><span i18n="@@calendar.legendLost">Not found</span></span>
-        <span><i class="missed"></i><span i18n="@@calendar.legendMissed">Not played</span></span>
-      </p>
-    } @else {
+    <p class="legend" aria-hidden="true">
+      <span><i class="won"></i><span i18n="@@calendar.legendWon">Found</span></span>
+      <span><i class="lost"></i><span i18n="@@calendar.legendLost">Not found</span></span>
+      <span><i class="missed"></i><span i18n="@@calendar.legendMissed">Not played</span></span>
+    </p>
+    @if (!auth.user()) {
       <p class="muted" i18n="@@calendar.guest">
-        With an account, every word of the day you play fills a day.
+        These games are kept on this browser. An account keeps them on every device.
       </p>
     }
   </section>
@@ -110,118 +218,9 @@
           <wg-skin-picker [best]="bestStreak()" />
         </section>
 
-        <section class="card padded" aria-labelledby="stats-title">
-          <h2 id="stats-title" i18n="@@profile.stats">Stats</h2>
+        <ng-container *ngTemplateOutlet="statsCard" />
 
-          <div class="filters">
-            <div class="modes" role="group" aria-label="Game" i18n-aria-label="@@profile.game">
-              @for (option of slugs; track option) {
-                <button
-                  type="button"
-                  [attr.aria-pressed]="option === slug()"
-                  (click)="slug.set(option)"
-                >
-                  {{ modeName(option) }}
-                </button>
-              }
-            </div>
-            <label>
-              <span i18n="@@language.label">Language</span>
-              <select (change)="chooseLanguage($event)">
-                @for (option of languages; track option) {
-                  <option [value]="option" [selected]="option === language()">
-                    {{ languageNames[option] }}
-                  </option>
-                }
-              </select>
-            </label>
-          </div>
-
-          @if (stats(); as playerStats) {
-            @if (playerStats.played) {
-              <wg-game-stats
-                [stats]="playerStats"
-                [goals]="slug() === 'alveo-daily'"
-                [solved]="slug() === 'tandem-daily'"
-              />
-            } @else {
-              <p class="muted" i18n="@@profile.noStats">No finished game here yet.</p>
-            }
-          } @else {
-            <wg-skeleton [count]="2" />
-          }
-        </section>
-
-        <section class="card padded" aria-labelledby="history-title">
-          <h2 id="history-title" i18n="@@profile.history">Last games</h2>
-          @if (history(); as games) {
-            @if (games.length) {
-              <ol class="history">
-                @for (game of games; track game.sessionId) {
-                  <li>
-                    <span class="mini" aria-hidden="true" [style.--cols]="game.answer?.length ?? 1">
-                      @for (row of game.marks; track $index) {
-                        @for (mark of row; track $index) {
-                          <i [class]="mark"></i>
-                        }
-                      }
-                    </span>
-                    <span class="what">
-                      <strong>
-                        {{ modeName(game.slug) }}
-                        @if (game.puzzleNumber) {
-                          #{{ game.puzzleNumber }}
-                        }
-                      </strong>
-                      <span class="muted">
-                        {{ dayOf(game) }}
-                        @if (game.language !== language() && game.slug !== 'tandem-daily') {
-                          <abbr class="tag" [title]="languageNames[game.language]">{{
-                            game.language
-                          }}</abbr>
-                        }
-                      </span>
-                    </span>
-                    @if (game.slug === 'tandem-daily') {
-                      <span class="answer"></span>
-                      <span class="result won" i18n="@@profile.tandemSolved"
-                        >Solved in {{ duration(game.score ?? 0) }}</span
-                      >
-                    } @else if (game.words !== null) {
-                      <span class="answer" i18n="@@profile.alveoWords">{{ game.words }} words</span>
-                      <span class="result won" i18n="@@profile.alveoPoints"
-                        >{{ game.score }} points</span
-                      >
-                    } @else {
-                      <span class="answer" [attr.lang]="game.language">{{ game.answer }}</span>
-                      @switch (game.status) {
-                        @case ('won') {
-                          <span class="result won" i18n="@@profile.won"
-                            >Found in {{ game.score }}</span
-                          >
-                        }
-                        @case ('lost') {
-                          <span class="result" i18n="@@profile.lost">Not found</span>
-                        }
-                        @default {
-                          <span class="result" i18n="@@profile.abandoned">Gave up</span>
-                        }
-                      }
-                    }
-                  </li>
-                }
-              </ol>
-            } @else {
-              <p class="muted">
-                <span i18n="@@profile.noHistory">Your finished games will show up here.</span>
-                {{ ' ' }}
-                <a routerLink="/" i18n="@@profile.goPlay">Pick a game</a>
-              </p>
-            }
-          } @else {
-            <wg-skeleton [count]="4" />
-          }
-        </section>
+        <ng-container *ngTemplateOutlet="historyCard" />
       </div>
 
       <aside class="card padded account" aria-labelledby="account-title">
@@ -377,9 +376,11 @@
     <div class="columns">
       <div class="results">
         <ng-container *ngTemplateOutlet="calendar" />
+        <ng-container *ngTemplateOutlet="historyCard" />
+        <ng-container *ngTemplateOutlet="statsCard" />
         <section class="card padded" aria-labelledby="badges-title">
           <h2 id="badges-title" i18n="@@badges.title">Badges</h2>
-          <wg-streak-badges [best]="0" />
+          <wg-streak-badges [best]="bestStreak()" />
         </section>
       </div>
 

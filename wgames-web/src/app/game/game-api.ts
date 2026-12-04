@@ -91,20 +91,22 @@ export class GameApi {
     );
   }
 
-  /** The signed in player's words of the day in a month (YYYY-MM). */
+  /** The player's words of the day in a month (YYYY-MM). */
   calendar(language: Language, month: string): Promise<CalendarDayDto[]> {
     return send(
       this.http.get<ReturnDto<CalendarDayDto[]>>(apiUrl('/users/me/calendar'), {
         params: { language, month },
+        withCredentials: true,
       }),
     );
   }
 
-  /** The signed in player's last finished games, newest first. */
+  /** The player's last finished games, newest first. */
   history(limit = 20): Promise<GameHistoryEntryDto[]> {
     return send(
       this.http.get<ReturnDto<GameHistoryEntryDto[]>>(apiUrl('/users/me/games'), {
         params: { limit },
+        withCredentials: true,
       }),
     );
   }
