@@ -9,6 +9,7 @@ import { modeName } from '../game/modes';
 import { NextWordCountdown } from '../game/next-word-countdown';
 import { STREAK_BADGES } from '../game/streak-badges';
 import { Today } from '../game/today';
+import { formatDuration } from '../tandem/tandem-view';
 import { readWelcomed, Welcome } from './welcome';
 import { AdSlot } from '../ads/ad-slot';
 import { Button } from '../ui/button/button';
@@ -107,7 +108,8 @@ export class HomePage {
       }))
       .sort((a, b) => Number(a.finished) - Number(b.finished)),
   );
-  protected readonly total = computed(() => this.cards().length + (this.today.alveo() ? 1 : 0));
+  protected readonly duration = formatDuration;
+  protected readonly total = computed(() => this.cards().length + (this.today.alveo() ? 1 : 0) + (this.today.tandem() ? 1 : 0));
 
   protected readonly streak = computed(() => this.today.streak()?.currentStreak ?? 0);
   protected readonly welcomed = signal(readWelcomed());

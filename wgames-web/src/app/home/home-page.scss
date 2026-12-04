@@ -132,6 +132,26 @@ wg-welcome {
   inline-size: 2.25rem;
 }
 
+// A corner of a Tandem grid: the two marks.
+.pairs {
+  display: grid;
+  grid-template-columns: repeat(2, 2.25rem);
+  gap: 6px;
+
+  i {
+    box-sizing: border-box;
+    aspect-ratio: 1;
+    border-radius: 6px;
+    background: var(--state-correct-bg);
+
+    &.ring {
+      border: 4px solid var(--state-present-mark);
+      border-radius: 50%;
+      background: transparent;
+    }
+  }
+}
+
 // The Alveo grid in small: 2, 3 and 2 pointed hexagons.
 .combs {
   display: grid;

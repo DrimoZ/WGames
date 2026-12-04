@@ -6,7 +6,12 @@ import type { GameStatsDto } from '@wgames/shared';
   selector: 'wg-game-stats',
   template: `
     <dl class="totals">
-      @if (goals()) {
+      @if (solved()) {
+        <div>
+          <dt i18n="@@stats.solved">Grids solved</dt>
+          <dd>{{ stats().won }}</dd>
+        </div>
+      } @else if (goals()) {
         <div>
           <dt i18n="@@stats.goals">Goals reached</dt>
           <dd>{{ stats().won }}</dd>
@@ -31,7 +36,7 @@ import type { GameStatsDto } from '@wgames/shared';
       </div>
     </dl>
 
-    @if (!goals()) {
+    @if (!goals() && !solved()) {
       <h3 i18n="@@stats.distribution">Wins by number of guesses</h3>
       <ol class="distribution">
         @for (count of stats().distribution; track $index) {
@@ -55,6 +60,8 @@ export class GameStats {
   readonly highlight = input<number | null>(null);
   /** Alveo: a day is either reached or not, without a number of guesses. */
   readonly goals = input(false);
+  /** Tandem: the same, counted as grids solved. */
+  readonly solved = input(false);
 
   protected readonly winRate = computed(() => {
     const { played, won } = this.stats();

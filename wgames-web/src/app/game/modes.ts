@@ -12,6 +12,8 @@ export function modeName(slug: string): string {
   switch (slug) {
     case 'alveo-daily':
       return 'Alveo';
+    case 'tandem-daily':
+      return 'Tandem';
     case 'lexiq-daily-5':
       return $localize`:@@mode.daily5:Word of the day`;
     case 'lexiq-daily-7':
