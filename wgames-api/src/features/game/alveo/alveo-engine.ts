@@ -8,9 +8,12 @@ export const MIN_WORD_LENGTH = 4;
 export const MAX_WORD_LENGTH = 20;
 /** A grid offers this many common words with its center letter. */
 export const MIN_GRID_WORDS = 20;
-export const MAX_GRID_WORDS = 60;
+export const MAX_GRID_WORDS = 40;
 /** Share of the common words' points that makes a day count. */
-export const GOAL_SHARE = 0.3;
+export const GOAL_SHARE = 0.25;
+/** Grids outside this goal are left out, so a day does not ask five times the effort of another. */
+export const MIN_GOAL = 25;
+export const MAX_GOAL = 50;
 
 const PANGRAM_BONUS = 7;
 
@@ -45,14 +48,15 @@ export function goalOf(commonWords: string[], letters: string): number {
 
 /**
  * Every playable grid of a list of common words: seven letters that make at least one of them, and a
- * center letter that leaves MIN_GRID_WORDS to MAX_GRID_WORDS words.
+ * center letter that leaves MIN_GRID_WORDS to MAX_GRID_WORDS words and a goal of MIN_GOAL to MAX_GOAL.
  * @returns the letters, center first then in alphabetical order.
  */
 export function findGrids(commonWords: string[]): string[] {
-    const byMask = new Map<number, number>();
+    const byMask = new Map<number, string[]>();
     for (const word of commonWords.filter(isAlveoWord)) {
         const mask = maskOf(word);
-        byMask.set(mask, (byMask.get(mask) ?? 0) + 1);
+        if (!byMask.has(mask)) byMask.set(mask, []);
+        byMask.get(mask)!.push(word);
     }
 
     const grids: string[] = [];
@@ -60,14 +64,16 @@ export function findGrids(commonWords: string[]): string[] {
         if (countBits(mask) !== GRID_LETTERS) continue;
         const letters = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].filter(letter => mask & maskOf(letter));
         for (const center of letters) {
-            let words = 0;
+            const words: string[] = [];
             // Every subset of the seven letters.
             for (let sub = mask; sub; sub = (sub - 1) & mask) {
-                if (sub & maskOf(center)) words += byMask.get(sub) ?? 0;
+                if (sub & maskOf(center)) words.push(...byMask.get(sub) ?? []);
             }
-            if (words >= MIN_GRID_WORDS && words <= MAX_GRID_WORDS) {
-                grids.push(center + letters.filter(letter => letter !== center).join(""));
-            }
+            if (words.length < MIN_GRID_WORDS || words.length > MAX_GRID_WORDS) continue;
+
+            const grid = center + letters.filter(letter => letter !== center).join("");
+            const goal = goalOf(words, grid);
+            if (goal >= MIN_GOAL && goal <= MAX_GOAL) grids.push(grid);
         }
     }
     return grids;

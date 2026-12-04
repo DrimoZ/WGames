@@ -41,71 +41,96 @@
         }
       </div>
 
-      <div class="status" aria-live="polite">
-        @if (notice(); as message) {
-          <wg-notice [tone]="message.error ? 'error' : 'neutral'">{{ message.text }}</wg-notice>
-        }
-      </div>
-
-      <p class="typed">
-        @for (letter of typed(); track $index) {
-          <span [class.center]="letter === center()">{{ letter }}</span>
-        } @empty {
-          <span class="muted placeholder" i18n="@@alveo.placeholder">Type or tap letters</span>
-        }
-      </p>
-
-      <div class="hive" role="group" aria-label="Letters" i18n-aria-label="@@alveo.letters">
-        @for (row of cells(); track $index) {
-          <div class="row">
-            @for (letter of row; track letter) {
-              <button
-                type="button"
-                [class.center]="letter === center()"
-                (mousedown)="$event.preventDefault()"
-                (click)="type(letter)"
-              >
-                {{ letter }}
-                @if (letter === center()) {
-                  <span class="visually-hidden" i18n="@@alveo.center">center letter</span>
-                }
-              </button>
-            }
-          </div>
-        }
-      </div>
-
-      <div class="actions">
-        <button
-          wgButton
-          type="button"
-          (mousedown)="$event.preventDefault()"
-          (click)="erase()"
-          i18n="@@alveo.erase"
+      @if (current.answers) {
+        <p i18n="@@alveo.closed">This grid is closed. Here are its common words.</p>
+        <ul class="answers">
+          @for (entry of answers(); track entry.word) {
+            <li [class.missed]="!entry.found">
+              {{ entry.word }}
+              @if (entry.found) {
+                <span class="visually-hidden" i18n="@@alveo.wasFound">found</span>
+              }
+            </li>
+          }
+        </ul>
+        <a wgButton variant="primary" routerLink="/play/alveo-daily" i18n="@@alveo.today"
+          >Play today's grid</a
         >
-          Erase
-        </button>
-        <button
-          wgButton
-          type="button"
-          (mousedown)="$event.preventDefault()"
-          (click)="shuffle()"
-          i18n="@@alveo.shuffle"
+      } @else {
+        <div class="status" aria-live="polite">
+          @if (notice(); as message) {
+            <wg-notice [tone]="message.error ? 'error' : 'neutral'">{{ message.text }}</wg-notice>
+          }
+        </div>
+
+        <p class="typed">
+          @for (letter of typed(); track $index) {
+            <span [class.center]="letter === center()">{{ letter }}</span>
+          } @empty {
+            <span class="muted placeholder" i18n="@@alveo.placeholder">Type or tap letters</span>
+          }
+        </p>
+
+        <div class="hive" role="group" aria-label="Letters" i18n-aria-label="@@alveo.letters">
+          @for (row of cells(); track $index) {
+            <div class="row">
+              @for (letter of row; track letter) {
+                <button
+                  type="button"
+                  [class.center]="letter === center()"
+                  (mousedown)="$event.preventDefault()"
+                  (click)="type(letter)"
+                >
+                  {{ letter }}
+                  @if (letter === center()) {
+                    <span class="visually-hidden" i18n="@@alveo.center">center letter</span>
+                  }
+                </button>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="actions">
+          <button
+            wgButton
+            type="button"
+            (mousedown)="$event.preventDefault()"
+            (click)="erase()"
+            i18n="@@alveo.erase"
+          >
+            Erase
+          </button>
+          <button
+            wgButton
+            type="button"
+            (mousedown)="$event.preventDefault()"
+            (click)="shuffle()"
+            i18n="@@alveo.shuffle"
+          >
+            Shuffle
+          </button>
+          <button
+            wgButton
+            variant="primary"
+            type="button"
+            [disabled]="busy()"
+            (mousedown)="$event.preventDefault()"
+            (click)="submit()"
+            i18n="@@alveo.enter"
+          >
+            Enter
+          </button>
+        </div>
+
+        <a
+          class="yesterday"
+          routerLink="/play/alveo-daily"
+          [queryParams]="{ date: yesterday() }"
+          i18n="@@alveo.yesterday"
+          >Yesterday's words</a
         >
-          Shuffle
-        </button>
-        <button
-          wgButton
-          variant="primary"
-          type="button"
-          [disabled]="busy()"
-          (mousedown)="$event.preventDefault()"
-          (click)="submit()"
-          i18n="@@alveo.enter"
-        >
-          Enter
-        </button>
-      </div>
+      }
     </section>
 
     <aside class="card found" aria-labelledby="found-title">

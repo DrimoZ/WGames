@@ -156,6 +156,35 @@ main {
   gap: var(--space-2);
 }
 
+// The words of a closed grid: the missed ones stay muted.
+.answers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 0 var(--space-2);
+    border: 2px solid var(--state-correct-bg);
+    border-radius: 8px;
+    font-weight: 700;
+
+    &.missed {
+      border-color: var(--color-border);
+      color: var(--color-text-muted);
+      font-weight: 400;
+    }
+  }
+}
+
+.yesterday {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
 .found {
   display: grid;
   gap: var(--space-3);

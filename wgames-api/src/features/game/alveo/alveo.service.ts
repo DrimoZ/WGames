@@ -4,7 +4,7 @@ import { BaseGameService } from "../base-game-service";
 import { gameRepository } from "../game.repository";
 import type { GameRow, GameSessionRow } from "../game-row.type";
 import { normalizeWord } from "../lexiq/lexiq-engine";
-import { addDays, parisDateKey } from "../paris-date.function";
+import { parisDateKey } from "../paris-date.function";
 import { fitsGrid, goalOf, MAX_WORD_LENGTH, MIN_WORD_LENGTH, pointsOf } from "./alveo-engine";
 import { hiveRepository } from "./hive.repository";
 
@@ -16,6 +16,8 @@ type AlveoState = {
     goal: number;
     commonPoints: number;
     commonWords: number;
+    /** The common words, revealed once the day of the grid is over. Missing on older games. */
+    common?: string[];
     /** Words found. Named as in Lexiq: a game without one counts as only opened when a guest signs in. */
     guesses: string[];
 };
@@ -34,14 +36,14 @@ class AlveoService extends BaseGameService<AlveoSessionDto> {
             goal: goalOf(common, hive.letters),
             commonPoints: common.reduce((sum, word) => sum + pointsOf(word, hive.letters), 0),
             commonWords: common.length,
+            common: common.sort(),
             guesses: [],
         };
     }
 
-    /** The day counts once the goal is reached, and words can still be added until the next day is over. */
+    /** The day counts once the goal is reached, and words can still be added until the day ends. */
     protected override _acceptsMoves(session: GameSessionRow): boolean {
-        return (session.status === "playing" || session.status === "won")
-            && session.date_key !== null && session.date_key >= addDays(parisDateKey(), -1);
+        return (session.status === "playing" || session.status === "won") && !isOver(session);
     }
 
     protected async _executeAction(session: GameSessionRow, _game: GameRow, action: unknown): Promise<GameSessionRow> {
@@ -63,7 +65,7 @@ class AlveoService extends BaseGameService<AlveoSessionDto> {
     }
 
     protected _buildSessionDto(session: GameSessionRow, _game: GameRow): AlveoSessionDto {
-        const { letters, puzzleNumber, goal, commonPoints, commonWords, guesses } = stateOf(session);
+        const { letters, puzzleNumber, goal, commonPoints, commonWords, common, guesses } = stateOf(session);
         return {
             ...this._baseDto(session),
             puzzleNumber,
@@ -73,9 +75,13 @@ class AlveoService extends BaseGameService<AlveoSessionDto> {
             goal,
             commonPoints,
             commonWords,
+            ...(isOver(session) && { answers: common ?? [] }),
         };
     }
 }
+
+/** A grid of a past day is closed: its words can be shown. */
+const isOver = (session: GameSessionRow) => session.date_key !== null && session.date_key < parisDateKey();
 
 const totalOf = (words: string[], letters: string) => words.reduce((sum, word) => sum + pointsOf(word, letters), 0);
 

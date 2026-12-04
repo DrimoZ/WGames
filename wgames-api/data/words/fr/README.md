@@ -19,7 +19,7 @@ Words of 4 to 20 letters, without S and with seven different letters at most: th
 | File | Content | Source | License |
 | --- | --- | --- | --- |
 | `alveo-allowed.txt` | Words accepted | Grammalecte | MPL 2.0 |
-| `alveo-common.txt` | Words that count towards the goal of a grid: seen at least once per million in books | Lexique 3.83 | CC BY-SA 4.0 |
+| `alveo-common.txt` | Words that count towards the goal of a grid: seen at least once per million in books, verbs in the infinitive only | Lexique 3.83 | CC BY-SA 4.0 |
 | `alveo-excluded.txt` | Crude words never counted, on top of `excluded-answers.txt` | WGames | MIT |
 
 Rebuilt for both languages at once, from `wgames-api/`: `npm run words:build:alveo -- <grammalecte.txt> <Lexique383.tsv> <scowl/final>`.
