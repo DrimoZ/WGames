@@ -8,7 +8,10 @@ import type { BaseGameService } from "./base-game-service";
 import { lexiqService } from "./lexiq/lexiq.service";
 import { alveoService } from "./alveo/alveo.service";
 import { hiveRepository } from "./alveo/hive.repository";
-import type { TodayAlveoDto } from "@wgames/shared";
+import type { TodayAlveoDto, TodayTandemDto } from "@wgames/shared";
+import { tandemNumber, tandemService } from "./tandem/tandem.service";
+
+const ANY_LANGUAGE: Language = "fr";
 import { AppError, AuthError, isLanguage, LANGUAGES, LEADERBOARD_PERIODS } from "@wgames/shared";
 import type { ArchiveEntryDto, CalendarDayDto, TodayDto, TodayGameDto, LetterResult, GameDto, GameEngine, GameHistoryEntryDto, Language, LeaderboardDto, LeaderboardPeriod } from "@wgames/shared";
 import { computeStats, rankStreaks, type FinishedSession } from "./game-stats.function";
@@ -18,6 +21,7 @@ import { dailyWordRepository } from "./lexiq/daily-word.repository";
 const SERVICES: Record<GameEngine, BaseGameService> = {
     lexiq: lexiqService,
     alveo: alveoService,
+    tandem: tandemService,
 };
 
 const LEADERBOARD_SIZE = 10;
@@ -46,7 +50,7 @@ class GamesController {
         try {
             const game = await findGame(req);
             const body = req.body as { language?: unknown; date?: unknown } | undefined;
-            const language = requireLanguage(body?.language);
+            const language = languageOf(game, requireLanguage(body?.language));
             const session = await SERVICES[game.engine].startSession(game, playerId(req), language, body?.date);
             res.status(200).json(apiResponseBuilder.success(session, getRequestId(req)));
         } catch (error) { next(error); }
@@ -56,7 +60,7 @@ class GamesController {
     public getStats = async (req: HttpRequest, res: HttpResponse, next: HttpNext): Promise<void> => {
         try {
             const game = await findGame(req);
-            const language = requireLanguage(req.query["language"]);
+            const language = languageOf(game, requireLanguage(req.query["language"]));
             const user = (req as Partial<AuthenticatedRequest>).user;
             const sessions = user ? await gameRepository.findFinishedSessions(game.id, user.sub, language) : [];
 
@@ -140,7 +144,12 @@ class GamesController {
                 };
             }));
 
-            const today: TodayDto = { dateKey, games, alveo: await todayAlveo(language, dateKey, userId) };
+            const today: TodayDto = {
+                dateKey,
+                games,
+                alveo: await todayAlveo(language, dateKey, userId),
+                tandem: await todayTandem(dateKey, userId),
+            };
             res.status(200).json(apiResponseBuilder.success(today, getRequestId(req)));
         } catch (error) { next(error); }
     };
@@ -255,6 +264,19 @@ async function todayAlveo(language: Language, dateKey: string, userId: string | 
         goal: state?.goal ?? null,
         words: state?.guesses?.length ?? 0,
     };
+}
+
+async function todayTandem(dateKey: string, userId: string | null): Promise<TodayTandemDto | null> {
+    const game = (await gameRepository.findAll()).find((row) => row.engine === "tandem" && row.status === "active");
+    if (!game) return null;
+
+    const session = userId ? await gameRepository.findDailySession(game.id, userId, ANY_LANGUAGE, dateKey) : null;
+    return { puzzleNumber: tandemNumber(dateKey), status: session?.status ?? null, seconds: session?.score ?? null };
+}
+
+/** A game without words is played once a day whatever the site language: its sessions share one. */
+function languageOf(game: GameRow, requested: Language): Language {
+    return game.config["anyLanguage"] === true ? ANY_LANGUAGE : requested;
 }
 
 function toGameDto(row: GameRow): GameDto {

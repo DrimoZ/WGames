@@ -767,6 +767,14 @@ Gives up. **Response** `200`, the final `LexiqSessionDto` with the answer. `400 
 
 ---
 
+### Tandem sessions (`tandem-daily`)
+
+The same session routes, with a `TandemSessionDto`: `puzzleNumber`, `givens` and `solution` (`null` until solved). A grid is 36 characters, row after row: `0` and `1` for the two marks, `.` for an empty cell. Never three alike in a row, three of each on every row and column.
+
+One grid a day, the same in every language: `language` is accepted and ignored. The player works on their own copy and sends only the finished grid to `POST /api/v1/sessions/:id/guesses` (`400 WRONG_GRID` otherwise). The session turns `won`, and `score` is the seconds since it was started. `GET /api/v1/games/today` returns `tandem`: `{ puzzleNumber, status, seconds }`.
+
+---
+
 ### Alveo sessions (`alveo-daily`)
 
 `GET /api/v1/games/today` also returns `alveo`, or `null` without a grid today: `{ puzzleNumber, status, points, goal, words }`, where `words` counts the words found and `goal` is `null` until the game is started.

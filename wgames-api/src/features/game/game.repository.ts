@@ -314,7 +314,7 @@ class GameRepository {
                     (s.state->>'puzzleNumber')::int AS puzzle_number
              FROM game_sessions s
              JOIN games g ON g.id = s.game_id
-             WHERE s.user_id = $1 AND s.status != 'playing'
+             WHERE s.user_id = $1 AND s.status != 'playing' AND g.engine <> 'tandem'
              ORDER BY s.ended_at DESC
              LIMIT $2`,
             [userId, limit],
