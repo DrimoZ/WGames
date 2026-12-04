@@ -130,5 +130,9 @@ const word = (letters: string, states: string): Cell[] =>
 })
 export class AccountShowcase {
   /** Three guesses reaching LEXIQ: I and E circled first, then the word. */
-  protected readonly rows = [word('PIANO', 'apaaa'), word('LIGNE', 'cpaap'), word('LEXIQ', 'ccccc')];
+  protected readonly rows = [
+    word('PIANO', 'apaaa'),
+    word('LIGNE', 'cpaap'),
+    word('LEXIQ', 'ccccc'),
+  ];
 }

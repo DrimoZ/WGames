@@ -39,8 +39,12 @@ export function readWelcomed(): boolean {
         </li>
       </ul>
       <div class="actions">
-        <a wgButton variant="primary" routerLink="/play/lexiq-daily-5" i18n="@@home.playDaily">Play today's word</a>
-        <button wgButton variant="quiet" type="button" (click)="close()" i18n="@@welcome.close">Got it</button>
+        <a wgButton variant="primary" routerLink="/play/lexiq-daily-5" i18n="@@home.playDaily"
+          >Play today's word</a
+        >
+        <button wgButton variant="quiet" type="button" (click)="close()" i18n="@@welcome.close">
+          Got it
+        </button>
       </div>
     </section>
   `,

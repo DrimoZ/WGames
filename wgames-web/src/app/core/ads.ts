@@ -47,9 +47,14 @@ export class Ads {
 
 function readConsent(): AdConsent | null {
   try {
-    const stored = JSON.parse(localStorage.getItem(CONSENT_KEY) ?? 'null') as { consent?: unknown; at?: unknown } | null;
+    const stored = JSON.parse(localStorage.getItem(CONSENT_KEY) ?? 'null') as {
+      consent?: unknown;
+      at?: unknown;
+    } | null;
     const fresh = typeof stored?.at === 'number' && Date.now() - stored.at < CONSENT_MS;
-    return fresh && (stored.consent === 'granted' || stored.consent === 'refused') ? stored.consent : null;
+    return fresh && (stored.consent === 'granted' || stored.consent === 'refused')
+      ? stored.consent
+      : null;
   } catch {
     return null;
   }

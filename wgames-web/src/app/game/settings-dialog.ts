@@ -88,7 +88,9 @@ import { Sound } from './sound';
                 <span i18n="@@settings.showAds">Show ads (they keep WGames free)</span>
               </label>
             } @else {
-              <p class="muted" i18n="@@settings.adsAccount">With an account, you can turn ads off, for free.</p>
+              <p class="muted" i18n="@@settings.adsAccount">
+                With an account, you can turn ads off, for free.
+              </p>
             }
             @if (ads.show()) {
               <label>

@@ -41,7 +41,10 @@ type Example = { word: string; marked: number; state: TileState; text: string };
           <div class="example">
             <div class="row">
               @for (letter of letters(example.word); track $index) {
-                <wg-tile [letter]="letter" [state]="$index === example.marked ? example.state : 'typed'" />
+                <wg-tile
+                  [letter]="letter"
+                  [state]="$index === example.marked ? example.state : 'typed'"
+                />
               }
             </div>
             <p>{{ example.text }}</p>

@@ -24,7 +24,9 @@ export function takeLinkToken(): string | null {
       <div class="form-side">
         <h1 i18n="@@reset.title">Choose a new password</h1>
         @if (token) {
-          <p class="lead" i18n="@@reset.lead">Every device will be signed out: sign in again with the new one.</p>
+          <p class="lead" i18n="@@reset.lead">
+            Every device will be signed out: sign in again with the new one.
+          </p>
           <form (submit)="submit($event)">
             <label>
               <span i18n="@@profile.newPassword">New password</span>
@@ -43,10 +45,20 @@ export function takeLinkToken(): string | null {
             @if (error(); as message) {
               <wg-notice tone="error">{{ message }}</wg-notice>
             }
-            <button wgButton variant="primary" type="submit" [disabled]="busy()" i18n="@@reset.submit">Save the password</button>
+            <button
+              wgButton
+              variant="primary"
+              type="submit"
+              [disabled]="busy()"
+              i18n="@@reset.submit"
+            >
+              Save the password
+            </button>
           </form>
         } @else {
-          <wg-notice tone="error" i18n="@@reset.noLink">This link is incomplete. Ask for a new one.</wg-notice>
+          <wg-notice tone="error" i18n="@@reset.noLink"
+            >This link is incomplete. Ask for a new one.</wg-notice
+          >
         }
         <p><a routerLink="/forgot-password" i18n="@@reset.again">Ask for a new link</a></p>
       </div>

@@ -26,14 +26,22 @@ import { AccountShowcase } from './account-showcase';
           <label>
             <span i18n="@@account.password">Password</span>
             <input name="password" type="password" autocomplete="current-password" required />
-            <a class="hint" routerLink="/forgot-password" i18n="@@login.forgot">Forgot your password?</a>
+            <a class="hint" routerLink="/forgot-password" i18n="@@login.forgot"
+              >Forgot your password?</a
+            >
           </label>
 
           @if (error(); as message) {
             <wg-notice tone="error">{{ message }}</wg-notice>
           }
 
-          <button wgButton variant="primary" type="submit" [disabled]="busy()" i18n="@@login.submit">
+          <button
+            wgButton
+            variant="primary"
+            type="submit"
+            [disabled]="busy()"
+            i18n="@@login.submit"
+          >
             Sign in
           </button>
         </form>

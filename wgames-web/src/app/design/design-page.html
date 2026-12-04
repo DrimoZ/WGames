@@ -47,12 +47,17 @@
 
   <section aria-labelledby="states-title">
     <h2 id="states-title">Letter states</h2>
-    <p>Each state has its own mark, like a corrected school paper: color never carries the meaning alone.</p>
+    <p>
+      Each state has its own mark, like a corrected school paper: color never carries the meaning
+      alone.
+    </p>
 
     <dl class="legend">
       <div>
         <dt><wg-tile letter="r" state="correct" /></dt>
-        <dd><strong>Correct.</strong> The tile is highlighted: yellow on paper, mustard on slate.</dd>
+        <dd>
+          <strong>Correct.</strong> The tile is highlighted: yellow on paper, mustard on slate.
+        </dd>
       </div>
       <div>
         <dt><wg-tile letter="a" state="present" /></dt>
@@ -67,7 +72,9 @@
 
   <section aria-labelledby="keyboard-title">
     <h2 id="keyboard-title">Keyboard</h2>
-    <p>Enter and Delete sit at both ends of the last row, so fixing a typo never submits the guess.</p>
+    <p>
+      Enter and Delete sit at both ends of the last row, so fixing a typo never submits the guess.
+    </p>
 
     <wg-keyboard [states]="keyStates" />
   </section>
@@ -123,8 +130,13 @@
 
   <section aria-labelledby="type-title">
     <h2 id="type-title">Typography</h2>
-    <p>Atkinson Hyperlegible Next for the text, designed for low-vision readers: I, l and 1 never look alike.</p>
-    <p class="display display-sample">Archivo, at its widest and blackest, for titles, letters and big numbers</p>
+    <p>
+      Atkinson Hyperlegible Next for the text, designed for low-vision readers: I, l and 1 never
+      look alike.
+    </p>
+    <p class="display display-sample">
+      Archivo, at its widest and blackest, for titles, letters and big numbers
+    </p>
 
     <ul class="type-scale">
       @for (size of textSizes; track size) {

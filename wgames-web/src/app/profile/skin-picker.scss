@@ -65,7 +65,12 @@ p {
   }
 
   .present {
-    background: radial-gradient(circle, transparent 50%, var(--state-present-mark) 52% 64%, transparent 66%);
+    background: radial-gradient(
+      circle,
+      transparent 50%,
+      var(--state-present-mark) 52% 64%,
+      transparent 66%
+    );
   }
 
   .absent {

@@ -1,7 +1,9 @@
 <main>
   <header class="head">
     <h1 i18n="@@adminWords.heading">Words to come</h1>
-    <p class="muted" i18n="@@adminWords.lead">Today's word cannot change: games may be under way.</p>
+    <p class="muted" i18n="@@adminWords.lead">
+      Today's word cannot change: games may be under way.
+    </p>
   </header>
 
   @if (!isAdmin()) {
@@ -11,7 +13,9 @@
       <span i18n="@@language.label">Language</span>
       <select (change)="chooseLanguage($event)">
         @for (option of languages; track option) {
-          <option [value]="option" [selected]="option === language()">{{ languageNames[option] }}</option>
+          <option [value]="option" [selected]="option === language()">
+            {{ languageNames[option] }}
+          </option>
         }
       </select>
     </label>

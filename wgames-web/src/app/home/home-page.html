@@ -29,7 +29,12 @@
         <div class="cover">
           @if (card.finished) {
             <span class="chip" i18n="@@home.done">Done</span>
-            <span class="marks" role="img" [attr.aria-label]="card.name" [style.--cols]="card.wordLength">
+            <span
+              class="marks"
+              role="img"
+              [attr.aria-label]="card.name"
+              [style.--cols]="card.wordLength"
+            >
               @for (row of card.marks; track $index) {
                 @for (mark of row; track $index) {
                   <i [class]="mark"></i>
@@ -47,7 +52,9 @@
         <div class="body">
           <h2>{{ card.name }}</h2>
           @if (card.puzzleNumber) {
-            <p class="muted" i18n="@@home.dailyNumber">Word of the day #{{ card.puzzleNumber }}, {{ card.wordLength }} letters</p>
+            <p class="muted" i18n="@@home.dailyNumber">
+              Word of the day #{{ card.puzzleNumber }}, {{ card.wordLength }} letters
+            </p>
           }
           <p class="state">
             @switch (card.status) {
@@ -61,19 +68,27 @@
                 <span i18n="@@home.gaveUp">Gave up</span>
               }
               @case ('playing') {
-                <span i18n="@@home.attempt">Guess {{ card.attempts + 1 }} of {{ card.maxAttempts }}</span>
+                <span i18n="@@home.attempt"
+                  >Guess {{ card.attempts + 1 }} of {{ card.maxAttempts }}</span
+                >
               }
               @default {
-                <span i18n="@@home.toPlay">{{ card.maxAttempts }} guesses for a {{ card.wordLength }}-letter word</span>
+                <span i18n="@@home.toPlay"
+                  >{{ card.maxAttempts }} guesses for a {{ card.wordLength }}-letter word</span
+                >
               }
             }
           </p>
           @if (card.finished) {
             <a wgButton [routerLink]="['/play', card.slug]" i18n="@@home.review">Look at my game</a>
           } @else if (card.status === 'playing' && card.attempts) {
-            <a wgButton variant="primary" [routerLink]="['/play', card.slug]" i18n="@@home.resume">Resume</a>
+            <a wgButton variant="primary" [routerLink]="['/play', card.slug]" i18n="@@home.resume"
+              >Resume</a
+            >
           } @else {
-            <a wgButton variant="primary" [routerLink]="['/play', card.slug]" i18n="@@home.play">Play</a>
+            <a wgButton variant="primary" [routerLink]="['/play', card.slug]" i18n="@@home.play"
+              >Play</a
+            >
           }
         </div>
       </article>
@@ -85,19 +100,27 @@
           @if (alveo.status === 'won') {
             <span class="chip" i18n="@@home.done">Done</span>
           }
-          <span class="combs" aria-hidden="true"><i></i><i></i><i></i><i class="center"></i><i></i><i></i><i></i></span>
+          <span class="combs" aria-hidden="true"
+            ><i></i><i></i><i></i><i class="center"></i><i></i><i></i><i></i
+          ></span>
         </div>
         <div class="body">
           <h2>Alveo</h2>
-          <p class="muted" i18n="@@home.alveoNumber">Grid of the day #{{ alveo.puzzleNumber }}, seven letters</p>
+          <p class="muted" i18n="@@home.alveoNumber">
+            Grid of the day #{{ alveo.puzzleNumber }}, seven letters
+          </p>
           @if (today.alveoStreak()) {
             <p class="muted" i18n="@@home.alveoStreak">Alveo streak: {{ today.alveoStreak() }}</p>
           }
           <p class="state">
             @if (alveo.status === 'won') {
-              <span class="swipe" i18n="@@home.alveoDone">{{ alveo.points }} points, goal reached</span>
+              <span class="swipe" i18n="@@home.alveoDone"
+                >{{ alveo.points }} points, goal reached</span
+              >
             } @else if (alveo.status === 'playing' && alveo.words) {
-              <span i18n="@@home.alveoPlaying">{{ alveo.points }} of {{ alveo.goal }} points to the goal</span>
+              <span i18n="@@home.alveoPlaying"
+                >{{ alveo.points }} of {{ alveo.goal }} points to the goal</span
+              >
             } @else {
               <span i18n="@@home.alveoToPlay">Make words around the center letter</span>
             }
@@ -105,7 +128,9 @@
           @if (alveo.status === 'won') {
             <a wgButton routerLink="/play/alveo-daily" i18n="@@home.alveoMore">Find more words</a>
           } @else if (alveo.words) {
-            <a wgButton variant="primary" routerLink="/play/alveo-daily" i18n="@@home.resume">Resume</a>
+            <a wgButton variant="primary" routerLink="/play/alveo-daily" i18n="@@home.resume"
+              >Resume</a
+            >
           } @else {
             <a wgButton variant="primary" routerLink="/play/alveo-daily" i18n="@@home.play">Play</a>
           }
@@ -119,17 +144,25 @@
           @if (tandem.status === 'won') {
             <span class="chip" i18n="@@home.done">Done</span>
           }
-          <span class="pairs" aria-hidden="true"><i></i><i class="ring"></i><i class="ring"></i><i></i></span>
+          <span class="pairs" aria-hidden="true"
+            ><i></i><i class="ring"></i><i class="ring"></i><i></i
+          ></span>
         </div>
         <div class="body">
           <h2>Tandem</h2>
-          <p class="muted" i18n="@@home.tandemNumber">Grid of the day #{{ tandem.puzzleNumber }}, by deduction</p>
+          <p class="muted" i18n="@@home.tandemNumber">
+            Grid of the day #{{ tandem.puzzleNumber }}, by deduction
+          </p>
           @if (today.tandemStreak()) {
-            <p class="muted" i18n="@@home.tandemStreak">Tandem streak: {{ today.tandemStreak() }}</p>
+            <p class="muted" i18n="@@home.tandemStreak">
+              Tandem streak: {{ today.tandemStreak() }}
+            </p>
           }
           <p class="state">
             @if (tandem.status === 'won') {
-              <span class="swipe" i18n="@@home.tandemSolved">Solved in {{ duration(tandem.seconds ?? 0) }}</span>
+              <span class="swipe" i18n="@@home.tandemSolved"
+                >Solved in {{ duration(tandem.seconds ?? 0) }}</span
+              >
             } @else {
               <span i18n="@@home.tandemToPlay">Two marks, one answer</span>
             }
@@ -137,9 +170,13 @@
           @if (tandem.status === 'won') {
             <a wgButton routerLink="/play/tandem-daily" i18n="@@home.review">Look at my game</a>
           } @else if (tandem.status === 'playing' && tandemStarted()) {
-            <a wgButton variant="primary" routerLink="/play/tandem-daily" i18n="@@home.resume">Resume</a>
+            <a wgButton variant="primary" routerLink="/play/tandem-daily" i18n="@@home.resume"
+              >Resume</a
+            >
           } @else {
-            <a wgButton variant="primary" routerLink="/play/tandem-daily" i18n="@@home.play">Play</a>
+            <a wgButton variant="primary" routerLink="/play/tandem-daily" i18n="@@home.play"
+              >Play</a
+            >
           }
         </div>
       </article>
@@ -155,13 +192,18 @@
           <h2 class="small" i18n="@@home.missed">{{ missed().length }} words missed this week</h2>
         }
         @if (missed().length) {
-          <p class="muted" i18n="@@home.missedLead">Yesterday's word can still save your streak. Older ones are just for fun.</p>
+          <p class="muted" i18n="@@home.missedLead">
+            Yesterday's word can still save your streak. Older ones are just for fun.
+          </p>
         }
       </div>
       @if (missed().length) {
         <span class="days" aria-hidden="true">
           @for (entry of missed().slice(0, 3); track entry.dateKey) {
-            <span><small>{{ dayOf(entry) }}</small><strong>#{{ entry.puzzleNumber }}</strong></span>
+            <span
+              ><small>{{ dayOf(entry) }}</small
+              ><strong>#{{ entry.puzzleNumber }}</strong></span
+            >
           }
         </span>
       }
@@ -174,26 +216,46 @@
       <h2 id="streak-title" class="label" i18n="@@home.yourStreak">Your streak</h2>
       <p class="count">
         <wg-circled class="display">{{ streak() }}</wg-circled>
-        <span i18n="@@streak.daysInARow">{streak(), plural, =1 {day in a row} other {days in a row}}</span>
+        <span i18n="@@streak.daysInARow">{streak(), plural,
+          =1 {day in a row}
+          other {days in a row}
+        }</span>
       </p>
       <ol class="week" aria-hidden="true">
         @for (day of week(); track $index) {
-          <li [class.won]="day.won" [class.frozen]="day.frozen" [class.today]="day.today"><small>{{ day.label }}</small><i></i></li>
+          <li [class.won]="day.won" [class.frozen]="day.frozen" [class.today]="day.today">
+            <small>{{ day.label }}</small><i></i>
+          </li>
         }
       </ol>
       @if (catchUp(); as yesterday) {
         <div class="catch-up">
-          <p class="small-text" i18n="@@home.catchUpLead">Yesterday's word still counts for your streak until midnight.</p>
-          <a wgButton variant="primary" [routerLink]="['/play', 'lexiq-daily-5']" [queryParams]="{ date: yesterday.dateKey }" i18n="@@home.catchUp">Catch up #{{ yesterday.puzzleNumber }}</a>
+          <p class="small-text" i18n="@@home.catchUpLead">
+            Yesterday's word still counts for your streak until midnight.
+          </p>
+          <a
+            wgButton
+            variant="primary"
+            [routerLink]="['/play', 'lexiq-daily-5']"
+            [queryParams]="{ date: yesterday.dateKey }"
+            i18n="@@home.catchUp"
+            >Catch up #{{ yesterday.puzzleNumber }}</a
+          >
         </div>
       }
       @if (today.streak()?.played) {
         <p class="freezes small-text">
           <span class="frozen-mark" aria-hidden="true"></span>
           @if (freezes() > 0) {
-            <span i18n="@@home.freezes">{freezes(), plural, =1 {1 freeze saved: a missed day will not break your streak.} other {{{ freezes() }} freezes saved: a missed day will not break your streak.}}</span>
+            <span i18n="@@home.freezes">{freezes(), plural,
+              =1 {1 freeze saved: a missed day will not break your streak.}
+              other {{{ freezes() }} freezes saved: a missed day will not break your streak.}
+            }</span>
           } @else {
-            <span i18n="@@home.nextFreeze">{nextFreeze(), plural, =1 {Win tomorrow's word to earn a freeze for a missed day.} other {Win {{ nextFreeze() }} more days in a row to earn a freeze for a missed day.}}</span>
+            <span i18n="@@home.nextFreeze">{nextFreeze(), plural,
+              =1 {Win tomorrow's word to earn a freeze for a missed day.}
+              other {Win {{ nextFreeze() }} more days in a row to earn a freeze for a missed day.}
+            }</span>
           }
         </p>
       }
@@ -203,7 +265,9 @@
             <span i18n="@@home.nextBadge">{{ next }}-day badge</span>
             <span class="muted" i18n="@@home.daysLeft">{{ next - streak() }} to go</span>
           </div>
-          <span class="bar" aria-hidden="true"><i [style.inline-size.%]="(streak() / next) * 100"></i></span>
+          <span class="bar" aria-hidden="true"
+            ><i [style.inline-size.%]="(streak() / next) * 100"></i
+          ></span>
         </div>
       }
       <p class="muted small-text" i18n="@@profile.record">Record: {{ best() }}</p>

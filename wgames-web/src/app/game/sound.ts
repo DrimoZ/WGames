@@ -30,13 +30,16 @@ export class Sound {
   /** One note per letter, in step with the tiles turning over. */
   reveal(result: LetterResult[], stagger: number): void {
     result.forEach((mark, i) => {
-      const frequency = mark === 'correct' ? STEPS[i % STEPS.length]! : mark === 'present' ? 392 : 196;
+      const frequency =
+        mark === 'correct' ? STEPS[i % STEPS.length]! : mark === 'present' ? 392 : 196;
       this.tone(frequency, 0.12, mark === 'absent' ? 0.025 : 0.045, (i * stagger + 150) / 1000);
     });
   }
 
   win(delay: number): void {
-    [523.25, 659.25, 783.99, 1046.5].forEach((frequency, i) => this.tone(frequency, 0.22, 0.05, delay / 1000 + i * 0.09));
+    [523.25, 659.25, 783.99, 1046.5].forEach((frequency, i) =>
+      this.tone(frequency, 0.22, 0.05, delay / 1000 + i * 0.09),
+    );
     this.vibrate([18, 60, 18]);
   }
 

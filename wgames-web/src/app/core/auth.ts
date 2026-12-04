@@ -82,19 +82,29 @@ export class Auth {
   }): Promise<void> {
     this.user.set(
       await send(
-        this.http.patch<ReturnDto<UserDto>>(apiUrl('/users/me'), { ...changes, language: this.language }),
+        this.http.patch<ReturnDto<UserDto>>(apiUrl('/users/me'), {
+          ...changes,
+          language: this.language,
+        }),
       ),
     );
   }
 
   /** The API answers the same whether the account exists or not. */
   async forgotPassword(email: string): Promise<void> {
-    await send(this.http.post<ReturnDto<null>>(apiUrl('/auth/password/forgot'), { email, language: this.language }));
+    await send(
+      this.http.post<ReturnDto<null>>(apiUrl('/auth/password/forgot'), {
+        email,
+        language: this.language,
+      }),
+    );
   }
 
   /** Signs every device out. */
   async resetPassword(token: string, password: string): Promise<void> {
-    await send(this.http.post<ReturnDto<null>>(apiUrl('/auth/password/reset'), { token, password }));
+    await send(
+      this.http.post<ReturnDto<null>>(apiUrl('/auth/password/reset'), { token, password }),
+    );
   }
 
   async verifyEmail(token: string): Promise<void> {
@@ -105,7 +115,9 @@ export class Auth {
 
   async sendVerification(): Promise<void> {
     await send(
-      this.http.post<ReturnDto<null>>(apiUrl('/users/me/email/verification'), { language: this.language }),
+      this.http.post<ReturnDto<null>>(apiUrl('/users/me/email/verification'), {
+        language: this.language,
+      }),
     );
   }
 

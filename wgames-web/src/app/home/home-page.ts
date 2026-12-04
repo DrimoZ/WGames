@@ -111,7 +111,9 @@ export class HomePage {
   protected readonly duration = formatDuration;
   /** A grid only opened is still to play: the marks stay in this browser. */
   protected readonly tandemStarted = computed(() => readStarted() === this.today.dateKey());
-  protected readonly total = computed(() => this.cards().length + (this.today.alveo() ? 1 : 0) + (this.today.tandem() ? 1 : 0));
+  protected readonly total = computed(
+    () => this.cards().length + (this.today.alveo() ? 1 : 0) + (this.today.tandem() ? 1 : 0),
+  );
 
   protected readonly streak = computed(() => this.today.streak()?.currentStreak ?? 0);
   protected readonly welcomed = signal(readWelcomed());

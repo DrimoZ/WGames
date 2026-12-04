@@ -1,12 +1,23 @@
 <header class="top">
-  <a class="back" routerLink="/" aria-label="Back to the home page" i18n-aria-label="@@game.back">←</a>
+  <a class="back" routerLink="/" aria-label="Back to the home page" i18n-aria-label="@@game.back"
+    >←</a
+  >
   <h1>
     Tandem
     @if (session(); as current) {
       <span class="muted">#{{ current.puzzleNumber }}</span>
     }
   </h1>
-  <button class="help" type="button" aria-haspopup="dialog" aria-label="How to play" i18n-aria-label="@@rules.open" (click)="openRules()">?</button>
+  <button
+    class="help"
+    type="button"
+    aria-haspopup="dialog"
+    aria-label="How to play"
+    i18n-aria-label="@@rules.open"
+    (click)="openRules()"
+  >
+    ?
+  </button>
 </header>
 
 <main>
@@ -19,7 +30,9 @@
       } @else if (solved()) {
         <wg-notice i18n="@@tandem.solved">Solved!</wg-notice>
       } @else if (broken()) {
-        <wg-notice tone="error" i18n="@@tandem.broken">A rule is broken: see the dashed cells</wg-notice>
+        <wg-notice tone="error" i18n="@@tandem.broken"
+          >A rule is broken: see the dashed cells</wg-notice
+        >
       }
     </div>
 
@@ -38,7 +51,15 @@
     </div>
 
     @if (solved()) {
-      <button wgButton variant="primary" type="button" (click)="share(current)" i18n="@@alveo.share">Share</button>
+      <button
+        wgButton
+        variant="primary"
+        type="button"
+        (click)="share(current)"
+        i18n="@@alveo.share"
+      >
+        Share
+      </button>
       @if (shared(); as message) {
         <wg-notice>{{ message }}</wg-notice>
       }
@@ -61,7 +82,10 @@
   <p i18n="@@tandem.ruleFill">Fill every cell with a square or a ring. Tap a cell to change it.</p>
   <p i18n="@@tandem.ruleThree">Never three squares or three rings in a row, across or down.</p>
   <p i18n="@@tandem.ruleHalf">Each row and column holds three squares and three rings.</p>
-  <p i18n="@@tandem.ruleLogic">There is one answer, and it never takes a guess. The same grid for everyone, a new one every day at midnight, Paris time.</p>
+  <p i18n="@@tandem.ruleLogic">
+    There is one answer, and it never takes a guess. The same grid for everyone, a new one every day
+    at midnight, Paris time.
+  </p>
   <form method="dialog">
     <button wgButton variant="primary" type="submit" i18n="@@home.play">Play</button>
   </form>

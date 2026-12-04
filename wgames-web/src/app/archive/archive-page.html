@@ -3,7 +3,8 @@
     <div class="title">
       <h1 i18n="@@archive.heading">Archive</h1>
       <p class="muted" i18n="@@archive.lead">
-        The words of the past days. Yesterday's still counts for your streak, the older ones are just for fun.
+        The words of the past days. Yesterday's still counts for your streak, the older ones are
+        just for fun.
       </p>
     </div>
     <div class="segmented" role="group" aria-label="Game" i18n-aria-label="@@profile.game">
@@ -23,7 +24,8 @@
     <p class="muted" i18n="@@archive.empty">No past word yet: come back tomorrow.</p>
   } @else {
     <p class="summary" i18n="@@archive.summary">
-      Found: <strong>{{ found() }}</strong> of {{ words().length }} · To play: <strong>{{ left() }}</strong>
+      Found: <strong>{{ found() }}</strong> of {{ words().length }} · To play:
+      <strong>{{ left() }}</strong>
     </p>
 
     <ul class="gallery">
@@ -31,7 +33,9 @@
         <li class="card word" [class.next]="word.next">
           <div class="cover">
             @if (word.next) {
-              <span class="chip strong" i18n="@@archive.countsForStreak">Counts for your streak</span>
+              <span class="chip strong" i18n="@@archive.countsForStreak"
+                >Counts for your streak</span
+              >
             } @else if (word.status === 'playing') {
               <span class="chip" i18n="@@archive.started">Started</span>
             } @else if (word.finished) {
@@ -39,7 +43,12 @@
             }
 
             @if (word.finished && word.marks) {
-              <span class="marks" role="img" [attr.aria-label]="resultOf(word)" [style.--cols]="blanks().length">
+              <span
+                class="marks"
+                role="img"
+                [attr.aria-label]="resultOf(word)"
+                [style.--cols]="blanks().length"
+              >
                 @for (row of word.marks; track $index) {
                   @for (mark of row; track $index) {
                     <i [class]="mark"></i>
@@ -59,18 +68,42 @@
             <h2>{{ word.day }}</h2>
             <p class="muted" i18n="@@archive.number">Word #{{ word.puzzleNumber }}</p>
             @if (word.finished && word.answer) {
-              <span class="answer" [class.won]="word.status === 'won'" [attr.aria-label]="word.answer">
+              <span
+                class="answer"
+                [class.won]="word.status === 'won'"
+                [attr.aria-label]="word.answer"
+              >
                 @for (letter of word.answer.split(''); track $index) {
                   <i aria-hidden="true">{{ letter }}</i>
                 }
               </span>
             }
             @if (word.finished) {
-              <a wgButton [routerLink]="['/play', word.slug]" [queryParams]="{ date: word.dateKey }" i18n="@@archive.review">See my game</a>
+              <a
+                wgButton
+                [routerLink]="['/play', word.slug]"
+                [queryParams]="{ date: word.dateKey }"
+                i18n="@@archive.review"
+                >See my game</a
+              >
             } @else if (word.status === 'playing') {
-              <a wgButton variant="primary" [routerLink]="['/play', word.slug]" [queryParams]="{ date: word.dateKey }" i18n="@@home.resume">Resume</a>
+              <a
+                wgButton
+                variant="primary"
+                [routerLink]="['/play', word.slug]"
+                [queryParams]="{ date: word.dateKey }"
+                i18n="@@home.resume"
+                >Resume</a
+              >
             } @else {
-              <a wgButton [variant]="word.next ? 'primary' : 'secondary'" [routerLink]="['/play', word.slug]" [queryParams]="{ date: word.dateKey }" i18n="@@home.play">Play</a>
+              <a
+                wgButton
+                [variant]="word.next ? 'primary' : 'secondary'"
+                [routerLink]="['/play', word.slug]"
+                [queryParams]="{ date: word.dateKey }"
+                i18n="@@home.play"
+                >Play</a
+              >
             }
           </div>
         </li>
