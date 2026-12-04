@@ -132,6 +132,35 @@ wg-welcome {
   inline-size: 2.25rem;
 }
 
+// The Alveo grid in small: 2, 3 and 2 pointed hexagons.
+.combs {
+  display: grid;
+  grid-template-columns: repeat(6, 1.1rem);
+  grid-auto-rows: 1.85rem;
+  column-gap: 2px;
+  padding-block-end: 0.7rem;
+
+  i {
+    grid-column: span 2;
+    block-size: 2.54rem;
+    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+    background: var(--color-border);
+
+    &:nth-child(1),
+    &:nth-child(6) {
+      grid-column: 2 / span 2;
+    }
+
+    &:nth-child(3) {
+      grid-column: 1 / span 2;
+    }
+
+    &.center {
+      background: var(--state-correct-bg);
+    }
+  }
+}
+
 .body {
   display: flex;
   flex: 1;

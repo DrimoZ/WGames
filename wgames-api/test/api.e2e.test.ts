@@ -417,6 +417,8 @@ describe("alveo", () => {
     it("stays out of the word games\x27 home, history and ranking", async () => {
         const today = await player.call("GET", "/games/today?language=fr");
         assert.ok(today.body.data.games.every((game: { slug: string }) => game.slug.startsWith("lexiq")));
+        assert.equal(today.body.data.alveo.status, "won");
+        assert.ok(today.body.data.alveo.words > 0 && today.body.data.alveo.points >= today.body.data.alveo.goal);
         assert.equal(errorCode(await player.call("GET", "/games/alveo-daily/leaderboard?language=fr")), "NOT_A_DAILY_GAME");
     });
 

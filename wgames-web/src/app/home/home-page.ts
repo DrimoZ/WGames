@@ -72,7 +72,7 @@ export class HomePage {
       }))
       .sort((a, b) => Number(a.finished) - Number(b.finished)),
   );
-  protected readonly total = computed(() => this.cards().length);
+  protected readonly total = computed(() => this.cards().length + (this.today.alveo() ? 1 : 0));
 
   protected readonly streak = computed(() => this.today.streak()?.currentStreak ?? 0);
   protected readonly welcomed = signal(readWelcomed());

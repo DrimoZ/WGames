@@ -99,6 +99,12 @@ export function messageFor(error: unknown): string {
       return $localize`:@@error.sessionChanged:This game moved on in another tab, here it is`;
     case 'RATE_LIMITED':
       return $localize`:@@error.rateLimited:Slow down a little, then try again`;
+    case 'TOO_SHORT':
+      return $localize`:@@error.tooShort:A word has ${details['minimum']}:count: letters or more`;
+    case 'MISSING_CENTER':
+      return $localize`:@@error.missingCenter:Use the center letter, ${letter}:letter:`;
+    case 'WRONG_LETTERS':
+      return $localize`:@@error.wrongLetters:Only the letters of the grid`;
     case 'DAILY_WORD_MISSING':
       return $localize`:@@error.dailyWordMissing:No word of the day yet, try again in a moment`;
     case 'NETWORK':

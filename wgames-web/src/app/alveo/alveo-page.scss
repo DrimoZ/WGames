@@ -1,0 +1,212 @@
+// Phones: the grid, then the words found. Wide screens: side by side.
+:host {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  inline-size: 100%;
+  max-inline-size: 60rem;
+  margin-inline: auto;
+  padding: var(--space-4) var(--page-gutter) var(--space-12);
+  box-sizing: border-box;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  h1 {
+    font-size: var(--text-lg);
+  }
+}
+
+.back,
+.help {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+main {
+  display: grid;
+  gap: var(--space-6);
+  align-items: start;
+
+  @media (min-width: 52rem) {
+    grid-template-columns: 1fr 18rem;
+  }
+}
+
+.play {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+}
+
+.score {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  inline-size: min(100%, 22rem);
+}
+
+.bar {
+  inline-size: 100%;
+  block-size: 0.5rem;
+  border-radius: 999px;
+  background: var(--color-border);
+  overflow: hidden;
+
+  i {
+    display: block;
+    block-size: 100%;
+    background: var(--color-text);
+
+    &.reached {
+      background: var(--state-correct-bg);
+    }
+  }
+}
+
+.status {
+  min-block-size: 2.5rem;
+}
+
+.typed {
+  display: flex;
+  align-items: center;
+  min-block-size: 2.5rem;
+  font-size: clamp(1.25rem, 6vw, 2rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+
+  .center {
+    background: var(--state-correct-bg);
+    color: var(--state-correct-text);
+  }
+
+  .placeholder {
+    font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: normal;
+  }
+}
+
+// Pointed hexagons: each row slides a quarter of a cell under the one above.
+.hive {
+  --cell: clamp(4.5rem, 24vw, 6rem);
+  display: grid;
+  justify-items: center;
+  padding-block-end: calc(var(--cell) * 0.29);
+
+  .row {
+    display: flex;
+    gap: 4px;
+    margin-block-end: calc(var(--cell) * -0.29 + 4px);
+  }
+
+  button {
+    inline-size: var(--cell);
+    block-size: calc(var(--cell) * 1.1547);
+    border: none;
+    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+    background: var(--key-bg);
+    color: var(--key-text);
+    font: inherit;
+    font-size: calc(var(--cell) * 0.36);
+    font-weight: 800;
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+
+    &.center {
+      background: var(--state-correct-bg);
+      color: var(--state-correct-text);
+    }
+
+    &:active {
+      transform: scale(0.95);
+    }
+
+    // The clipped shape would cut an outline off: the cell inverts instead.
+    &:focus-visible {
+      outline: none;
+      background: var(--color-action);
+      color: var(--color-on-action);
+    }
+  }
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.found {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5);
+
+  h2 {
+    font-size: var(--text-lg);
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: var(--space-1) var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2);
+    border-block-end: 1px solid var(--color-border);
+
+    &.pangram {
+      font-weight: 800;
+      border-block-end: 3px solid var(--state-correct-bg);
+    }
+  }
+}
+
+.problem {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+}
+
+dialog {
+  max-inline-size: min(26rem, calc(100vw - 2rem));
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-text);
+
+  h2,
+  p {
+    margin-block-end: var(--space-3);
+  }
+
+  &::backdrop {
+    background: rgb(0 0 0 / 50%);
+  }
+}

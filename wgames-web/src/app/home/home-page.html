@@ -73,6 +73,37 @@
       </article>
     }
 
+    @if (today.alveo(); as alveo) {
+      <article class="card daily" [class.next]="alveo.status !== 'won'">
+        <div class="cover">
+          @if (alveo.status === 'won') {
+            <span class="chip" i18n="@@home.done">Done</span>
+          }
+          <span class="combs" aria-hidden="true"><i></i><i></i><i></i><i class="center"></i><i></i><i></i><i></i></span>
+        </div>
+        <div class="body">
+          <h2>Alveo</h2>
+          <p class="muted" i18n="@@home.alveoNumber">Grid of the day #{{ alveo.puzzleNumber }}, seven letters</p>
+          <p class="state">
+            @if (alveo.status === 'won') {
+              <span class="swipe" i18n="@@home.alveoDone">{{ alveo.points }} points, goal reached</span>
+            } @else if (alveo.status === 'playing' && alveo.words) {
+              <span i18n="@@home.alveoPlaying">{{ alveo.points }} of {{ alveo.goal }} points to the goal</span>
+            } @else {
+              <span i18n="@@home.alveoToPlay">Make words around the center letter</span>
+            }
+          </p>
+          @if (alveo.status === 'won') {
+            <a wgButton routerLink="/play/alveo-daily" i18n="@@home.alveoMore">Find more words</a>
+          } @else if (alveo.words) {
+            <a wgButton variant="primary" routerLink="/play/alveo-daily" i18n="@@home.resume">Resume</a>
+          } @else {
+            <a wgButton variant="primary" routerLink="/play/alveo-daily" i18n="@@home.play">Play</a>
+          }
+        </div>
+      </article>
+    }
+
     <article class="card catchup">
       <div class="text">
         @if (missed().length === 0) {

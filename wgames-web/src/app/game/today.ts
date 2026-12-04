@@ -1,5 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import type { GameStatsDto, TodayGameDto } from '@wgames/shared';
+import type { GameStatsDto, TodayAlveoDto, TodayGameDto } from '@wgames/shared';
 import { APP_LANGUAGE } from '../core/language';
 import { GameApi } from './game-api';
 
@@ -10,12 +10,15 @@ export class Today {
   private readonly language = inject(APP_LANGUAGE);
 
   readonly games = signal<TodayGameDto[] | null>(null);
+  readonly alveo = signal<TodayAlveoDto | null>(null);
   /** Today in Paris, as YYYY-MM-DD, from the API. */
   readonly dateKey = signal<string | null>(null);
   /** Stats of the 5-letter word of the day, the streak everyone talks about. */
   readonly streak = signal<GameStatsDto | null>(null);
   readonly done = computed(
-    () => this.games()?.filter((game) => game.status && game.status !== 'playing').length ?? 0,
+    () =>
+      (this.games()?.filter((game) => game.status && game.status !== 'playing').length ?? 0) +
+      (this.alveo()?.status === 'won' ? 1 : 0),
   );
 
   /** Read again after a game ends, or when the player signs in or out. */
@@ -24,6 +27,7 @@ export class Today {
       .today(this.language)
       .then((today) => {
         this.games.set(today.games);
+        this.alveo.set(today.alveo);
         this.dateKey.set(today.dateKey);
       })
       .catch(() => undefined);

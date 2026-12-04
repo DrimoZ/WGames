@@ -20,9 +20,9 @@ export class GameApi {
 
   /** Starts a game in a language, or resumes today's or the unfinished one. */
   /** `date`: the past day of an archive game. */
-  start(slug: string, language: Language = 'fr', date?: string): Promise<LexiqSessionDto> {
+  start<T = LexiqSessionDto>(slug: string, language: Language = 'fr', date?: string): Promise<T> {
     return send(
-      this.http.post<ReturnDto<LexiqSessionDto>>(
+      this.http.post<ReturnDto<T>>(
         apiUrl(`/games/${slug}/sessions`),
         { language, date },
         { withCredentials: true },
@@ -30,17 +30,17 @@ export class GameApi {
     );
   }
 
-  get(sessionId: string): Promise<LexiqSessionDto> {
+  get<T = LexiqSessionDto>(sessionId: string): Promise<T> {
     return send(
-      this.http.get<ReturnDto<LexiqSessionDto>>(apiUrl(`/sessions/${sessionId}`), {
+      this.http.get<ReturnDto<T>>(apiUrl(`/sessions/${sessionId}`), {
         withCredentials: true,
       }),
     );
   }
 
-  guess(sessionId: string, guess: string): Promise<LexiqSessionDto> {
+  guess<T = LexiqSessionDto>(sessionId: string, guess: string): Promise<T> {
     return send(
-      this.http.post<ReturnDto<LexiqSessionDto>>(
+      this.http.post<ReturnDto<T>>(
         apiUrl(`/sessions/${sessionId}/guesses`),
         { guess },
         { withCredentials: true },
