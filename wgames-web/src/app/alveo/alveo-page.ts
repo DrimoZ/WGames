@@ -173,7 +173,12 @@ export class AlveoPage {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.target instanceof Element && event.target.closest('dialog')) return;
     // A focused button or link keeps its own Enter.
-    if (event.key === 'Enter' && event.target instanceof Element && event.target.closest('button, a[href]')) return;
+    if (
+      event.key === 'Enter' &&
+      event.target instanceof Element &&
+      event.target.closest('button, a[href]')
+    )
+      return;
 
     const key = keyFromEvent(event);
     if (!key) return;
@@ -184,7 +189,10 @@ export class AlveoPage {
   }
 
   protected async shareResult(session: AlveoSessionDto): Promise<void> {
-    const text = alveoShareText(session, `${location.origin}/play/${SLUG}?lang=${session.language}`);
+    const text = alveoShareText(
+      session,
+      `${location.origin}/play/${SLUG}?lang=${session.language}`,
+    );
     try {
       if (navigator.share && matchMedia('(pointer: coarse)').matches) {
         await navigator.share({ text });
