@@ -175,7 +175,7 @@ Mails a link to choose a new password, valid one hour and once: `{ "email": "...
 
 ### POST `/api/v1/auth/login`
 
-Opens a session with existing credentials.
+Opens a session with existing credentials. If a valid `gid` cookie is present, the guest's games join the account, the guest is deleted and the `gid` cookie is cleared. When both have the same game of a day, the account's is kept, unless it has no guess yet and the guest's does.
 
 **Access** Public
 

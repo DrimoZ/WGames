@@ -2,6 +2,7 @@ import { AppError, AuthError, UserRoleEnum } from "@wgames/shared";
 import type { UserDto } from "@wgames/shared";
 import { usersService } from "../user.service";
 import { userRepository } from "../user.repository";
+import { gameRepository } from "../../game/game.repository";
 import { passwordService } from "../../../system/password/password.service";
 import { tokenService } from "./token.service";
 import { refreshTokenRepository } from "./refresh-token.repository";
@@ -111,6 +112,7 @@ class AuthService {
     public async login(params: {
         email: string;
         password: string;
+        guestUserId?: string;
     }): Promise<LoginResult> {
         const email = params.email.trim().toLowerCase();
         if (signInLock.isLocked(email)) {
@@ -132,6 +134,10 @@ class AuthService {
         }
 
         signInLock.clear(email);
+        if (params.guestUserId) {
+            await gameRepository.claimSessions(params.guestUserId, row.id);
+            await userRepository.delete(params.guestUserId);
+        }
         const user = usersService.toUserDto(row);
         const tokens = await this._issueTokens(user.id, user.role, null);
 

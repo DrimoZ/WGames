@@ -228,6 +228,67 @@ describe("guests", () => {
     });
 });
 
+describe("signing in after playing as a guest", () => {
+    const password = "Correct-Horse-9";
+
+    async function newAccount() {
+        const email = uniqueEmail("claim");
+        const player = new Player();
+        const reply = await player.call("POST", "/auth/register", { email, password, displayName: "Claimer" });
+        player.token = reply.body.data.accessToken;
+        return { email, player };
+    }
+
+    async function signIn(visitor: Player, email: string) {
+        const reply = await visitor.call("POST", "/auth/login", { email, password });
+        assert.equal(reply.status, 200);
+        visitor.token = reply.body.data.accessToken;
+    }
+
+    async function playOnce(player: Player, slug: string): Promise<string> {
+        const { id } = (await player.start(slug)).body.data;
+        const [wrong] = await wrongWords(await answerOf(id));
+        assert.equal((await player.guess(id, wrong!)).status, 200);
+        return id;
+    }
+
+    it("moves the guest's games to the account", async () => {
+        const { email } = await newAccount();
+        const visitor = new Player();
+        const daily = await playOnce(visitor, "lexiq-daily-5");
+        const free = await playOnce(visitor, "lexiq-free-5");
+
+        await signIn(visitor, email);
+
+        assert.equal(visitor.cookie("gid"), undefined);
+        for (const id of [daily, free]) assert.equal((await visitor.call("GET", `/sessions/${id}`)).status, 200);
+        assert.equal((await visitor.start("lexiq-daily-5")).body.data.id, daily);
+    });
+
+    it("keeps the account's game when both played the day", async () => {
+        const { email, player } = await newAccount();
+        const own = await playOnce(player, "lexiq-daily-5");
+        const visitor = new Player();
+        const asGuest = await playOnce(visitor, "lexiq-daily-5");
+
+        await signIn(visitor, email);
+
+        assert.equal((await visitor.start("lexiq-daily-5")).body.data.id, own);
+        assert.equal((await visitor.call("GET", `/sessions/${asGuest}`)).status, 404);
+    });
+
+    it("takes the guest's game over one the account only opened", async () => {
+        const { email, player } = await newAccount();
+        await player.start("lexiq-daily-5");
+        const visitor = new Player();
+        const asGuest = await playOnce(visitor, "lexiq-daily-5");
+
+        await signIn(visitor, email);
+
+        assert.equal((await visitor.start("lexiq-daily-5")).body.data.id, asGuest);
+    });
+});
+
 describe("daily game", () => {
     const player = new Player();
     let sessionId = "";

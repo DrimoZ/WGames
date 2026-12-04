@@ -88,9 +88,11 @@ class AuthController {
         try {
             const { email, password } = this._requireStrings(req.body, ["email", "password"]);
 
-            const { user, tokens } = await authService.login({ email, password });
+            const guestUserId = (await readGuestCookie(req)) ?? undefined;
+            const { user, tokens } = await authService.login({ email, password, guestUserId });
 
             this._setRefreshCookie(res, tokens.refreshToken);
+            if (guestUserId) res.clearCookie(GUEST_COOKIE_NAME);
 
             res.status(200).json(apiResponseBuilder.success(
                 { user, accessToken: tokens.accessToken, expiresIn: tokens.accessTokenExpiresIn },

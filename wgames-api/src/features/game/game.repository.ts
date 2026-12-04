@@ -202,6 +202,30 @@ class GameRepository {
     }
 
     /**
+     * Moves a guest's games to an account. When both have the same game of a day, the account's stays,
+     * unless it was only opened and the guest's was played. What is not moved stays with the guest.
+     */
+    public async claimSessions(guestId: string, userId: string): Promise<void> {
+        // Not one transaction: the delete only drops games without a guess, so stopping halfway loses nothing.
+        await databaseService.query(
+            `DELETE FROM game_sessions a USING game_sessions g
+             WHERE a.user_id = $2 AND g.user_id = $1
+               AND a.game_id = g.game_id AND a.language = g.language AND a.date_key = g.date_key
+               AND a.status = 'playing' AND COALESCE(jsonb_array_length(a.state->'guesses'), 0) = 0
+               AND (g.status <> 'playing' OR jsonb_array_length(g.state->'guesses') > 0)`,
+            [guestId, userId],
+        );
+        await databaseService.query(
+            `UPDATE game_sessions g SET user_id = $2
+             WHERE g.user_id = $1 AND NOT EXISTS (
+                 SELECT 1 FROM game_sessions a
+                 WHERE a.user_id = $2 AND a.game_id = g.game_id AND a.language = g.language AND a.date_key = g.date_key
+             )`,
+            [guestId, userId],
+        );
+    }
+
+    /**
      * Scheduled words before `todayKey`, newest first, with the player's game of each day: a finished game
      * first, the daily one before the replay. Answer and guesses only come with a finished game.
      */
