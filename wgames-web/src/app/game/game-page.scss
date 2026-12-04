@@ -196,34 +196,6 @@ wg-keyboard {
   }
 }
 
-.next {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  inline-size: 100%;
-  padding: var(--space-4) var(--space-5);
-  border: 2px solid var(--color-border);
-  border-radius: 16px;
-  box-sizing: border-box;
-  color: var(--color-text);
-  text-align: start;
-  text-decoration: none;
-
-  > span:first-child {
-    display: grid;
-    flex: 1;
-    gap: 2px;
-  }
-
-  .go {
-    font-weight: 700;
-  }
-
-  &:hover {
-    border-color: var(--color-border-strong);
-  }
-}
-
 @keyframes rise {
   from {
     transform: translateY(40%);

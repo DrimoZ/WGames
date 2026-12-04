@@ -11,7 +11,7 @@ import type { LeaderboardDto, LeaderboardEntryDto } from '@wgames/shared';
   imports: [RouterLink],
   template: `
     @if (heading()) {
-      <h3 i18n="@@ranking.title">Today's ranking</h3>
+      <h3 i18n="@@ranking.title">Today's Lexiq ranking</h3>
     }
 
     @if (rows().length) {

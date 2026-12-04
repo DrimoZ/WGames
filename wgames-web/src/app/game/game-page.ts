@@ -23,6 +23,7 @@ import { GameApi } from './game-api';
 import { DailyRanking } from './daily-ranking';
 import { GameStats } from './game-stats';
 import { HowToPlay } from './how-to-play';
+import { NextGame } from './next-game';
 import { NextWordCountdown } from './next-word-countdown';
 import { newBadge } from './streak-badges';
 import { SKIN_NAMES } from './skins';
@@ -53,6 +54,7 @@ const LAYOUTS: Record<Language, KeyboardLayout> = { fr: 'azerty', en: 'qwerty' }
     GameStats,
     HowToPlay,
     Keyboard,
+    NextGame,
     NextWordCountdown,
     Notice,
     RouterLink,
@@ -111,21 +113,9 @@ export class GamePage {
   protected readonly currentGuess = computed(() =>
     Math.min((this.session()?.attempts ?? 0) + 1, this.session()?.maxAttempts ?? 1),
   );
-  /** The other daily game left to play today, offered once this one is over. */
-  protected readonly next = computed(() => {
-    const game = this.today
-      .games()
-      ?.find(
-        (item) => item.slug !== this.slug() && (item.status === null || item.status === 'playing'),
-      );
-    return game
-      ? { slug: game.slug, name: game.wordLength === 5 ? 'Lexiq' : `Lexiq ${game.wordLength}` }
-      : null;
-  });
   protected readonly checklist = computed(() =>
-    (this.today.games() ?? []).map((game) => ({
-      slug: game.slug,
-      name: game.wordLength === 5 ? 'Lexiq' : `Lexiq ${game.wordLength}`,
+    this.today.challenges().map((game) => ({
+      ...game,
       status: game.slug === this.slug() && this.playing() ? 'playing' : game.status,
     })),
   );

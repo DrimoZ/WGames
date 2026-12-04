@@ -17,6 +17,7 @@ import { ApiError } from '../core/api';
 import { APP_LANGUAGE } from '../core/language';
 import { GameApi } from '../game/game-api';
 import { GameStats } from '../game/game-stats';
+import { NextGame } from '../game/next-game';
 import { keepsOwnEnter, keyFromEvent, messageFor } from '../game/game-view';
 import { Sound } from '../game/sound';
 import { Today } from '../game/today';
@@ -31,7 +32,7 @@ const MAX_LENGTH = 20;
 /** The grid of seven letters of the day: type or tap words, each one with the center letter. */
 @Component({
   selector: 'wg-alveo-page',
-  imports: [Button, GameStats, Notice, RouterLink],
+  imports: [Button, GameStats, NextGame, Notice, RouterLink],
   templateUrl: './alveo-page.html',
   styleUrl: './alveo-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

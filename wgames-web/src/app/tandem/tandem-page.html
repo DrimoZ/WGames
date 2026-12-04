@@ -63,6 +63,7 @@
       @if (shared(); as message) {
         <wg-notice>{{ message }}</wg-notice>
       }
+      <wg-next-game current="tandem-daily" />
       @if (stats(); as playerStats) {
         <wg-game-stats [stats]="playerStats" [solved]="true" />
       }

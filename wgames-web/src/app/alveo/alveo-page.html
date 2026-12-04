@@ -153,6 +153,9 @@
           <wg-notice>{{ message }}</wg-notice>
         }
       }
+      @if (reached()) {
+        <wg-next-game current="alveo-daily" />
+      }
       @if (stats(); as playerStats) {
         <wg-game-stats [stats]="playerStats" [goals]="true" />
       }
