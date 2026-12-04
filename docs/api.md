@@ -779,9 +779,9 @@ One grid a day, the same in every language: `language` is accepted and ignored. 
 
 `GET /api/v1/games/today` also returns `alveo`, or `null` without a grid today: `{ puzzleNumber, status, points, goal, words }`, where `words` counts the words found and `goal` is `null` until the game is started.
 
-The same session routes serve Alveo, with an `AlveoSessionDto`: the seven `letters` (center first), the `words` found with their points, `points`, the `goal`, and the number and points of the common words. The words of the grid are never sent.
+The same session routes serve Alveo, with an `AlveoSessionDto`: the seven `letters` (center first), the `words` found with their points, `points`, the `goal`, and the number and points of the common words. The words of the grid are only sent once its day is over, in `answers`.
 
-One grid a day per language, started with `POST /api/v1/games/alveo-daily/sessions` (`date` can be yesterday, to catch it up). `POST /api/v1/sessions/:id/guesses` proposes a word. A word of 4 letters scores 1 point, a longer one a point per letter, plus 7 with all seven letters. The session turns `won` once `points` reaches `goal`, and still takes words until the next day is over.
+One grid a day per language, started with `POST /api/v1/games/alveo-daily/sessions` (`date` can be yesterday, to see its words). `POST /api/v1/sessions/:id/guesses` proposes a word. A word of 4 letters scores 1 point, a longer one a point per letter, plus 7 with all seven letters. The session turns `won` once `points` reaches `goal`, and still takes words until its day ends. A grid of a past day takes none (`SESSION_FINISHED`).
 
 | Code | Error | Case |
 |---|---|---|

@@ -18,13 +18,17 @@ describe("alveo words", () => {
         assert.equal(pointsOf("RATE", "AINORTE"), 1);
         assert.equal(pointsOf("TRAIN", "AINORTE"), 5);
         assert.equal(pointsOf("ORIENTA", "AINORTE"), 14);
-        assert.equal(goalOf(["RATE", "TRAIN", "ORIENTA"], "AINORTE"), 6);
+        assert.equal(goalOf(["RATE", "TRAIN", "ORIENTA"], "AINORTE"), 5);
     });
 });
 
 describe("alveo grids", () => {
-    // 20 words with an A made of the letters ABCDEFG, the first one using all seven.
-    const words = ["ABCDEFG", ...Array.from({ length: 19 }, (_, i) => `AA${"BCDEFG"[i % 6]}${"A".repeat(1 + Math.floor(i / 6))}`)];
+    // 20 words with an A made of the letters ABCDEFG, the first one using all seven: goal of 25.
+    const words = ["ABCDEFGAAAAA", ...Array.from({ length: 19 }, (_, i) => `AA${"BCDEFG"[i % 6]}${"A".repeat(1 + Math.floor(i / 6))}`)];
+
+    it("are left out when their goal is too small", () => {
+        assert.deepEqual(findGrids(["ABCDEFG", ...words.slice(1)]), []);
+    });
 
     it("need a word with seven letters and enough words around the center", () => {
         assert.deepEqual(findGrids(words), ["ABCDEFG"]);

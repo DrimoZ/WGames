@@ -44,7 +44,7 @@ export class AlveoPage {
   private readonly language = inject(APP_LANGUAGE);
   private readonly rules = viewChild.required<ElementRef<HTMLDialogElement>>('rules');
 
-  /** From the query string: yesterday, to catch its grid up. */
+  /** From the query string: yesterday, to see its words. */
   readonly date = input<string>();
 
   protected readonly session = signal<AlveoSessionDto | null>(null);
@@ -84,6 +84,17 @@ export class AlveoPage {
       .map((entry) => ({ ...entry, pangram: isPangram(entry.word) })),
   );
 
+  /** The words of a closed grid, found or not. */
+  protected readonly answers = computed(() => {
+    const session = this.session();
+    const found = new Set(session?.words.map(({ word }) => word));
+    return (session?.answers ?? []).map((word) => ({ word, found: found.has(word) }));
+  });
+  protected readonly yesterday = computed(() => {
+    const today = this.session()?.dateKey;
+    return today ? new Date(Date.parse(today) - 86_400_000).toISOString().slice(0, 10) : '';
+  });
+
   /** The streak and totals, once the goal of this grid is reached. */
   protected readonly stats = signal<GameStatsDto | null>(null);
 
@@ -97,14 +108,23 @@ export class AlveoPage {
           .catch(() => undefined);
       });
     });
+    // Going from today's grid to yesterday's keeps this component: reload on the date.
+    effect(() => {
+      this.date();
+      untracked(() => void this.load());
+    });
     afterNextRender(() => {
       if (!readSeen()) this.openRules();
-      void this.load();
     });
   }
 
   protected async load(): Promise<void> {
     this.loadError.set(null);
+    this.session.set(null);
+    this.stats.set(null);
+    this.notice.set(null);
+    this.shared.set(null);
+    this.typed.set('');
     try {
       const session = await this.api.start<AlveoSessionDto>(SLUG, this.language, this.date());
       this.session.set(session);
@@ -115,7 +135,8 @@ export class AlveoPage {
   }
 
   protected type(letter: string): void {
-    if (!this.session() || this.busy() || this.typed().length >= MAX_LENGTH) return;
+    const session = this.session();
+    if (!session || session.answers || this.busy() || this.typed().length >= MAX_LENGTH) return;
     this.notice.set(null);
     this.typed.update((typed) => typed + letter);
     this.sound.key();

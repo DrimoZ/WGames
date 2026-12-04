@@ -466,6 +466,10 @@
     "welcome.lexiq": "{$START_TAG_STRONG}Lexiq{$CLOSE_TAG_STRONG} : trouve le mot en six essais.",
     "welcome.alveo": "{$START_TAG_STRONG}Alveo{$CLOSE_TAG_STRONG} : forme des mots autour de la lettre centrale.",
     "welcome.tandem": "{$START_TAG_STRONG}Tandem{$CLOSE_TAG_STRONG} : remplis une grille par déduction.",
-    "home.streaks": "Séries : Lexiq {$INTERPOLATION} · Alveo {$INTERPOLATION_1} · Tandem {$INTERPOLATION_2}"
+    "home.streaks": "Séries : Lexiq {$INTERPOLATION} · Alveo {$INTERPOLATION_1} · Tandem {$INTERPOLATION_2}",
+    "alveo.closed": "Cette grille est fermée. Voici ses mots courants.",
+    "alveo.wasFound": "trouvé",
+    "alveo.today": "Jouer la grille du jour",
+    "alveo.yesterday": "Les mots de la veille"
   }
 }

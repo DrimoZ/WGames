@@ -9,6 +9,7 @@ import { normalizeWord } from "../src/features/game/lexiq/lexiq-engine";
  *
  * alveo-allowed.txt: every word accepted (Grammalecte, MPL 2.0; SCOWL).
  * alveo-common.txt: the ones that count towards the goal of a grid (Lexique 3.83, CC BY-SA 4.0; SCOWL).
+ * A French verb only counts in the infinitive: conjugated forms are accepted, not expected.
  * Only words some grid could hold are kept. Crude words are never common.
  */
 
@@ -59,9 +60,12 @@ function french(): void {
     const [header, ...rows] = lines(lexiquePath!).map(line => line.split("\t"));
     const ortho = header!.indexOf("ortho");
     const books = header!.indexOf("freqlivres");
+    const kind = header!.indexOf("cgram");
+    const lemma = header!.indexOf("lemme");
     const common = new Set<string>();
     for (const cells of rows) {
-        const word = Number(cells[books]) >= MIN_BOOK_FREQUENCY ? gameWord(cells[ortho]!) : null;
+        const conjugated = /^(VER|AUX)/.test(cells[kind] ?? "") && cells[ortho] !== cells[lemma];
+        const word = !conjugated && Number(cells[books]) >= MIN_BOOK_FREQUENCY ? gameWord(cells[ortho]!) : null;
         if (word) common.add(word);
     }
 

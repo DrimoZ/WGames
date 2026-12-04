@@ -386,6 +386,7 @@ describe("alveo", () => {
         assert.ok(session.goal > 0);
         assert.deepEqual(session.words, []);
         assert.ok(!JSON.stringify(session).includes(common[0]!));
+        assert.ok(!("answers" in session));
     });
 
     it("refuses what is not a new word of the grid", async () => {
@@ -438,11 +439,17 @@ describe("alveo", () => {
         assert.deepEqual(entry.marks, []);
     });
 
-    it("lets yesterday\x27s grid be caught up", async () => {
+    it("shows the words of yesterday's grid, which takes no more", async () => {
         const yesterday = new Date(Date.parse(parisToday() + "T12:00:00Z") - 86_400_000).toISOString().slice(0, 10);
+        await db.query(
+            "INSERT INTO daily_hives (date_key, language, letters, number) VALUES ($1, 'fr', $2, 0) ON CONFLICT DO NOTHING",
+            [yesterday, session.letters],
+        );
         const reply = await player.call("POST", "/games/alveo-daily/sessions", { language: "fr", date: yesterday });
         assert.equal(reply.status, 200);
         assert.equal(reply.body.data.dateKey, yesterday);
+        assert.ok(reply.body.data.answers.length >= 20);
+        assert.equal(errorCode(await player.guess(reply.body.data.id, reply.body.data.answers[0])), "SESSION_FINISHED");
     });
 });
 
