@@ -73,7 +73,7 @@ class GamesController {
         } catch (error) { next(error); }
     };
 
-    /** The signed in player's last finished games, `?limit=` up to 50. */
+    /** The player's last finished games, `?limit=` up to 50. */
     public getHistory = async (req: HttpRequest, res: HttpResponse, next: HttpNext): Promise<void> => {
         try {
             const limit = Math.min(Math.max(Number(req.query["limit"]) || HISTORY_SIZE, 1), 50);
@@ -94,7 +94,7 @@ class GamesController {
         } catch (error) { next(error); }
     };
 
-    /** The signed in player's daily games of a month, `?month=YYYY-MM` (this month in Paris by default). */
+    /** The player's daily games of a month, `?month=YYYY-MM` (this month in Paris by default). */
     public getCalendar = async (req: HttpRequest, res: HttpResponse, next: HttpNext): Promise<void> => {
         try {
             const language = requireLanguage(req.query["language"]);

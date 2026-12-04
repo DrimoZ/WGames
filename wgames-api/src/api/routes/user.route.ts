@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { UserRoleEnum } from "@wgames/shared";
 import { requireAuth, requireRole } from "../middleware/auth.middleware";
+import { resolvePlayer } from "../middleware/resolve-player.middleware";
 import { usersController } from "../../features/user/user.controller";
 import { gamesController } from "../../features/game/games.controller";
 
@@ -10,8 +11,9 @@ usersRouter.get(    "/me",          requireAuth(), usersController.getMe);
 usersRouter.patch(  "/me",          requireAuth(), usersController.updateMe);
 usersRouter.patch(  "/me/password", requireAuth(), usersController.changeMyPassword);
 usersRouter.delete( "/me",          requireAuth(), usersController.deleteMe);
-usersRouter.get(    "/me/games",    requireAuth(), gamesController.getHistory);
-usersRouter.get(    "/me/calendar", requireAuth(), gamesController.getCalendar);
+// A guest reads their own games too, through the guest cookie.
+usersRouter.get(    "/me/games",    resolvePlayer(), gamesController.getHistory);
+usersRouter.get(    "/me/calendar", resolvePlayer(), gamesController.getCalendar);
 usersRouter.get(    "/me/export",   requireAuth(), usersController.exportMe);
 usersRouter.post(   "/me/email/verification", requireAuth(), usersController.sendVerification);
 

@@ -718,11 +718,12 @@ describe("history", () => {
         assert.equal((await player.call("GET", "/users/me/games?limit=1")).body.data.length, 1);
     });
 
-    it("is for accounts only", async () => {
+    it("is open to a guest for their own games, not to a visitor without any", async () => {
         const guest = new Player();
         await guest.start("lexiq-free-5");
-        assert.equal((await guest.call("GET", "/users/me/games")).status, 401);
-        assert.equal((await guest.call("GET", "/users/me/calendar?language=fr")).status, 401);
+        assert.deepEqual((await guest.call("GET", "/users/me/games")).body.data, []);
+        assert.equal((await guest.call("GET", "/users/me/calendar?language=fr")).status, 200);
+        assert.equal((await new Player().call("GET", "/users/me/games")).status, 401);
     });
 
     it("puts the words of the day in the month's calendar", async () => {

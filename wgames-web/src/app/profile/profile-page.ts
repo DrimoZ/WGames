@@ -169,8 +169,9 @@ export class ProfilePage {
   });
 
   constructor() {
+    // A guest reads their games as well: stats, calendar and history.
     effect(() => {
-      if (!this.auth.user()) return;
+      this.auth.user();
       const slug = this.slug();
       const language = this.language();
       untracked(() => {
@@ -183,7 +184,7 @@ export class ProfilePage {
     });
 
     effect(() => {
-      if (!this.auth.user()) return;
+      this.auth.user();
       const month = this.month();
       untracked(() => {
         this.api
@@ -198,7 +199,7 @@ export class ProfilePage {
     // Once per account: renaming it must not fetch everything again.
     const signedIn = computed(() => this.auth.user() !== null);
     effect(() => {
-      if (!signedIn()) return;
+      signedIn();
       untracked(() => {
         Promise.all(
           ['lexiq-daily-5', 'lexiq-daily-7', 'alveo-daily', 'tandem-daily'].map((slug) =>
