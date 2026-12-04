@@ -3,6 +3,7 @@ import { ApiError } from '../core/api';
 import {
   buildRows,
   formatCountdown,
+  keepsOwnEnter,
   keyFromEvent,
   messageFor,
   secondsUntilParisMidnight,
@@ -77,6 +78,23 @@ describe('buildRows', () => {
     );
     expect(rows[2]![0]).toEqual({ letter: 'G', state: 'absent' });
     expect(rows[0]![0]!.state).toBe('empty');
+  });
+});
+
+describe('keepsOwnEnter', () => {
+  const element = (html: string) => {
+    const host = document.createElement('div');
+    host.innerHTML = html;
+    return host.firstElementChild;
+  };
+
+  it('leaves Enter to buttons and links, but to the word when a dialog opener kept the focus', () => {
+    const opener = element('<button aria-haspopup="dialog">?</button>');
+    expect(keepsOwnEnter(element('<a href="/">x</a>'), true)).toBe(true);
+    expect(keepsOwnEnter(element('<button>Erase</button>'), true)).toBe(true);
+    expect(keepsOwnEnter(opener, false)).toBe(true);
+    expect(keepsOwnEnter(opener, true)).toBe(false);
+    expect(keepsOwnEnter(element('<div></div>'), true)).toBe(false);
   });
 });
 

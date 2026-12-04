@@ -21,7 +21,7 @@ import { Sound } from '../game/sound';
 import { Today } from '../game/today';
 import { Button } from '../ui/button/button';
 import { Notice } from '../ui/notice/notice';
-import { formatDuration, nextMark, restoreGrid, tandemShareText } from './tandem-view';
+import { formatDuration, nextMark, restoreGrid, STARTED_KEY, tandemShareText } from './tandem-view';
 
 const SLUG = 'tandem-daily';
 const SEEN_KEY = 'wgames.tandemRulesSeen';
@@ -50,7 +50,8 @@ export class TandemPage {
   protected readonly error = signal<string | null>(null);
   protected readonly shared = signal<string | null>(null);
   protected readonly stats = signal<GameStatsDto | null>(null);
-  private readonly now = signal(Date.now());
+  /** Seconds spent on the grid: rules read and time away do not count. */
+  private readonly elapsed = signal(0);
 
   protected readonly solved = computed(() => this.session()?.status === 'won');
   private readonly mistakes = computed(() => tandemMistakes(this.grid()));
@@ -66,13 +67,11 @@ export class TandemPage {
   });
   protected readonly time = computed(() => {
     const session = this.session();
-    if (!session) return '';
-    const seconds = session.score ?? Math.max(0, Math.floor((this.now() - Date.parse(session.startedAt)) / 1000));
-    return formatDuration(seconds);
+    return session ? formatDuration(session.score ?? this.elapsed()) : '';
   });
 
   constructor() {
-    const timer = setInterval(() => this.now.set(Date.now()), 1000);
+    const timer = setInterval(() => this.tick(), 1000);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
     afterNextRender(() => {
       if (!read(SEEN_KEY)) this.openRules();
@@ -125,18 +124,26 @@ export class TandemPage {
     }
   }
 
+  private tick(): void {
+    const session = this.session();
+    if (session?.status !== 'playing' || document.hidden || document.querySelector('dialog[open]')) return;
+    this.elapsed.update((seconds) => seconds + 1);
+    write(GRID_KEY + session.id + '.seconds', String(this.elapsed()));
+  }
+
   private change(grid: string): void {
     this.grid.set(grid);
     this.error.set(null);
     const session = this.session()!;
     write(GRID_KEY + session.id, grid);
+    write(STARTED_KEY, session.dateKey!);
     // Full and without a broken rule: that is the one answer.
     if (!grid.includes('.') && !this.broken()) void this.submit(session, grid);
   }
 
   private async submit(session: TandemSessionDto, grid: string): Promise<void> {
     try {
-      this.show(await this.api.guess<TandemSessionDto>(session.id, grid));
+      this.show(await this.api.guess<TandemSessionDto>(session.id, grid, Math.max(1, this.elapsed())));
       this.sound.win(0);
       this.today.refresh();
     } catch (error) {
@@ -146,6 +153,7 @@ export class TandemPage {
 
   private show(session: TandemSessionDto): void {
     this.session.set(session);
+    this.elapsed.set(Number(read(GRID_KEY + session.id + '.seconds')) || 0);
     this.grid.set(session.solution ?? restoreGrid(read(GRID_KEY + session.id), session.givens));
     if (session.status !== 'won') return;
     this.api

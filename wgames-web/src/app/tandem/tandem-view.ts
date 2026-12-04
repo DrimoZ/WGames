@@ -1,5 +1,8 @@
 import type { TandemSessionDto } from '@wgames/shared';
 
+/** The day whose grid the player has put a mark on, for the home page's button. */
+export const STARTED_KEY = 'wgames.tandem.started';
+
 /** What a tap does to a free cell: empty, then the square, then the ring, then empty again. */
 export const nextMark = (mark: string) => (mark === '.' ? '0' : mark === '0' ? '1' : '.');
 

@@ -771,7 +771,7 @@ Gives up. **Response** `200`, the final `LexiqSessionDto` with the answer. `400 
 
 The same session routes, with a `TandemSessionDto`: `puzzleNumber`, `givens` and `solution` (`null` until solved). A grid is 36 characters, row after row: `0` and `1` for the two marks, `.` for an empty cell. Never three alike in a row, three of each on every row and column.
 
-One grid a day, the same in every language: `language` is accepted and ignored. The player works on their own copy and sends only the finished grid to `POST /api/v1/sessions/:id/guesses` (`400 WRONG_GRID` otherwise). The session turns `won`, and `score` is the seconds since it was started. `GET /api/v1/games/today` returns `tandem`: `{ puzzleNumber, status, seconds }`.
+One grid a day, the same in every language: `language` is accepted and ignored. The player works on their own copy and sends only the finished grid to `POST /api/v1/sessions/:id/guesses` (`400 WRONG_GRID` otherwise). The session turns `won`, and `score` is the seconds spent: the `seconds` sent with the grid (time on it, counted by the browser), never more than the time since the session was started. `GET /api/v1/games/today` returns `tandem`: `{ puzzleNumber, status, seconds }`.
 
 ---
 

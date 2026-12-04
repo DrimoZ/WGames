@@ -67,6 +67,15 @@ export function shareUrl(
   return `${environment.shareBaseUrl || location.origin}/s/${slug}/${code}`;
 }
 
+/**
+ * Whether Enter belongs to the focused control rather than to the word being typed. A dialog opener gets
+ * the focus back when its dialog closes: with letters typed, Enter means the word.
+ */
+export function keepsOwnEnter(target: EventTarget | null, typing: boolean): boolean {
+  const control = target instanceof Element ? target.closest('button, a[href]') : null;
+  return control !== null && !(typing && control.getAttribute('aria-haspopup') === 'dialog');
+}
+
 /** Reads a physical key: accented letters count as their base letter, like on the server. */
 export function keyFromEvent(event: Pick<KeyboardEvent, 'key'>): KeyboardKey | null {
   if (event.key === 'Enter') return 'enter';
