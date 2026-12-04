@@ -34,7 +34,8 @@ export abstract class BaseGameService<TDto extends GameSessionDto = GameSessionD
         if (existing) return this._buildSessionDto(existing, game);
 
         // A word already replayed in the archive would be a free catch-up.
-        const catchUp = game.config["mode"] === "daily" && dateKey !== parisDateKey();
+        // Only the word games share a day between the daily game and the archive.
+        const catchUp = game.config["mode"] === "daily" && dateKey !== parisDateKey() && game.config["wordLength"] !== undefined;
         if (catchUp && await gameRepository.hasPlayedDay(userId, language, Number(game.config["wordLength"]), dateKey!)) {
             throw AppError.badRequest("This day was already played.", "DAY_ALREADY_PLAYED");
         }
@@ -54,8 +55,12 @@ export abstract class BaseGameService<TDto extends GameSessionDto = GameSessionD
 
     public async submitAction(session: GameSessionRow, game: GameRow, userId: string, action: unknown): Promise<TDto> {
         this._assertSessionOwner(session, userId);
-        this._assertPlaying(session);
+        if (!this._acceptsMoves(session)) throw AppError.badRequest("This session is already finished.", "SESSION_FINISHED");
         return this._buildSessionDto(await this._executeAction(session, game, action), game);
+    }
+
+    protected _acceptsMoves(session: GameSessionRow): boolean {
+        return session.status === "playing";
     }
 
     public async abandonSession(session: GameSessionRow, game: GameRow, userId: string): Promise<TDto> {

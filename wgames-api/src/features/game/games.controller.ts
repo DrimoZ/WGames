@@ -6,6 +6,7 @@ import { gameRepository } from "./game.repository";
 import type { GameRow, GameSessionRow } from "./game-row.type";
 import type { BaseGameService } from "./base-game-service";
 import { lexiqService } from "./lexiq/lexiq.service";
+import { alveoService } from "./alveo/alveo.service";
 import { AppError, AuthError, isLanguage, LANGUAGES, LEADERBOARD_PERIODS } from "@wgames/shared";
 import type { ArchiveEntryDto, CalendarDayDto, TodayDto, TodayGameDto, LetterResult, GameDto, GameEngine, GameHistoryEntryDto, Language, LeaderboardDto, LeaderboardPeriod } from "@wgames/shared";
 import { computeStats, rankStreaks, type FinishedSession } from "./game-stats.function";
@@ -14,6 +15,7 @@ import { dailyWordRepository } from "./lexiq/daily-word.repository";
 
 const SERVICES: Record<GameEngine, BaseGameService> = {
     lexiq: lexiqService,
+    alveo: alveoService,
 };
 
 const LEADERBOARD_SIZE = 10;
@@ -110,7 +112,9 @@ class GamesController {
             const language = requireLanguage(req.query["language"]);
             const userId = (req as Partial<AuthenticatedRequest>).user?.sub ?? null;
             const dateKey = parisDateKey();
-            const dailies = (await gameRepository.findAll()).filter((game) => game.status === "active" && game.config["mode"] === "daily");
+            // Word games only: the home page has no card for the other engines yet.
+            const dailies = (await gameRepository.findAll())
+                .filter((game) => game.engine === "lexiq" && game.status === "active" && game.config["mode"] === "daily");
 
             const games = await Promise.all(dailies.map(async (game): Promise<TodayGameDto> => {
                 const wordLength = Number(game.config["wordLength"]);
@@ -174,7 +178,8 @@ class GamesController {
             if (!LEADERBOARD_PERIODS.includes(period as LeaderboardPeriod)) {
                 throw AppError.badRequest(`The period must be one of: ${LEADERBOARD_PERIODS.join(", ")}.`, "INVALID_PERIOD");
             }
-            if (game.config["mode"] !== "daily") {
+            // The ranking counts guesses, which only mean something in the word games.
+            if (game.engine !== "lexiq" || game.config["mode"] !== "daily") {
                 throw AppError.badRequest("Only daily games have a ranking.", "NOT_A_DAILY_GAME");
             }
 

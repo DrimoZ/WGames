@@ -21,6 +21,25 @@ class HiveRepository {
         return result.rows[0] ?? null;
     }
 
+    /** Whether a word is in the Alveo dictionary. @param word uppercase without accents. */
+    public async isWord(language: Language, word: string): Promise<boolean> {
+        const result = await databaseService.query(
+            `SELECT 1 FROM words WHERE word = $1 AND game_type = 'alveo' AND language = $2`,
+            [word, language],
+        );
+        return (result.rowCount ?? 0) > 0;
+    }
+
+    /** The common words of a grid. @param letters the center one first. */
+    public async findCommonWords(language: Language, letters: string): Promise<string[]> {
+        const result = await databaseService.query<{ word: string }>(
+            `SELECT word FROM words
+             WHERE game_type = 'alveo' AND language = $1 AND is_playable AND strpos(word, $2) > 0 AND word ~ $3`,
+            [language, letters[0], `^[${letters}]+$`],
+        );
+        return result.rows.map(row => row.word);
+    }
+
     /**
      * Schedules a grid for every day up to `today + daysAhead`, never twice the same seven letters.
      * Days already scheduled are kept, so it is safe to run again or from two instances.
