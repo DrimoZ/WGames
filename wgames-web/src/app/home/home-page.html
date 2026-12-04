@@ -84,6 +84,9 @@
         <div class="body">
           <h2>Alveo</h2>
           <p class="muted" i18n="@@home.alveoNumber">Grid of the day #{{ alveo.puzzleNumber }}, seven letters</p>
+          @if (today.alveoStreak()) {
+            <p class="muted" i18n="@@home.alveoStreak">Alveo streak: {{ today.alveoStreak() }}</p>
+          }
           <p class="state">
             @if (alveo.status === 'won') {
               <span class="swipe" i18n="@@home.alveoDone">{{ alveo.points }} points, goal reached</span>

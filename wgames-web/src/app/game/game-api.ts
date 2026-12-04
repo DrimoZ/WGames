@@ -57,7 +57,11 @@ export class GameApi {
     );
   }
 
-  leaderboard(slug: string, language: Language, period: LeaderboardPeriod = 'day'): Promise<LeaderboardDto> {
+  leaderboard(
+    slug: string,
+    language: Language,
+    period: LeaderboardPeriod = 'day',
+  ): Promise<LeaderboardDto> {
     return send(
       this.http.get<ReturnDto<LeaderboardDto>>(apiUrl(`/games/${slug}/leaderboard`), {
         params: { language, period },
@@ -89,7 +93,9 @@ export class GameApi {
   /** The signed in player's words of the day in a month (YYYY-MM). */
   calendar(language: Language, month: string): Promise<CalendarDayDto[]> {
     return send(
-      this.http.get<ReturnDto<CalendarDayDto[]>>(apiUrl('/users/me/calendar'), { params: { language, month } }),
+      this.http.get<ReturnDto<CalendarDayDto[]>>(apiUrl('/users/me/calendar'), {
+        params: { language, month },
+      }),
     );
   }
 

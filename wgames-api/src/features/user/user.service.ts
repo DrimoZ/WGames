@@ -228,9 +228,9 @@ class UsersService {
 
 export const usersService = new UsersService();
 
-/** The best streak of any word of the day, in any language: what earns the skins. */
+/** The best streak of any daily game, in any language: what earns the skins. */
 async function bestDailyStreak(userId: string): Promise<number> {
-    const dailies = (await gameRepository.findAll()).filter((game) => game.engine === "lexiq" && game.config["mode"] === "daily");
+    const dailies = (await gameRepository.findAll()).filter((game) => game.config["mode"] === "daily");
     let best = 0;
     for (const game of dailies) {
         for (const language of LANGUAGES) {

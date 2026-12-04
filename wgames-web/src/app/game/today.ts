@@ -11,6 +11,8 @@ export class Today {
 
   readonly games = signal<TodayGameDto[] | null>(null);
   readonly alveo = signal<TodayAlveoDto | null>(null);
+  /** Days in a row with the Alveo goal reached: its own streak. */
+  readonly alveoStreak = signal(0);
   /** Today in Paris, as YYYY-MM-DD, from the API. */
   readonly dateKey = signal<string | null>(null);
   /** Stats of the 5-letter word of the day, the streak everyone talks about. */
@@ -30,6 +32,10 @@ export class Today {
         this.alveo.set(today.alveo);
         this.dateKey.set(today.dateKey);
       })
+      .catch(() => undefined);
+    this.api
+      .stats('alveo-daily', this.language)
+      .then((stats) => this.alveoStreak.set(stats.currentStreak))
       .catch(() => undefined);
     this.api
       .stats('lexiq-daily-5', this.language)

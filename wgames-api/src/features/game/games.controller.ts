@@ -83,6 +83,7 @@ class GamesController {
                 puzzleNumber: row.puzzle_number,
                 answer: row.answer,
                 marks: (row.guesses ?? []).map((guess) => guess.result),
+                words: row.words,
                 endedAt: row.ended_at.toISOString(),
             }));
             res.status(200).json(apiResponseBuilder.success(entries, getRequestId(req)));

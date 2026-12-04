@@ -50,8 +50,9 @@ export type HistoryRow = {
     status: Exclude<GameSessionStatus, "playing">;
     score: number | null;
     puzzle_number: number | null;
-    answer: string;
+    answer: string | null;
     guesses: { result: LetterResult[] }[] | null;
+    words: number | null;
     ended_at: Date;
 };
 

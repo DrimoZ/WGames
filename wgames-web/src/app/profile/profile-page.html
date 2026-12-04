@@ -120,7 +120,7 @@
 
           @if (stats(); as playerStats) {
             @if (playerStats.played) {
-              <wg-game-stats [stats]="playerStats" />
+              <wg-game-stats [stats]="playerStats" [goals]="slug() === 'alveo-daily'" />
             } @else {
               <p class="muted" i18n="@@profile.noStats">No finished game here yet.</p>
             }
@@ -136,7 +136,7 @@
               <ol class="history">
                 @for (game of games; track game.sessionId) {
                   <li>
-                    <span class="mini" aria-hidden="true" [style.--cols]="game.answer.length">
+                    <span class="mini" aria-hidden="true" [style.--cols]="game.answer?.length ?? 1">
                       @for (row of game.marks; track $index) {
                         @for (mark of row; track $index) {
                           <i [class]="mark"></i>
@@ -157,16 +157,21 @@
                         }
                       </span>
                     </span>
-                    <span class="answer" [attr.lang]="game.language">{{ game.answer }}</span>
-                    @switch (game.status) {
-                      @case ('won') {
-                        <span class="result won" i18n="@@profile.won">Found in {{ game.score }}</span>
-                      }
-                      @case ('lost') {
-                        <span class="result" i18n="@@profile.lost">Not found</span>
-                      }
-                      @default {
-                        <span class="result" i18n="@@profile.abandoned">Gave up</span>
+                    @if (game.words !== null) {
+                      <span class="answer" i18n="@@profile.alveoWords">{{ game.words }} words</span>
+                      <span class="result won" i18n="@@profile.alveoPoints">{{ game.score }} points</span>
+                    } @else {
+                      <span class="answer" [attr.lang]="game.language">{{ game.answer }}</span>
+                      @switch (game.status) {
+                        @case ('won') {
+                          <span class="result won" i18n="@@profile.won">Found in {{ game.score }}</span>
+                        }
+                        @case ('lost') {
+                          <span class="result" i18n="@@profile.lost">Not found</span>
+                        }
+                        @default {
+                          <span class="result" i18n="@@profile.abandoned">Gave up</span>
+                        }
                       }
                     }
                   </li>

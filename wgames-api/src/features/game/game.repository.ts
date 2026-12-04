@@ -309,11 +309,12 @@ class GameRepository {
         const result = await databaseService.query<HistoryRow>(
             `SELECT s.id, g.slug, s.language, s.status, s.score, s.ended_at,
                     s.state->>'answer' AS answer,
-                    s.state->'guesses' AS guesses,
+                    CASE WHEN g.engine = 'lexiq' THEN s.state->'guesses' END AS guesses,
+                    CASE WHEN g.engine = 'alveo' THEN jsonb_array_length(s.state->'guesses') END AS words,
                     (s.state->>'puzzleNumber')::int AS puzzle_number
              FROM game_sessions s
              JOIN games g ON g.id = s.game_id
-             WHERE s.user_id = $1 AND s.status != 'playing' AND g.engine = 'lexiq'
+             WHERE s.user_id = $1 AND s.status != 'playing'
              ORDER BY s.ended_at DESC
              LIMIT $2`,
             [userId, limit],

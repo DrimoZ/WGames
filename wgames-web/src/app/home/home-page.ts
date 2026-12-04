@@ -25,17 +25,48 @@ function addDays(dateKey: string, days: number): string {
 
 /** Before the API answers: both daily games, not started. */
 const PLACEHOLDER: TodayGameDto[] = [
-  { slug: 'lexiq-daily-5', wordLength: 5, maxAttempts: 6, puzzleNumber: null, status: null, score: null, attempts: 0, marks: null },
-  { slug: 'lexiq-daily-7', wordLength: 7, maxAttempts: 9, puzzleNumber: null, status: null, score: null, attempts: 0, marks: null },
+  {
+    slug: 'lexiq-daily-5',
+    wordLength: 5,
+    maxAttempts: 6,
+    puzzleNumber: null,
+    status: null,
+    score: null,
+    attempts: 0,
+    marks: null,
+  },
+  {
+    slug: 'lexiq-daily-7',
+    wordLength: 7,
+    maxAttempts: 9,
+    puzzleNumber: null,
+    status: null,
+    score: null,
+    attempts: 0,
+    marks: null,
+  },
 ];
 
 const PRACTICE = [
-  { slug: 'lexiq-free-5', about: $localize`:@@home.free5About:As many words as you like.`, length: 5 },
-  { slug: 'lexiq-hardcore-5', about: $localize`:@@home.hard5About:Found letters must be used again, and only your last guess stays on the board.`, length: 5 },
+  {
+    slug: 'lexiq-free-5',
+    about: $localize`:@@home.free5About:As many words as you like.`,
+    length: 5,
+  },
+  {
+    slug: 'lexiq-hardcore-5',
+    about: $localize`:@@home.hard5About:Found letters must be used again, and only your last guess stays on the board.`,
+    length: 5,
+  },
   { slug: 'lexiq-free-7', about: $localize`:@@home.free7About:Longer words, no limit.`, length: 7 },
 ];
 
-type Card = TodayGameDto & { name: string; finished: boolean; marks: LetterResult[][]; blanks: number[] };
+type Card = TodayGameDto & {
+  name: string;
+  finished: boolean;
+  marks: LetterResult[][];
+  blanks: number[];
+};
 
 /** The day at a glance: what is left to play, the streak, and the rest of the games. */
 @Component({
@@ -57,7 +88,11 @@ export class HomePage {
     tiles: Array.from({ length: game.length }, (_, i) => i),
   }));
   protected readonly date = capitalize(
-    new Intl.DateTimeFormat(this.language, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()),
+    new Intl.DateTimeFormat(this.language, {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+    }).format(new Date()),
   );
 
   /** What is left to play comes first. */
@@ -81,7 +116,9 @@ export class HomePage {
     () => !this.welcomed() && this.today.streak()?.played === 0 && this.today.done() === 0,
   );
   protected readonly best = computed(() => this.today.streak()?.bestStreak ?? 0);
-  protected readonly nextBadge = computed(() => STREAK_BADGES.find((days) => days > this.streak()) ?? null);
+  protected readonly nextBadge = computed(
+    () => STREAK_BADGES.find((days) => days > this.streak()) ?? null,
+  );
 
   /**
    * The last seven days. The streak runs back from today (or yesterday) through won days
@@ -99,7 +136,12 @@ export class HomePage {
         const isFrozen = frozen.has(dateKey);
         const won = !isFrozen && wins > 0 && (back > 0 || five?.status === 'won');
         if (won) wins--;
-        return { label: label.format(new Date(Date.now() - back * DAY_MS)), won, frozen: isFrozen, today: back === 0 };
+        return {
+          label: label.format(new Date(Date.now() - back * DAY_MS)),
+          won,
+          frozen: isFrozen,
+          today: back === 0,
+        };
       })
       .reverse();
   });
@@ -124,7 +166,11 @@ export class HomePage {
     const weekAgo = new Date(Date.now() - 7 * DAY_MS).toISOString().slice(0, 10);
     this.api
       .archive('lexiq-archive-5', this.language)
-      .then((entries) => this.missed.set(entries.filter((entry) => entry.status === null && entry.dateKey >= weekAgo)))
+      .then((entries) =>
+        this.missed.set(
+          entries.filter((entry) => entry.status === null && entry.dateKey >= weekAgo),
+        ),
+      )
       .catch(() => undefined);
     this.api
       .leaderboard('lexiq-daily-5', this.language)

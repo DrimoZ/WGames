@@ -422,6 +422,22 @@ describe("alveo", () => {
         assert.equal(errorCode(await player.call("GET", "/games/alveo-daily/leaderboard?language=fr")), "NOT_A_DAILY_GAME");
     });
 
+    it("counts the reached day in its own streak and in the history once signed up", async () => {
+        const stats = (await player.call("GET", "/games/alveo-daily/stats?language=fr")).body.data;
+        assert.equal(stats.won, 1);
+        assert.equal(stats.currentStreak, 1);
+
+        const registered = await player.call("POST", "/auth/register", {
+            email: uniqueEmail("alveo"), password: "Correct-Horse-9", displayName: uniqueName("Alveo"),
+        });
+        player.token = registered.body.data.accessToken;
+        const history = (await player.call("GET", "/users/me/games")).body.data;
+        const entry = history.find((game: { slug: string }) => game.slug === "alveo-daily");
+        assert.ok(entry.words > 0 && entry.score > 0);
+        assert.equal(entry.answer, null);
+        assert.deepEqual(entry.marks, []);
+    });
+
     it("lets yesterday\x27s grid be caught up", async () => {
         const yesterday = new Date(Date.parse(parisToday() + "T12:00:00Z") - 86_400_000).toISOString().slice(0, 10);
         const reply = await player.call("POST", "/games/alveo-daily/sessions", { language: "fr", date: yesterday });
