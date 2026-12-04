@@ -49,27 +49,22 @@ export function resolvePlayer({ createGuest = false }: { createGuest?: boolean }
                 return;
             }
 
-            const guestToken = req.cookies?.[GUEST_COOKIE_NAME] as string | undefined;
-            if (guestToken) {
-                try {
-                    (req as AuthenticatedRequest).user = await verifyUserToken(guestToken);
-                    next();
-                    return;
-                } catch {
-                    loggerService.debug("[resolvePlayer] Invalid guest cookie ignored.", "Auth");
-                }
-            }
-
-            if (!createGuest) {
+            let guest: { accessToken: string; expiresIn: number };
+            const guestId = await readGuestCookie(req);
+            if (guestId) {
+                // Renewed on each visit: only a guest away for the whole lifetime loses their games.
+                guest = await authService.signGuestToken(guestId);
+            } else if (createGuest) {
+                const created = await authService.createGuestSession();
+                loggerService.debug(`[resolvePlayer] Guest created: ${created.user.id}`, "Auth");
+                guest = created;
+            } else {
                 next();
                 return;
             }
 
-            const { user, accessToken, expiresIn } = await authService.createGuestSession();
-            (req as AuthenticatedRequest).user = await tokenService.verifyAccessToken(accessToken);
-            setGuestCookie(res, accessToken, expiresIn);
-
-            loggerService.debug(`[resolvePlayer] Guest created: ${user.id}`, "Auth");
+            (req as AuthenticatedRequest).user = await tokenService.verifyAccessToken(guest.accessToken);
+            setGuestCookie(res, guest.accessToken, guest.expiresIn);
             next();
         } catch (error) {
             next(error);

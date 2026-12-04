@@ -157,7 +157,7 @@ class UserRepository {
 
     /**
      * Deletes guests who have not started a game for `days` days, with their sessions.
-     * Their cookie lasts 7 days, so nobody can reach these accounts any more.
+     * A visit without a game does not keep them: the privacy page promises this delay.
      * @returns the number of guests deleted.
      */
     public async deleteInactiveGuests(days: number): Promise<number> {

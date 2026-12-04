@@ -73,7 +73,7 @@ The refresh token is **rotated**: each call to `/refresh` invalidates the old to
 
 ### Guest sessions
 
-Anonymous players get a guest session: a `GUEST` user is created and its access token (a JWT valid for 7 days) is stored in an `HttpOnly` cookie named `gid`. There is no refresh token for guests. When a guest registers, the guest account is upgraded to a real account (same user, so their progress is kept) and the `gid` cookie is cleared.
+Anonymous players get a guest session: a `GUEST` user is created and its access token (a JWT valid for 7 days) is stored in an `HttpOnly` cookie named `gid`. There is no refresh token for guests: each game request made with the cookie renews it for 7 days, and the cookie only ever signs in a guest. When a guest registers, the guest account is upgraded to a real account (same user, so their progress is kept) and the `gid` cookie is cleared.
 
 ---
 

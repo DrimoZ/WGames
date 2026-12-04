@@ -43,12 +43,15 @@ class AuthService {
 
         const user = usersService.toUserDto(row);
 
+        return { user, ...(await this.signGuestToken(user.id)) };
+    }
+
+    public async signGuestToken(userId: string): Promise<{ accessToken: string; expiresIn: number }> {
         const accessToken = await tokenService.signAccessToken(
-            { sub: user.id, role: user.role },
+            { sub: userId, role: UserRoleEnum.GUEST },
             GUEST_ACCESS_TOKEN_TTL_SECONDS,
         );
-
-        return { user, accessToken, expiresIn: GUEST_ACCESS_TOKEN_TTL_SECONDS };
+        return { accessToken, expiresIn: GUEST_ACCESS_TOKEN_TTL_SECONDS };
     }
 
     /**
