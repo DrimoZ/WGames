@@ -9,6 +9,8 @@ import { emailTokenRepository, type EmailTokenPurpose } from "./email-token.repo
 
 const RESET_TTL_MS = 60 * 60_000;
 const VERIFY_TTL_MS = 24 * 60 * 60_000;
+const RESET_COOLDOWN_MS = 60_000;
+const MAX_TRACKED = 10_000;
 
 const MAILS: Record<Language, Record<EmailTokenPurpose, (link: string) => { subject: string; text: string }>> = {
     fr: {
@@ -38,10 +40,20 @@ const MAILS: Record<Language, Record<EmailTokenPurpose, (link: string) => { subj
  * time, and only a hash of it is stored. It travels in the URL fragment so it never reaches a server log.
  */
 class AccountEmailService {
+    // ponytail: kept in memory on this instance, like the sign-in lock.
+    private readonly lastReset = new Map<string, number>();
+
     /** Answers the same whether the account exists or not, and does not wait for the mail. */
     public async requestPasswordReset(email: string, language: Language): Promise<void> {
         const row = await userRepository.findByEmailWithPassword(email.trim().toLowerCase());
         if (!row || row.role === "GUEST") return;
+
+        // One link a minute per address, or anyone could fill the inbox of someone else from many IPs.
+        const now = Date.now();
+        if (now - (this.lastReset.get(row.id) ?? 0) < RESET_COOLDOWN_MS) return;
+        if (this.lastReset.size >= MAX_TRACKED) this.lastReset.clear();
+        this.lastReset.set(row.id, now);
+
         void this._send(row.id, row.email, "reset", language);
     }
 

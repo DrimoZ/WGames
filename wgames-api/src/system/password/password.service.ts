@@ -69,11 +69,24 @@ class PasswordService {
      * Runs a full verify against a fake hash so unknown accounts take as long as real ones.
      */
     public async dummyVerify(): Promise<false> {
-        await this.verifyPassword(
-            "dummy-password-timing-equalization",
-            "scrypt$16384$8$1$64$dummysaltdummysalt$dummyhashvaluefortimingprotection",
-        );
+        await this.verifyPassword("dummy-password-timing-equalization", this.dummyHash());
         return false;
+    }
+
+    /** A hash made with the configured cost, so checking it takes as long as checking a real one. */
+    public dummyHash(): string {
+        const { passwordHashKeylen, passwordScryptCost, passwordScryptBlockSize, passwordScryptParallelization } =
+            config.auth;
+
+        return [
+            HASH_PREFIX,
+            passwordScryptCost,
+            passwordScryptBlockSize,
+            passwordScryptParallelization,
+            passwordHashKeylen,
+            "dummysaltdummysalt",
+            Buffer.alloc(passwordHashKeylen).toString("base64url"),
+        ].join("$");
     }
 
     private _assertPasswordPolicy(password: string): void {
