@@ -73,7 +73,7 @@
     "consent.accept": " Accept ",
     "game.back": "Back to the home page",
     "rules.open": "How to play",
-    "alveo.scoreBeyond": " {$INTERPOLATION} of {$INTERPOLATION_1} points ",
+    "alveo.scoreBeyond": " {$INTERPOLATION} points, the common words are worth {$INTERPOLATION_1} ",
     "alveo.scoreToGoal": " {$INTERPOLATION} of {$INTERPOLATION_1} points to the goal ",
     "alveo.closed": "This grid is closed. Here are its common words.",
     "alveo.wasFound": "found",
