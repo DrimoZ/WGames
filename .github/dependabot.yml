@@ -15,12 +15,19 @@ updates:
     schedule:
       interval: weekly
 
+  # Odd Node versions are never long-term-support: the images stay on the even ones.
   - package-ecosystem: docker
     directory: /wgames-api
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: node
+        versions: ["25.x"]
 
   - package-ecosystem: docker
     directory: /wgames-web
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: node
+        versions: ["25.x"]
