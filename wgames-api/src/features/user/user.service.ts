@@ -117,6 +117,7 @@ class UsersService {
         currentPassword: string;
     }): Promise<void> {
         await this._assertCurrentPassword(params.userId, params.currentPassword);
+        await this._assertNotLastAdmin(params.userId);
 
         const deleted = await userRepository.delete(params.userId);
         if (!deleted) throw AppError.notFound("User not found.", "USER_NOT_FOUND");
@@ -133,6 +134,10 @@ class UsersService {
     }): Promise<UserDto> {
         if (params.role !== undefined && !isUserRole(params.role)) {
             throw AppError.badRequest("Invalid user role.", "INVALID_ROLE");
+        }
+
+        if (params.role !== undefined && params.role !== UserRoleEnum.ADMIN) {
+            await this._assertNotLastAdmin(params.id);
         }
 
         const update = {
@@ -153,6 +158,7 @@ class UsersService {
 
     public async updateUserRole(id: string, role: UserRoleEnum): Promise<UserDto> {
         if (!isUserRole(role)) throw AppError.badRequest("Invalid user role.", "INVALID_ROLE");
+        if (role !== UserRoleEnum.ADMIN) await this._assertNotLastAdmin(id);
 
         const row = await userRepository.updateRole(id, role);
         if (!row) throw AppError.notFound("User not found.", "USER_NOT_FOUND");
@@ -163,6 +169,7 @@ class UsersService {
     }
 
     public async deleteUser(id: string): Promise<void> {
+        await this._assertNotLastAdmin(id);
         const deleted = await userRepository.delete(id);
         if (!deleted) throw AppError.notFound("User not found.", "USER_NOT_FOUND");
 
@@ -176,6 +183,13 @@ class UsersService {
 
     public toUserDto(row: UserRow | PublicUserRow): UserDto {
         return this._toDto(row);
+    }
+
+    // Without an administrator nobody can reach the admin screens again, short of editing the database.
+    private async _assertNotLastAdmin(userId: string): Promise<void> {
+        if (await userRepository.isLastAdmin(userId)) {
+            throw AppError.conflict("The last administrator cannot be removed.", "LAST_ADMIN");
+        }
     }
 
     private async _assertCurrentPassword(userId: string, currentPassword?: string): Promise<void> {

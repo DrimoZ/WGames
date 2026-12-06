@@ -210,6 +210,16 @@ class UserRepository {
         await databaseService.query(`UPDATE users SET last_seen_at = NOW() WHERE id = $1`, [id]);
     }
 
+    /** True when this account is the only administrator left. */
+    public async isLastAdmin(id: string): Promise<boolean> {
+        const result = await databaseService.query<{ last: boolean }>(
+            `SELECT (SELECT role FROM users WHERE id = $1) = 'ADMIN'
+                AND (SELECT COUNT(*) FROM users WHERE role = 'ADMIN') = 1 AS last`,
+            [id],
+        );
+        return result.rows[0]?.last === true;
+    }
+
     public async updateRole(id: string, role: UserRoleEnum): Promise<PublicUserRow | null> {
         return this.update(id, { role });
     }
