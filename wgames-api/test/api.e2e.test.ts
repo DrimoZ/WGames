@@ -25,6 +25,7 @@ const randomIp = () => `10.${Math.floor(Math.random() * 256)}.${Math.floor(Math.
 class Player {
     private readonly cookies = new Map<string, string>();
     token: string | null = null;
+    userId = "";
 
     constructor(private readonly ip = randomIp()) {}
 
@@ -338,6 +339,42 @@ describe("word administration", () => {
         assert.equal(spawnSync(process.execPath, ["--import", "tsx", "scripts/import-words.ts"]).status, 0);
         const { rows } = await db.query("SELECT is_playable FROM words WHERE game_type = 'lexiq' AND language = 'en' AND word = $1", [day.word]);
         assert.equal(rows[0].is_playable, false);
+    });
+});
+
+describe("last administrator", () => {
+    const sole = new Player();
+    const other = new Player();
+    let others: string[] = [];
+
+    before(async () => {
+        for (const player of [sole, other]) {
+            const reply = await player.call("POST", "/auth/register", {
+                email: uniqueEmail("sole"), password: "Correct-Horse-9", displayName: uniqueName("Sole"),
+            });
+            player.token = reply.body.data.accessToken;
+            player.userId = reply.body.data.user.id;
+        }
+        // Admins made by the other tests step aside for the length of this one.
+        others = (await db.query("UPDATE users SET role = 'USER' WHERE role = 'ADMIN' RETURNING id")).rows.map((r) => r.id);
+        await db.query("UPDATE users SET role = 'ADMIN' WHERE id = $1", [sole.userId]);
+    });
+
+    after(async () => {
+        await db.query("UPDATE users SET role = 'ADMIN' WHERE id = ANY($1)", [others]);
+    });
+
+    it("cannot be demoted or deleted, by anyone", async () => {
+        assert.equal(errorCode(await sole.call("PATCH", `/users/${sole.userId}/role`, { role: "USER" })), "LAST_ADMIN");
+        assert.equal(errorCode(await sole.call("PATCH", `/users/${sole.userId}`, { role: "USER" })), "LAST_ADMIN");
+        assert.equal(errorCode(await sole.call("DELETE", `/users/${sole.userId}`)), "LAST_ADMIN");
+        assert.equal(errorCode(await sole.call("DELETE", "/users/me", { currentPassword: "Correct-Horse-9" })), "LAST_ADMIN");
+    });
+
+    it("can step down once another administrator exists", async () => {
+        await db.query("UPDATE users SET role = 'ADMIN' WHERE id = $1", [other.userId]);
+
+        assert.equal((await sole.call("PATCH", `/users/${sole.userId}/role`, { role: "USER" })).status, 200);
     });
 });
 
