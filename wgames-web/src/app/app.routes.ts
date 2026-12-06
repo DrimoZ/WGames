@@ -1,4 +1,6 @@
-import { Routes } from '@angular/router';
+import { Routes, UrlSegment } from '@angular/router';
+
+const LEXIQ_SLUG = /^lexiq-(daily|free|hardcore|archive)-[57]$/;
 
 export const routes: Routes = [
   {
@@ -19,6 +21,10 @@ export const routes: Routes = [
   },
   {
     path: 'play/:slug',
+    // Any other slug falls through to the not found page.
+    canMatch: [
+      (_route: unknown, segments: UrlSegment[]) => LEXIQ_SLUG.test(segments[1]?.path ?? ''),
+    ],
     title: 'Lexiq - WGames',
     loadComponent: () => import('./game/game-page').then((m) => m.GamePage),
   },
