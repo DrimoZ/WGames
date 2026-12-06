@@ -13,6 +13,8 @@ export type LexiqSessionDto = GameSessionDto & {
     puzzleNumber: number | null;
     /** Only sent once the session is over. */
     answer: string | null;
+    /** A short definition of the answer from the Wiktionary, once the session is over, when there is one. */
+    definition?: string;
     /** Answers still possible after each guess, once a game ends by a guess. */
     remaining?: number[];
 };

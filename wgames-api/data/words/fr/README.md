@@ -8,6 +8,7 @@ One word per line, uppercase, accents removed, 5 or 7 letters.
 | `allowed-morphalou.txt` | Words accepted as a guess that only Morphalou has | [Morphalou 3.1](https://www.ortolang.fr/market/lexicons/morphalou), ATILF (CNRS and Université de Lorraine) | [LGPL-LR](LICENSE-LGPLLR.txt) |
 | `allowed-lexique.txt` | Words accepted as a guess that only Lexique has, among the forms seen in books | [Lexique 3.83](http://www.lexique.org/), Boris New and Christophe Pallier | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | `answers.txt` | Words that can be the word to find | [Lexique 3.83](http://www.lexique.org/), Boris New and Christophe Pallier | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `definitions.tsv` | A short definition of every answer, `WORD<TAB>text` | [French Wiktionary](https://fr.wiktionary.org/) through [Wiktextract](https://kaikki.org/), the contributors | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | `excluded-answers.txt` | Words kept out of the answers by hand | WGames | MIT |
 
 The three sources have licenses that do not mix, so each file holds the words of one source only, under that source's license; the import merges them. `answers.txt` and `allowed-lexique.txt` are derived works of Lexique, shared under CC BY-SA 4.0. `allowed-morphalou.txt` is a derived work of Morphalou 3.1 (2016), shared under the LGPL-LR whose text is in `LICENSE-LGPLLR.txt`: WGames kept the 5 and 7 letter forms written in plain lowercase letters, removed accents and uppercased them, on 2026-11-29.
