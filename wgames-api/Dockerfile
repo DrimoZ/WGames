@@ -1,5 +1,5 @@
 # Built from the repository root: docker build -f wgames-api/Dockerfile .
-FROM node:24-alpine AS deps
+FROM node:25-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY wgames-shared/package.json wgames-shared/
@@ -7,7 +7,7 @@ COPY wgames-api/package.json wgames-api/
 COPY wgames-web/package.json wgames-web/
 RUN npm ci --workspace wgames-api --omit=dev --ignore-scripts
 
-FROM node:24-alpine
+FROM node:25-alpine
 ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=deps /app/node_modules node_modules
