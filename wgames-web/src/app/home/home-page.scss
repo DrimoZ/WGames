@@ -27,6 +27,15 @@ main {
   }
 }
 
+// The server could not be reached: said once, with a way to try again.
+.problem {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
 wg-welcome {
   flex-basis: 100%;
 }

@@ -25,6 +25,14 @@
     @if (showWelcome()) {
       <wg-welcome (closed)="welcomed.set(true)" />
     }
+    @if (today.error(); as message) {
+      <div class="problem">
+        <wg-notice tone="error">{{ message }}</wg-notice>
+        <button wgButton type="button" (click)="today.refresh()" i18n="@@game.tryAgain">
+          Try again
+        </button>
+      </div>
+    }
   </header>
 
   <section class="dailies" aria-label="Daily challenges" i18n-aria-label="@@home.dailies">
