@@ -1,9 +1,11 @@
 <main>
   <header class="head">
     <h1 i18n="@@adminWords.heading">Words to come</h1>
-    <p class="muted" i18n="@@adminWords.lead">
-      Today's word cannot change: games may be under way.
-    </p>
+    @if (isAdmin()) {
+      <p class="muted" i18n="@@adminWords.lead">
+        Today's word cannot change: games may be under way.
+      </p>
+    }
   </header>
 
   @if (!isAdmin()) {
