@@ -120,6 +120,17 @@ class SecurityMiddlewareFactory {
                 req => req.method === "POST" && /\/sessions\/[^/]+\/guesses$/.test(path(req)),
                 req => ip(req),
             ),
+            // A game started with no cookie and no token creates a guest, a new row in `users`. A person
+            // does it once, so an address gets few of them, whatever game it starts.
+            limiter(
+                Math.max(5, Math.floor(maxRequests / 5)),
+                req =>
+                    req.method === "POST" &&
+                    /^\/api\/v1\/games\/[^/]+\/sessions$/.test(path(req)) &&
+                    !req.headers.authorization &&
+                    !/(^|;\s*)gid=/.test(req.headers.cookie ?? ""),
+                req => ip(req),
+            ),
             // Brute-force protection on auth POSTs.
             limiter(
                 Math.max(5, Math.floor(maxRequests / 3)),
