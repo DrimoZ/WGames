@@ -8,9 +8,9 @@ npm workspaces, one repository:
 
 | Folder | Role |
 | --- | --- |
-| `wgames-api` | REST API: Node.js, Express 4, TypeScript run with `tsx`, PostgreSQL |
+| `wgames-api` | REST API: Node.js, Express 5, TypeScript run with `tsx`, PostgreSQL |
 | `wgames-shared` | Types and DTOs used by both sides, imported as `@wgames/shared` |
-| `wgames-web` | Angular 21 front |
+| `wgames-web` | Angular 22 front |
 | `docs` | Vision, architecture, API reference, design system |
 | `postman` | Postman collection |
 | `.github/workflows` | CI, see the README |
@@ -21,7 +21,7 @@ npm workspaces, one repository:
 
 | Need | Choice |
 | --- | --- |
-| HTTP | Express 4, `helmet`, `cors`, `cookie-parser` |
+| HTTP | Express 5, `helmet`, `cors`, `cookie-parser` |
 | Database | PostgreSQL 16 with `pg`, plain SQL in repositories |
 | Migrations | `node-pg-migrate`, run at startup and by the word scripts |
 | Tokens | `jose` (JWT HS256) |
@@ -98,7 +98,7 @@ Migrations are in `src/system/database/migrations`, numbered. Reference data (th
 
 ## Front
 
-Angular 21: standalone components, signals, zoneless change detection, `OnPush` everywhere.
+Angular 22: standalone components, signals, zoneless change detection, `OnPush` everywhere.
 
 ```
 wgames-web/src/app/
@@ -149,7 +149,7 @@ Known limits, accepted for now:
 | Decision | Choice | Why |
 | --- | --- | --- |
 | Where the rules live | API only | The answer never reaches the client, so it cannot be read or cheated |
-| API framework | Express 4 | Well known, enough for a JSON API |
+| API framework | Express 5 | Well known, enough for a JSON API |
 | Data access | `pg` and SQL | A handful of tables; SQL stays readable and every query is visible |
 | Game state | `jsonb` on the session | One table for every game, each engine owns its state shape |
 | Concurrency | Compare and save on the state | Two tabs or a double click cannot apply a move twice |
