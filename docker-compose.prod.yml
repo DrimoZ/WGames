@@ -85,11 +85,39 @@ services:
   uptime:
     image: louislam/uptime-kuma:2
     restart: unless-stopped
+    environment:
+      # Without it Kuma 2 waits for someone to pick a database in its web screen before it starts.
+      UPTIME_KUMA_DB_TYPE: sqlite
     volumes:
       - uptime_data:/app/data
     ports:
       - "127.0.0.1:${UPTIME_PORT:-3001}:3001"
     security_opt: ["no-new-privileges:true"]
+    networks: [internal]
+
+  # Runs once per start, then stops: creates the Kuma admin account, the two monitors and the status page the
+  # site reads. Whatever exists is left as it is, see deploy/uptime-setup.mjs.
+  uptime-setup:
+    image: node:24-alpine
+    restart: "no"
+    depends_on:
+      uptime:
+        condition: service_healthy
+    environment:
+      HOME: /tmp
+      UPTIME_ADMIN_USER: ${UPTIME_ADMIN_USER:?set UPTIME_ADMIN_USER in deploy/.env}
+      UPTIME_ADMIN_PASSWORD: ${UPTIME_ADMIN_PASSWORD:?set UPTIME_ADMIN_PASSWORD in deploy/.env}
+      UPTIME_STATUS_SLUG: ${UPTIME_STATUS_SLUG:-wgames}
+      UPTIME_SITE_URL: ${UPTIME_SITE_URL:-http://web/}
+    volumes:
+      - ./deploy/uptime-setup.mjs:/setup/uptime-setup.mjs:ro
+    working_dir: /tmp
+    user: node
+    command: ["sh", "-c", "npm install --no-audit --no-fund --silent socket.io-client@4.8.4 && node /setup/uptime-setup.mjs"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs: [/tmp]
     networks: [internal]
 
   # A dump every day in ./backups. Dumps older than 14 days are removed: copy them off the server too.

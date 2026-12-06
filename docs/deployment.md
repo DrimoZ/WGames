@@ -1,6 +1,6 @@
 # Deployment
 
-WGames runs as five containers, started together by [`docker-compose.prod.yml`](../docker-compose.prod.yml):
+WGames runs as six containers, started together by [`docker-compose.prod.yml`](../docker-compose.prod.yml):
 
 | Service | Image | Role |
 |---|---|---|
@@ -8,6 +8,7 @@ WGames runs as five containers, started together by [`docker-compose.prod.yml`](
 | `api` | built from `wgames-api/Dockerfile` | The API. On each start: migrations, then the word lists (idempotent, a few seconds) |
 | `db` | `postgres:16-alpine` | The database, in the `db_data` volume |
 | `uptime` | `louislam/uptime-kuma:2` | Checks the site every minute. Its admin screen is only reachable from the server itself, its public page feeds `/status` on the site |
+| `uptime-setup` | `node:24-alpine` | Runs once per start, then stops: sets Uptime Kuma up (admin account, two monitors, the status page) with `deploy/uptime-setup.mjs`. Safe to run again |
 | `backup` | `postgres:16-alpine` | A dump a day in `./backups`, the last 14 days kept |
 
 Only `web` is reachable from outside (ports 80 and 443). The site and the API share one address, so there is
@@ -44,6 +45,8 @@ Compose rebuilds what changed and restarts it; the database and the certificates
 | `HTTP_PORT`, `HTTPS_PORT` | Published ports, 80 and 443 by default |
 | `POSTGRES_PASSWORD`, `JWT_SECRET` | Long random values (`openssl rand -base64 48`). Changing `JWT_SECRET` signs every player out |
 | `SMTP_URL`, `MAIL_FROM` | The email provider for password and confirmation links; the API refuses to start without them |
+| `UPTIME_ADMIN_USER`, `UPTIME_ADMIN_PASSWORD` | The Uptime Kuma admin account, created for you on the first start. A long random password |
+| `UPTIME_SITE_URL` | Address the "Site" monitor checks from inside the network, `http://web/` by default. With a domain, use `https://your.domain/` |
 | `UPTIME_STATUS_SLUG`, `UPTIME_PORT` | The slug of the Uptime Kuma status page the site reads (`wgames`) and the port its admin screen listens on, on the server only (3001) |
 | `ADS_ENABLED` | `false` until an ad network is set up (its domains then go in the CSP of `deploy/Caddyfile`) |
 
@@ -62,15 +65,11 @@ published: from your computer open a tunnel, then browse to <http://localhost:30
 ssh -L 3001:127.0.0.1:3001 <user>@<server>
 ```
 
-The first visit asks you to create the admin account. Then:
-
-1. Add monitors on the public address, as a player reaches it: "Site" (HTTP, `https://wgames.example/`) and "API"
-   (HTTP, `https://wgames.example/api/v1/games`). Add an alert (email, ...) under Settings, Notifications.
-2. Create a status page whose slug is `wgames` (or the `UPTIME_STATUS_SLUG` you set), add the monitors to it and
-   save. Only the monitors on that page are shown on `/status`.
-
-Until the page exists `/status` says the status is not available. The API reads the page on the internal
-network and keeps its answer 30 seconds.
+Nothing to do by hand: on each start the `uptime-setup` service creates the admin account from
+`UPTIME_ADMIN_USER` and `UPTIME_ADMIN_PASSWORD`, the "Site" and "API" monitors (every minute), and the public status
+page with the `wgames` slug (`UPTIME_STATUS_SLUG`). What already exists is left alone, so changes you make in the
+Kuma screen, such as an email alert under Settings, Notifications, are kept. Only the monitors on that page show on
+`/status`. The API reads the page on the internal network and keeps its answer 30 seconds.
 
 ## Backups and restore
 
