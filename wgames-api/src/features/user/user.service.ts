@@ -5,6 +5,7 @@ import { parisDateKey } from '../game/paris-date.function';
 import { userRepository } from './user.repository';
 import { isOffensiveName, isReservedName, isUnreadableName } from './display-name.function';
 import { passwordService } from '../../system/password/password.service';
+import { signInLock } from './auth/sign-in-lock';
 import { PublicUserRow, UserRow } from './util/user-row.type';
 
 const LIST_DEFAULT_LIMIT  = 50;
@@ -182,11 +183,22 @@ class UsersService {
             throw AppError.badRequest("Current password is required.", "PASSWORD_REQUIRED");
         }
 
+        // Same lock as signing in, on its own key: someone holding a stolen access token must not be able
+        // to guess the password here. Not shared with the email key, so signing in stays possible.
+        const lockKey = `password:${userId}`;
+        if (signInLock.isLocked(lockKey)) {
+            throw AppError.tooManyRequests("Too many failed attempts. Try again in a few minutes.", "ACCOUNT_LOCKED");
+        }
+
         const user = await userRepository.findByIdWithPassword(userId);
         if (!user) throw AppError.notFound("User not found.", "USER_NOT_FOUND");
 
         const valid = await passwordService.verifyPassword(currentPassword, user.password_hash);
-        if (!valid) throw AppError.badRequest("Current password is incorrect.", "PASSWORD_INVALID");
+        if (!valid) {
+            signInLock.fail(lockKey);
+            throw AppError.badRequest("Current password is incorrect.", "PASSWORD_INVALID");
+        }
+        signInLock.clear(lockKey);
     }
 
     public normalizeEmail(email: string): string {

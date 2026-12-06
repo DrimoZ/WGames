@@ -990,6 +990,29 @@ describe("sign-in lock", () => {
     });
 });
 
+describe("current password lock", () => {
+    it("stops guessing the password through a stolen token, and leaves signing in alone", async () => {
+        const email = uniqueEmail("guess");
+        const password = "Correct-Horse-9";
+        const player = new Player();
+        const register = await player.call("POST", "/auth/register", { email, password, displayName: "Guess E2E" });
+        player.token = register.body.data.accessToken;
+
+        for (let i = 0; i < 10; i++) {
+            const reply = await player.call("PATCH", "/users/me/password", { currentPassword: "Wrong-Horse-9", newPassword: "New-Horse-Battery-7" });
+            assert.equal(errorCode(reply), "PASSWORD_INVALID");
+        }
+        // Locked, even with the right password.
+        const locked = await player.call("PATCH", "/users/me/password", { currentPassword: password, newPassword: "New-Horse-Battery-7" });
+        assert.equal(locked.status, 429);
+        assert.equal(errorCode(locked), "ACCOUNT_LOCKED");
+        assert.equal(errorCode(await player.call("DELETE", "/users/me", { currentPassword: password })), "ACCOUNT_LOCKED");
+
+        // The owner can still sign in with the password.
+        assert.equal((await new Player().call("POST", "/auth/login", { email, password })).status, 200);
+    });
+});
+
 describe("data export", () => {
     it("gives the account and every game, without the answer of a game still being played", async () => {
         const player = new Player();
