@@ -31,17 +31,15 @@
     <ul class="gallery">
       @for (word of words(); track word.dateKey) {
         <li class="card word" [class.next]="word.next">
-          <div class="cover">
-            @if (word.next) {
-              <span class="chip strong" i18n="@@archive.countsForStreak"
-                >Counts for your streak</span
-              >
-            } @else if (word.status === 'playing') {
-              <span class="chip" i18n="@@archive.started">Started</span>
-            } @else if (word.finished) {
-              <span class="chip" [class.strong]="word.status === 'won'">{{ resultOf(word) }}</span>
-            }
+          @if (word.next) {
+            <span class="chip strong" i18n="@@archive.countsForStreak">Counts for your streak</span>
+          } @else if (word.status === 'playing') {
+            <span class="chip" i18n="@@archive.started">Started</span>
+          } @else if (word.finished) {
+            <span class="chip" [class.strong]="word.status === 'won'">{{ resultOf(word) }}</span>
+          }
 
+          <div class="cover">
             @if (word.finished && word.marks) {
               <span
                 class="marks"

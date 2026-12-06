@@ -32,9 +32,6 @@ import { AccountShowcase } from './account-showcase';
               autocomplete="current-password"
               required
             />
-            <a class="hint" routerLink="/forgot-password" i18n="@@login.forgot"
-              >Forgot your password?</a
-            >
           </label>
           <label class="show">
             <input
@@ -43,6 +40,9 @@ import { AccountShowcase } from './account-showcase';
             />
             <span i18n="@@account.showPassword">Show password</span>
           </label>
+          <a class="hint" routerLink="/forgot-password" i18n="@@login.forgot"
+            >Forgot your password?</a
+          >
 
           @if (error(); as message) {
             <wg-notice tone="error">{{ message }}</wg-notice>

@@ -84,6 +84,7 @@ main {
 }
 
 .word {
+  position: relative;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -106,6 +107,7 @@ main {
 .chip {
   position: absolute;
   inset: var(--space-3) auto auto var(--space-3);
+  z-index: 1;
   padding: 2px var(--space-3);
   border-radius: 999px;
   background: var(--color-bg);
@@ -207,4 +209,47 @@ main {
 // Keeps the buttons on one line when a card has no answer.
 .body .muted + a {
   margin-block-start: var(--space-3);
+}
+
+// Phone: one row a day, the grid on the left, the chip above the text.
+@media (max-width: 40rem) {
+  .gallery {
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+
+  .word {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+  }
+
+  .cover {
+    grid-row: 1 / span 2;
+    min-block-size: 0;
+    padding: var(--space-3);
+  }
+
+  .chip {
+    position: static;
+    grid-column: 2;
+    justify-self: start;
+    margin: var(--space-3) var(--space-4) 0;
+  }
+
+  .body {
+    grid-column: 2;
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .marks i {
+    inline-size: 0.75rem;
+  }
+
+  .blanks i {
+    inline-size: 0.85rem;
+  }
+
+  .answer i {
+    inline-size: 1.5rem;
+  }
 }
