@@ -48,9 +48,11 @@ services:
       # The public status page of Uptime Kuma, read on the internal network for the site's /status page.
       UPTIME_URL: http://uptime:3001
       UPTIME_STATUS_SLUG: ${UPTIME_STATUS_SLUG:-wgames}
-    # Nothing here needs more than a plain unprivileged process.
+    # Nothing here needs more than a plain unprivileged process, and nothing writes to its own files.
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
+    read_only: true
+    tmpfs: [/tmp]
     networks: [internal]
 
   web:
@@ -73,6 +75,9 @@ services:
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
     cap_add: [NET_BIND_SERVICE]
+    # Caddy writes only to its two volumes and /tmp.
+    read_only: true
+    tmpfs: [/tmp]
     networks: [internal]
 
   # Checks the site every minute and shows it on /status. Its admin screen is not published: from your
