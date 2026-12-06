@@ -157,8 +157,9 @@ class ApiService {
 
         this._app.use(securityMiddlewareFactory.rateLimit());
 
-        this._app.use(express.json({ limit: "1mb" }));
-        this._app.use(express.urlencoded({ extended: false, limit: "1mb" }));
+        // Every body of this API is a few fields: a guess, a name, a password.
+        this._app.use(express.json({ limit: "16kb" }));
+        this._app.use(express.urlencoded({ extended: false, limit: "16kb" }));
 
         this._app.use(cookieParser());
 

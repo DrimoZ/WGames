@@ -1049,6 +1049,14 @@ describe("skins", () => {
     });
 });
 
+describe("request size", () => {
+    it("refuses a body that is too large with 413, not a server error", async () => {
+        const reply = await new Player().call("POST", "/auth/login", { email: "a@b.c", password: "x".repeat(40_000) });
+        assert.equal(reply.status, 413);
+        assert.equal(errorCode(reply), "PAYLOAD_TOO_LARGE");
+    });
+});
+
 describe("forgotten password", () => {
     it("mails a link that sets a new password once, and says the same for unknown emails", async () => {
         const email = uniqueEmail("forgot");
@@ -1060,6 +1068,15 @@ describe("forgotten password", () => {
         assert.deepEqual(unknown.body.data, known.body.data);
 
         const token = await mailedToken(email, "reset-password");
+
+        // A second request within a minute answers the same, and mails nothing more.
+        const mails = () => readFileSync("e2e-api.log", "utf8").split(`To ${email}:`).length - 1;
+        const before = mails();
+        const again = await new Player().call("POST", "/auth/password/forgot", { email, language: "fr" });
+        assert.equal(again.status, 200);
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        assert.equal(mails(), before);
+
         const weak = await new Player().call("POST", "/auth/password/reset", { token, password: "short" });
         assert.equal(errorCode(weak), "PASSWORD_POLICY_LENGTH");
 

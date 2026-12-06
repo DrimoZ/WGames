@@ -67,6 +67,21 @@ export function globalErrorHandler() {
             return;
         }
 
+        // The body parser refuses a body that is too large or badly encoded with a client status of its own.
+        const { status, type } = error as { status?: unknown; type?: unknown };
+        if (typeof status === "number" && status >= 400 && status < 500 && typeof type === "string") {
+            loggerService.warn(`[HTTP] Request refused (${type}) | ${req.method} ${req.path}`, "HTTP");
+            res.status(status).json(
+                apiResponseBuilder.error(
+                    status === 413
+                        ? [{ code: "PAYLOAD_TOO_LARGE", message: "The request body is too large." }]
+                        : [{ code: "BAD_REQUEST", message: "The request could not be read." }],
+                    requestId,
+                ),
+            );
+            return;
+        }
+
         loggerService.error(`[HTTP] Unhandled error | ${req.method} ${req.path}`, error, "HTTP");
         res.status(500).json(
             apiResponseBuilder.error([{ code: "INTERNAL_SERVER_ERROR", message: "An unexpected error occurred." }], requestId),

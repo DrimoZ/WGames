@@ -18,6 +18,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    security_opt: ["no-new-privileges:true"]
     networks: [internal]
 
   api:
@@ -44,6 +45,9 @@ services:
       SMTP_URL: ${SMTP_URL:?set SMTP_URL in deploy/.env}
       MAIL_FROM: ${MAIL_FROM:?set MAIL_FROM in deploy/.env}
       ADS_ENABLED: ${ADS_ENABLED:-false}
+    # Nothing here needs more than a plain unprivileged process.
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
     networks: [internal]
 
   web:
@@ -62,6 +66,10 @@ services:
     volumes:
       - caddy_data:/data
       - caddy_config:/config
+    # Only the right to listen on ports 80 and 443 is kept.
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
     networks: [internal]
 
   # A dump every day in ./backups. Dumps older than 14 days are removed: copy them off the server too.
