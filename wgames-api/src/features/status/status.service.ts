@@ -6,13 +6,16 @@ import { uptimeSlug, uptimeUrl } from "../../system/config/config";
 const TIMEOUT_MS = 3_000;
 /** Everyone looking at the page shares one answer: Kuma is asked twice a minute at most. */
 const CACHE_MS = 30_000;
+/** Kuma keeps up to 100 checks: the strip shows the latest ones. */
+const HISTORY = 60;
 
 // What Kuma calls a heartbeat status.
 const STATES: Record<number, MonitorState> = { 0: "down", 1: "up", 2: "pending", 3: "maintenance" };
 
 type KumaPage = { publicGroupList?: { monitorList?: { id: number; name: string }[] }[] };
+type KumaHeartbeat = { status: number; time?: string };
 type KumaHeartbeats = {
-    heartbeatList?: Record<string, { status: number }[]>;
+    heartbeatList?: Record<string, KumaHeartbeat[]>;
     uptimeList?: Record<string, number>;
 };
 
@@ -45,15 +48,24 @@ function monitorsOf(page: KumaPage, beats: KumaHeartbeats): StatusMonitorDto[] {
     return (page.publicGroupList ?? [])
         .flatMap((group) => group.monitorList ?? [])
         .map(({ id, name }) => {
-            // The newest heartbeat is the last one.
-            const last = beats.heartbeatList?.[String(id)]?.at(-1);
+            const checks = beats.heartbeatList?.[String(id)] ?? [];
+            // The newest check is the last one.
+            const last = checks.at(-1);
             const uptime = beats.uptimeList?.[`${id}_24`];
             return {
                 name: String(name),
                 state: (last && STATES[last.status]) || "pending",
                 uptime: typeof uptime === "number" ? Math.round(uptime * 10_000) / 100 : null,
+                history: checks.slice(-HISTORY).map((check) => STATES[check.status] ?? "pending"),
+                lastCheck: isoTime(last?.time),
             };
         });
+}
+
+// Kuma writes its times in UTC as "2026-12-06 17:41:32.581".
+function isoTime(time: string | undefined): string | null {
+    const date = time ? new Date(`${time.replace(" ", "T")}Z`) : null;
+    return date && !Number.isNaN(date.getTime()) ? date.toISOString() : null;
 }
 
 async function getJson<T>(url: string): Promise<T> {

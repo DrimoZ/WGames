@@ -303,6 +303,8 @@
     "status.down": "En panne",
     "status.maintenance": "Maintenance",
     "status.pending": "Vérification",
+    "status.lastCheck": "Dernier contrôle : {$INTERPOLATION}",
+    "status.history": "{$checks} derniers contrôles, {$failed} en échec",
     "legal.pageTitle": "Mentions légales - WGames",
     "terms.pageTitle": "Conditions d'utilisation - WGames",
     "legal.title": "Mentions légales",

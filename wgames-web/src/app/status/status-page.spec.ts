@@ -29,8 +29,14 @@ describe('StatusPage', () => {
     backend.expectOne(apiUrl('/status')).flush({
       data: {
         monitors: [
-          { name: 'Site', state: 'up', uptime: 100 },
-          { name: 'API', state: 'down', uptime: 94.12 },
+          {
+            name: 'Site',
+            state: 'up',
+            uptime: 100,
+            history: ['down', 'up', 'up'],
+            lastCheck: new Date().toISOString(),
+          },
+          { name: 'API', state: 'down', uptime: 94.12, history: ['up', 'down'], lastCheck: null },
         ],
         checkedAt: '',
       },
@@ -40,6 +46,12 @@ describe('StatusPage', () => {
     expect(page.querySelectorAll('li')).toHaveLength(2);
     expect(page.querySelector('.summary')?.classList).toContain('down');
     expect(page.textContent).toContain('94.12% over 24 hours');
+    expect(page.querySelectorAll('.history i')).toHaveLength(5);
+    expect(page.querySelector('.history')?.getAttribute('aria-label')).toBe(
+      'Last 3 checks, 1 failed',
+    );
+    expect(page.querySelectorAll('.checked')).toHaveLength(1);
+    expect(page.querySelector('.checked')?.textContent).toContain('now');
   });
 
   it('says so when the status cannot be read', async () => {
