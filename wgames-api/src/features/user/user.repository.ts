@@ -137,6 +137,9 @@ class UserRepository {
             updates.push(`ads_off = $${values.length}`);
         }
 
+        // The keys may all be undefined: nothing to change.
+        if (updates.length === 0) return this.findPublicById(id);
+
         const result = await databaseService.query<PublicUserRow>(
             `UPDATE users
              SET ${updates.join(", ")}, updated_at = NOW()

@@ -139,7 +139,7 @@ class UsersController {
 
     public updateUserRole = async (req: HttpRequest, res: HttpResponse, next: HttpNext): Promise<void> => {
         try {
-            const role = (req.body as Record<string, unknown>)["role"];
+            const role = (req.body as Record<string, unknown> | undefined)?.["role"];
             if (!isUserRole(role)) {
                 throw AppError.badRequest(
                     `Role must be one of: ${Object.values(UserRoleEnum).join(", ")}.`,

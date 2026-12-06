@@ -922,6 +922,37 @@ describe("languages", () => {
 describe("bad input", () => {
     const player = new Player();
 
+    it("never answers 500 to a request with no body", async () => {
+        const admin = new Player();
+        const reply = await admin.call("POST", "/auth/register", {
+            email: uniqueEmail("nobody"), password: "Correct-Horse-9", displayName: uniqueName("Nobody"),
+        });
+        admin.token = reply.body.data.accessToken;
+        await db.query("UPDATE users SET role = 'ADMIN' WHERE id = $1", [reply.body.data.user.id]);
+
+        const session = (await player.start("lexiq-free-5")).body.data.id;
+        const calls: [Player, string, string][] = [
+            [admin, "PATCH", `/users/${reply.body.data.user.id}/role`],
+            [admin, "POST", "/users"],
+            [admin, "PATCH", `/users/${reply.body.data.user.id}`],
+            [admin, "POST", "/admin/words/ban"],
+            [admin, "POST", "/admin/words/replace"],
+            [admin, "PATCH", "/users/me"],
+            [admin, "PATCH", "/users/me/password"],
+            [admin, "DELETE", "/users/me"],
+            [player, "POST", `/sessions/${session}/guesses`],
+            [new Player(), "POST", "/auth/login"],
+            [new Player(), "POST", "/auth/register"],
+            [new Player(), "POST", "/auth/password/forgot"],
+            [new Player(), "POST", "/auth/password/reset"],
+            [new Player(), "POST", "/auth/email/verify"],
+        ];
+        for (const [who, method, path] of calls) {
+            const status = (await who.call(method, path)).status;
+            assert.ok(status < 500, `${method} ${path} answered ${status}`);
+        }
+    });
+
     it("keeps API answers out of caches", async () => {
         assert.equal((await fetch(API + "/games")).headers.get("cache-control"), "no-store");
         assert.equal((await fetch(API + "/users/me")).headers.get("cache-control"), "no-store");
