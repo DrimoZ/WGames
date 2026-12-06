@@ -89,3 +89,5 @@ jobs:
           JWT_SECRET: ci-only-secret-not-used-anywhere-else
           SMTP_URL: smtp://localhost:25
           MAIL_FROM: ci@localhost
+          UPTIME_ADMIN_USER: ci
+          UPTIME_ADMIN_PASSWORD: ci-only-password
