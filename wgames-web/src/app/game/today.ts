@@ -2,6 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import type { GameStatsDto, TodayAlveoDto, TodayGameDto, TodayTandemDto } from '@wgames/shared';
 import { APP_LANGUAGE } from '../core/language';
 import { GameApi } from './game-api';
+import { messageFor } from './game-view';
 
 export type Challenge = { slug: string; name: string; status: 'todo' | 'playing' | 'done' };
 
@@ -19,6 +20,8 @@ export class Today {
   readonly alveoStreak = signal(0);
   /** Today in Paris, as YYYY-MM-DD, from the API. */
   readonly dateKey = signal<string | null>(null);
+  /** Why today could not be read, for the home page to say it instead of showing an empty day. */
+  readonly error = signal<string | null>(null);
   /** Stats of the 5-letter word of the day, the streak everyone talks about. */
   readonly streak = signal<GameStatsDto | null>(null);
   /** Every daily challenge with where the player stands, in the order of the home page. */
@@ -52,8 +55,9 @@ export class Today {
         this.alveo.set(today.alveo);
         this.tandem.set(today.tandem);
         this.dateKey.set(today.dateKey);
+        this.error.set(null);
       })
-      .catch(() => undefined);
+      .catch((error) => this.error.set(messageFor(error)));
     this.api
       .stats('tandem-daily', this.language)
       .then((stats) => this.tandemStreak.set(stats.currentStreak))
