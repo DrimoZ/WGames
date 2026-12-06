@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
 
+# The jobs only read the repository: a token that can write would be a way in for a bad dependency.
+permissions:
+  contents: read
+
 # A new push on the same branch cancels the run it makes obsolete.
 concurrency:
   group: ci-${{ github.ref }}

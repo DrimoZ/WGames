@@ -1055,6 +1055,25 @@ describe("skins", () => {
     });
 });
 
+describe("guest creation", () => {
+    it("is limited per address, and a returning player is not counted", async () => {
+        const ip = randomIp();
+        const statuses: number[] = [];
+        for (let i = 0; i < 22; i++) {
+            statuses.push((await new Player(ip).call("POST", "/games/lexiq-free-5/sessions", { language: "fr" })).status);
+        }
+        assert.equal(statuses.filter((status) => status !== 429).length, 20);
+        assert.equal(statuses.at(-1), 429);
+
+        // With its cookie, the same address still plays.
+        const returning = new Player(randomIp());
+        await returning.call("POST", "/games/lexiq-free-5/sessions", { language: "fr" });
+        for (let i = 0; i < 25; i++) {
+            assert.notEqual((await returning.call("POST", "/games/lexiq-free-7/sessions", { language: "fr" })).status, 429);
+        }
+    });
+});
+
 describe("request size", () => {
     it("refuses a body that is too large with 413, not a server error", async () => {
         const reply = await new Player().call("POST", "/auth/login", { email: "a@b.c", password: "x".repeat(40_000) });
