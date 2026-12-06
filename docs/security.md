@@ -26,6 +26,10 @@ guide (2024 edition). See [legal.md](legal.md) for the legal side.
 
 ## Known and accepted
 
+- Registering with an address that already has an account answers `409 CONFLICT`, so someone can learn that an
+  address is registered. Hiding it would mean creating accounts only after a confirmation email, which costs every
+  new player a step. It is limited to a few tries a minute per address (see the sign-in row above) and the sign-in and
+  reset answers do not leak it.
 - An unconfirmed address can still play: the owner of the address can always take the account back with
   the password reset, which proves the address.
 
