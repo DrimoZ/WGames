@@ -713,7 +713,7 @@ Whether the site shows ads at all: `{ "enabled": boolean }`, from the `ADS_ENABL
 
 ### GET `/api/v1/status`
 
-What the uptime monitor (Uptime Kuma) sees, for the site's `/status` page: `{ "monitors": [{ "name", "state", "uptime" }], "checkedAt" }`. `state` is `up`, `down`, `pending` or `maintenance`, `uptime` the percentage of the last 24 hours that passed (`null` without data). The monitors are the ones on the Kuma status page named by `UPTIME_STATUS_SLUG`, read at `UPTIME_URL` on the internal network, and the answer is kept 30 seconds.
+What the uptime monitor (Uptime Kuma) sees, for the site's `/status` page: `{ "monitors": [{ "name", "state", "uptime", "history", "lastCheck" }], "checkedAt" }`. `state` is `up`, `down`, `pending` or `maintenance`, `uptime` the percentage of the last 24 hours that passed (`null` without data), `history` the states of its latest 60 checks, oldest first, and `lastCheck` the time of the newest one (`null` before the first). The monitors are the ones on the Kuma status page named by `UPTIME_STATUS_SLUG`, read at `UPTIME_URL` on the internal network, and the answer is kept 30 seconds.
 
 **Access** Public. **Response** `200`, or `503 STATUS_UNAVAILABLE` when `UPTIME_URL` is empty or Kuma does not answer.
 

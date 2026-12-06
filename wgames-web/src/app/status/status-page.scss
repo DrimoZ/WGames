@@ -73,3 +73,35 @@ li[data-state='maintenance'] .state::before {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
 }
+
+.history {
+  display: flex;
+  flex: 1 0 100%;
+  gap: 2px;
+  block-size: 1.25rem;
+  margin-block: var(--space-2);
+}
+
+// A filled bar when the check passed, a hollow red one when it failed, a grey one when it is unknown.
+.history i {
+  flex: 1 1 0;
+  max-inline-size: 0.5rem;
+  border-radius: 2px;
+  background: var(--color-text);
+}
+
+.history i[data-state='down'] {
+  border: 2px solid var(--color-danger);
+  background: none;
+}
+
+.history i[data-state='pending'],
+.history i[data-state='maintenance'] {
+  background: var(--color-border-strong);
+}
+
+.checked {
+  flex: 1 0 100%;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}

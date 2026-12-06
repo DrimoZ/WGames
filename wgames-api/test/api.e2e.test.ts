@@ -385,7 +385,7 @@ describe("status page", () => {
         const body = req.url === "/api/status-page/wgames"
             ? { publicGroupList: [{ monitorList: [{ id: 1, name: "Site" }, { id: 2, name: "API" }] }] }
             : req.url === "/api/status-page/heartbeat/wgames"
-                ? { heartbeatList: { "1": [{ status: 0 }, { status: 1 }], "2": [{ status: 0 }] }, uptimeList: { "1_24": 0.99876 } }
+                ? { heartbeatList: { "1": [{ status: 0, time: "2026-12-06 10:00:00.000" }, { status: 1, time: "2026-12-06 10:01:00.000" }], "2": [{ status: 0 }] }, uptimeList: { "1_24": 0.99876 } }
                 : null;
         res.writeHead(body ? 200 : 404, { "Content-Type": "application/json" }).end(JSON.stringify(body ?? {}));
     });
@@ -397,8 +397,8 @@ describe("status page", () => {
 
         assert.equal(reply.status, 200);
         assert.deepEqual(reply.body.data.monitors, [
-            { name: "Site", state: "up", uptime: 99.88 },
-            { name: "API", state: "down", uptime: null },
+            { name: "Site", state: "up", uptime: 99.88, history: ["down", "up"], lastCheck: "2026-12-06T10:01:00.000Z" },
+            { name: "API", state: "down", uptime: null, history: ["down"], lastCheck: null },
         ]);
     });
 });

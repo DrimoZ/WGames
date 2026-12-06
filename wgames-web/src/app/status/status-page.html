@@ -20,6 +20,16 @@
               >{{ percent(monitor.uptime) }}% over 24 hours</span
             >
           }
+          @if (monitor.history.length > 0) {
+            <span class="history" role="img" [attr.aria-label]="historyLabel(monitor)">
+              @for (state of monitor.history; track $index) {
+                <i [attr.data-state]="state"></i>
+              }
+            </span>
+          }
+          @if (monitor.lastCheck; as lastCheck) {
+            <span class="checked" i18n="@@status.lastCheck">Last check: {{ ago(lastCheck) }}</span>
+          }
         </li>
       }
     </ul>
