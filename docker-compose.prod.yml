@@ -93,6 +93,9 @@ services:
     ports:
       - "127.0.0.1:${UPTIME_PORT:-3001}:3001"
     security_opt: ["no-new-privileges:true"]
+    # Kuma writes to its data volume and /tmp only.
+    read_only: true
+    tmpfs: [/tmp]
     networks: [internal]
 
   # Runs once per start, then stops: creates the Kuma admin account, the two monitors and the status page the
@@ -113,7 +116,7 @@ services:
       - ./deploy/uptime-setup.mjs:/setup/uptime-setup.mjs:ro
     working_dir: /tmp
     user: node
-    command: ["sh", "-c", "npm install --no-audit --no-fund --silent socket.io-client@4.8.4 && node /setup/uptime-setup.mjs"]
+    command: ["sh", "-c", "npm install --ignore-scripts --no-audit --no-fund --silent socket.io-client@4.8.4 && node /setup/uptime-setup.mjs"]
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
     read_only: true
