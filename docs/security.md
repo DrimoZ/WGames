@@ -12,17 +12,20 @@ guide (2024 edition). See [legal.md](legal.md) for the legal side.
 | Sign-in | Per address: 10 sign-ins a minute. Per account: locked 15 minutes after 10 failures, from any address. Unknown emails take the same time and the same lock, so neither tells which accounts exist | `security-middleware.service.ts`, `auth/sign-in-lock.ts` |
 | Sessions | Short access token (15 min), refresh token in an `HttpOnly`, `Secure`, `SameSite=Strict` cookie scoped to `/api/v1/auth`, rotated on use, a reused one revokes its family | `auth.service.ts`, `auth.controller.ts` |
 | Email change | Needs the current password and signs every device out | `user.service.ts` |
+| Current password | Asked to change the email or password and to delete the account, with its own lock (10 failures, 15 minutes) so a stolen access token cannot guess it | `user.service.ts` |
+| Administrators | The last one cannot be demoted or deleted (`409 LAST_ADMIN`); the role is read from the database on every request, not from the token | `user.service.ts`, `auth.middleware.ts` |
 | Email links | Password reset (1 hour) and address confirmation (24 hours): random 32 bytes, only a SHA-256 hash stored, used once, sent in the URL fragment so no server logs it. A reset signs every device out. The reset answer is the same whether the account exists or not | `auth/account-email.service.ts` |
-| Requests | Rate limits per address and route, CORS allow list, helmet headers (HSTS among them), no `X-Powered-By` | `api.service.ts` |
+| Requests | Rate limits per address and route (a few new guests per address), bodies limited to 16 KB, CORS allow list, helmet headers (HSTS among them), no `X-Powered-By` | `api.service.ts`, `security-middleware.service.ts` |
+| Caches | Every API answer carries `Cache-Control: no-store`, the share image excepted | `security-middleware.service.ts` |
+| Display names | Insults, look-alikes of staff names and unreadable names are refused | `display-name.function.ts` |
+| Containers | `no-new-privileges`, all capabilities dropped (Caddy keeps only the right to bind ports 80 and 443), the uptime admin screen listens on the server's loopback only | `docker-compose.prod.yml` |
 | Database | Parameterised queries only | repositories |
 | Logs | Console only, no password, hash, email or IP address in them; the host must keep them one year at most (#84) | `system/logger` |
 | Retention | Expired refresh tokens, guests after 30 days, accounts after 2 years without activity | `api.service.ts` |
-| Dependencies | `npm audit` before each release | below |
+| Dependencies | `npm audit` reports nothing; Dependabot opens grouped weekly pull requests, CI runs with a read-only token | `.github/` |
 
 ## Known and accepted
 
-- `glob` / `minimatch` (moderate, ReDoS) reach the API only through `node-pg-migrate`, which reads our own
-  migration folder, never user input. The fix needs a major upgrade of `node-pg-migrate`; take it when it ships.
 - An unconfirmed address can still play: the owner of the address can always take the account back with
   the password reset, which proves the address.
 
