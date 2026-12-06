@@ -547,6 +547,7 @@ describe("daily game", () => {
         assert.equal(reply.body.data.status, "won");
         assert.equal(reply.body.data.score, 2);
         assert.equal(reply.body.data.answer, answer);
+        assert.equal(typeof reply.body.data.definition, "string");
         assert.equal(reply.body.data.remaining.length, 2);
         assert.equal(reply.body.data.remaining[1], 1);
     });

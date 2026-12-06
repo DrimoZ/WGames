@@ -6,6 +6,7 @@ One word per line, uppercase, 5 or 7 letters.
 | --- | --- |
 | `allowed.txt` | Every word accepted as a guess: SCOWL levels 10 to 80, in every spelling (American, British, Canadian, Australian and their variants) |
 | `answers.txt` | Words that can be the word to find: levels 10 to 35, American and common spellings, without plurals, verb forms, comparatives and superlatives of a word already listed |
+| `definitions.tsv` | A short definition of every answer, `WORD<TAB>text`, from the English Wiktionary through Wiktextract (CC BY-SA 4.0), rebuilt with `npm run words:build:definitions -- <Lexique383.tsv>` |
 | `excluded-answers.txt` | Words kept out of the answers by hand (MIT, WGames) |
 
 ## Alveo

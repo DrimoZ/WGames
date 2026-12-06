@@ -119,6 +119,19 @@
             >
           }
         </h2>
+        @if (current.definition; as definition) {
+          <p class="definition" [attr.lang]="current.language">
+            {{ definition }}
+            <a
+              class="muted"
+              href="https://wiktionary.org/"
+              target="_blank"
+              rel="noopener"
+              i18n="@@game.definitionSource"
+              >Wiktionary</a
+            >
+          </p>
+        }
         @if (leaderboard()?.me; as me) {
           <p class="muted" i18n="@@game.rankLine">
             Rank {{ me.rank }} of {{ leaderboard()?.players }} today

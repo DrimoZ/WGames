@@ -12,6 +12,7 @@
     "words:build:fr": "tsx scripts/build-words-fr.ts",
     "words:build:en": "tsx scripts/build-words-en.ts",
     "words:build:alveo": "tsx scripts/build-words-alveo.ts",
+    "words:build:definitions": "tsx scripts/build-definitions.ts",
     "words:import": "tsx scripts/import-words.ts",
     "words:schedule": "tsx scripts/schedule-words.ts"
   },

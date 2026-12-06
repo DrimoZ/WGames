@@ -5,6 +5,7 @@ import { gameRepository } from "../game.repository";
 import type { GameRow, GameSessionRow } from "../game-row.type";
 import { dailyWordRepository } from "./daily-word.repository";
 import { wordRepository } from "./word.repository";
+import { definitionOf } from "./definitions";
 import { evaluateGuess, findHardModeViolation, normalizeWord, remainingAfter, type HardModeViolation } from "./lexiq-engine";
 
 const MAX_GUESS_INPUT_LENGTH = 32;
@@ -67,6 +68,7 @@ class LexiqService extends BaseGameService<LexiqSessionDto> {
         const config = configOf(game);
         const state = stateOf(session);
         const over = session.status !== "playing";
+        const definition = over ? definitionOf(session.language, state.answer) : null;
 
         return {
             ...this._baseDto(session),
@@ -77,6 +79,7 @@ class LexiqService extends BaseGameService<LexiqSessionDto> {
             guesses: config.mode === "hardcore" && !over ? state.guesses.slice(-1) : state.guesses,
             puzzleNumber: state.puzzleNumber,
             answer: over ? state.answer : null,
+            ...(definition && { definition }),
             ...(state.remaining && { remaining: state.remaining }),
         };
     }

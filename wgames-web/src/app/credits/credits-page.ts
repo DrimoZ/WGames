@@ -70,6 +70,14 @@ export class CreditsPage {
       licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
     },
     {
+      name: 'Wiktionary',
+      url: 'https://wiktionary.org/',
+      authors: $localize`:@@credits.wiktionaryAuthors:The Wiktionary contributors, extracted by Wiktextract (kaikki.org)`,
+      use: $localize`:@@credits.wiktionaryUse:The definitions shown after a game.`,
+      license: 'CC BY-SA 4.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+    },
+    {
       name: 'Grammalecte lexicon 7.7',
       url: 'https://grammalecte.net/',
       authors: $localize`:@@credits.grammalecteAuthors:Olivier R. and the Dicollecte contributors`,

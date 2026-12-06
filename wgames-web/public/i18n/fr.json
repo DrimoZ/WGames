@@ -475,6 +475,9 @@
     "account.showPassword": "Afficher le mot de passe",
     "stats.bestTime": "Meilleur temps",
     "game.betterThan": "Mieux que {$INTERPOLATION} % des joueurs du jour",
-    "game.review": "Mots encore possibles"
+    "game.review": "Mots encore possibles",
+    "game.definitionSource": "Wiktionnaire",
+    "credits.wiktionaryAuthors": "Les contributeurs du Wiktionnaire, extraits par Wiktextract (kaikki.org)",
+    "credits.wiktionaryUse": "Les définitions affichées après une partie."
   }
 }
