@@ -9,6 +9,13 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # The Angular compiler does not support the native TypeScript 7 yet.
+      - dependency-name: typescript
+        versions: ["7.x"]
+      # The types follow the Node version of the images.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
