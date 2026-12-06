@@ -922,6 +922,11 @@ describe("languages", () => {
 describe("bad input", () => {
     const player = new Player();
 
+    it("keeps API answers out of caches", async () => {
+        assert.equal((await fetch(API + "/games")).headers.get("cache-control"), "no-store");
+        assert.equal((await fetch(API + "/users/me")).headers.get("cache-control"), "no-store");
+    });
+
     it("answers 404, not 500, to a malformed id or an unknown game", async () => {
         await player.start("lexiq-free-5");
         assert.equal((await player.call("GET", "/sessions/not-a-uuid")).status, 404);
@@ -947,6 +952,7 @@ describe("shared results", () => {
 
         const image = await fetch(API + "/share/image.png?g=00102.02202.22222");
         assert.equal(image.headers.get("content-type"), "image/png");
+        assert.notEqual(image.headers.get("cache-control"), "no-store");
         assert.equal((await image.arrayBuffer()).byteLength > 1000, true);
     });
 

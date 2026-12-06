@@ -154,6 +154,7 @@ class ApiService {
         this._app.use(securityMiddlewareFactory.requestId());
         this._app.use(securityMiddlewareFactory.helmet());
         this._app.use(securityMiddlewareFactory.cors());
+        this._app.use(API_PREFIX, securityMiddlewareFactory.noStore());
 
         this._app.use(securityMiddlewareFactory.rateLimit());
 
