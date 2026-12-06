@@ -32,7 +32,7 @@
         ></span>
         @if (reached()) {
           <p class="muted" i18n="@@alveo.scoreBeyond">
-            {{ current.points }} of {{ current.commonPoints }} points
+            {{ current.points }} points, the common words are worth {{ current.commonPoints }}
           </p>
         } @else {
           <p class="muted" i18n="@@alveo.scoreToGoal">

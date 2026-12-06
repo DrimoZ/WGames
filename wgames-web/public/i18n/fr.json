@@ -413,7 +413,7 @@
     "adminWords.ban": "Bannir",
     "adminWords.confirmBan": "Ne plus jamais tirer {$word} comme mot à trouver ? Impossible à annuler ici.",
     "adminWords.pageTitle": "Mots à venir - WGames",
-    "alveo.scoreBeyond": "{$INTERPOLATION} points sur {$INTERPOLATION_1}",
+    "alveo.scoreBeyond": "{$INTERPOLATION} points, les mots courants en valent {$INTERPOLATION_1}",
     "alveo.scoreToGoal": "{$INTERPOLATION} points sur {$INTERPOLATION_1} pour l’objectif",
     "alveo.placeholder": "Tape ou touche des lettres",
     "alveo.letters": "Lettres",
