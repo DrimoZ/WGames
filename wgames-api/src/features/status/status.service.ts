@@ -1,0 +1,63 @@
+import type { MonitorState, StatusDto, StatusMonitorDto } from "@wgames/shared";
+import { AppError } from "@wgames/shared";
+import { loggerService } from "../../system/logger/logger.service";
+import { uptimeSlug, uptimeUrl } from "../../system/config/config";
+
+const TIMEOUT_MS = 3_000;
+/** Everyone looking at the page shares one answer: Kuma is asked twice a minute at most. */
+const CACHE_MS = 30_000;
+
+// What Kuma calls a heartbeat status.
+const STATES: Record<number, MonitorState> = { 0: "down", 1: "up", 2: "pending", 3: "maintenance" };
+
+type KumaPage = { publicGroupList?: { monitorList?: { id: number; name: string }[] }[] };
+type KumaHeartbeats = {
+    heartbeatList?: Record<string, { status: number }[]>;
+    uptimeList?: Record<string, number>;
+};
+
+let cached: { at: number; status: StatusDto } | undefined;
+
+class StatusService {
+    public async get(): Promise<StatusDto> {
+        if (!uptimeUrl) throw AppError.unavailable("No status page is set up.", "STATUS_UNAVAILABLE");
+        if (cached && Date.now() - cached.at < CACHE_MS) return cached.status;
+
+        try {
+            const base = `${uptimeUrl}/api/status-page`;
+            const [page, beats] = await Promise.all([
+                getJson<KumaPage>(`${base}/${encodeURIComponent(uptimeSlug)}`),
+                getJson<KumaHeartbeats>(`${base}/heartbeat/${encodeURIComponent(uptimeSlug)}`),
+            ]);
+            const status = { monitors: monitorsOf(page, beats), checkedAt: new Date().toISOString() };
+            cached = { at: Date.now(), status };
+            return status;
+        } catch (error) {
+            loggerService.warn(`[Status] Uptime Kuma did not answer: ${error instanceof Error ? `${error.message} ${String((error.cause as Error | undefined)?.message ?? "")}` : error}`, "Status");
+            throw AppError.unavailable("The status page is not answering.", "STATUS_UNAVAILABLE");
+        }
+    }
+}
+
+export const statusService = new StatusService();
+
+function monitorsOf(page: KumaPage, beats: KumaHeartbeats): StatusMonitorDto[] {
+    return (page.publicGroupList ?? [])
+        .flatMap((group) => group.monitorList ?? [])
+        .map(({ id, name }) => {
+            // The newest heartbeat is the last one.
+            const last = beats.heartbeatList?.[String(id)]?.at(-1);
+            const uptime = beats.uptimeList?.[`${id}_24`];
+            return {
+                name: String(name),
+                state: (last && STATES[last.status]) || "pending",
+                uptime: typeof uptime === "number" ? Math.round(uptime * 10_000) / 100 : null,
+            };
+        });
+}
+
+async function getJson<T>(url: string): Promise<T> {
+    const response = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS), redirect: "error" });
+    if (!response.ok) throw new Error(`Status ${response.status}`);
+    return (await response.json()) as T;
+}

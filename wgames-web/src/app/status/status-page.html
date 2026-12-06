@@ -1,0 +1,40 @@
+<main class="page">
+  <h1 i18n="@@status.title">Status</h1>
+
+  @if (status(); as current) {
+    <p class="summary" [class.down]="!allUp()" role="status">
+      @if (allUp()) {
+        <ng-container i18n="@@status.allUp">Everything is working.</ng-container>
+      } @else {
+        <ng-container i18n="@@status.incident">Something is not working right now.</ng-container>
+      }
+    </p>
+
+    <ul>
+      @for (monitor of current.monitors; track monitor.name) {
+        <li [attr.data-state]="monitor.state">
+          <span class="name">{{ monitor.name }}</span>
+          <span class="state">{{ label(monitor.state) }}</span>
+          @if (monitor.uptime !== null) {
+            <span class="uptime" i18n="@@status.uptime"
+              >{{ percent(monitor.uptime) }}% over 24 hours</span
+            >
+          }
+        </li>
+      }
+    </ul>
+
+    @if (failed()) {
+      <wg-notice tone="error" i18n="@@status.stale"
+        >Could not refresh, showing the last answer.</wg-notice
+      >
+    }
+  } @else if (failed()) {
+    <wg-notice tone="error" i18n="@@status.unavailable"
+      >The status is not available right now.</wg-notice
+    >
+    <button wgButton type="button" (click)="load()" i18n="@@game.tryAgain">Try again</button>
+  } @else {
+    <p class="muted" i18n="@@status.loading">Loading…</p>
+  }
+</main>

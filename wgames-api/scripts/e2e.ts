@@ -10,6 +10,8 @@ import pg from "pg";
  */
 
 const PORT = 8090;
+// Where test/ plays Uptime Kuma, see "status page".
+const KUMA_PORT = 8091;
 const sourceUrl = process.env["DB_LOCAL_URL"];
 if (!sourceUrl) throw new Error("DB_LOCAL_URL is required.");
 const testUrl = new URL(sourceUrl);
@@ -31,6 +33,7 @@ const options: SpawnOptions = {
         // Each test player says who it is in X-Forwarded-For, with its own rate limits.
         HTTP_TRUSTED_PROXIES: "127.0.0.1",
         API_URL: `http://127.0.0.1:${PORT}/api/v1`,
+        UPTIME_URL: `http://127.0.0.1:${KUMA_PORT}`,
     },
 };
 const node = (...args: string[]) => spawnSync(process.execPath, ["--import", "tsx", ...args], options);
@@ -38,6 +41,7 @@ const node = (...args: string[]) => spawnSync(process.execPath, ["--import", "ts
 for (const step of [["scripts/import-words.ts"], ["scripts/schedule-words.ts", "7", "3"]]) {
     if (node(...step).status !== 0) process.exit(1);
 }
+
 
 const log = openSync("e2e-api.log", "w");
 const api = spawn(process.execPath, ["--import", "tsx", "index.ts"], { ...options, stdio: ["ignore", log, log] });
