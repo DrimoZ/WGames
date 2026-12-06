@@ -1,6 +1,7 @@
 import "dotenv/config";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { after, before, describe, it } from "node:test";
 import { encodeShareCode } from "@wgames/shared";
@@ -375,6 +376,30 @@ describe("last administrator", () => {
         await db.query("UPDATE users SET role = 'ADMIN' WHERE id = $1", [other.userId]);
 
         assert.equal((await sole.call("PATCH", `/users/${sole.userId}/role`, { role: "USER" })).status, 200);
+    });
+});
+
+describe("status page", () => {
+    // A stand-in for Uptime Kuma's public status page: two monitors, one of them down.
+    const kuma = createServer((req, res) => {
+        const body = req.url === "/api/status-page/wgames"
+            ? { publicGroupList: [{ monitorList: [{ id: 1, name: "Site" }, { id: 2, name: "API" }] }] }
+            : req.url === "/api/status-page/heartbeat/wgames"
+                ? { heartbeatList: { "1": [{ status: 0 }, { status: 1 }], "2": [{ status: 0 }] }, uptimeList: { "1_24": 0.99876 } }
+                : null;
+        res.writeHead(body ? 200 : 404, { "Content-Type": "application/json" }).end(JSON.stringify(body ?? {}));
+    });
+    before(() => new Promise<void>((resolve) => { kuma.listen(8091, "127.0.0.1", resolve); }));
+    after(() => { kuma.close(); });
+
+    it("shows what the uptime monitor sees, newest check first", async () => {
+        const reply = await new Player().call("GET", "/status");
+
+        assert.equal(reply.status, 200);
+        assert.deepEqual(reply.body.data.monitors, [
+            { name: "Site", state: "up", uptime: 99.88 },
+            { name: "API", state: "down", uptime: null },
+        ]);
     });
 });
 

@@ -30,6 +30,9 @@ export const nodeEnv = parseNodeEnv(process.env.NODE_ENV);
 export const isLocal = process.env.FORCE_LOCAL === "true";
 /** Kill switch for every ad on the site, off unless ADS_ENABLED is "true". */
 export const adsEnabled = process.env.ADS_ENABLED === "true";
+/** Where Uptime Kuma answers on the internal network, and the slug of its public status page. Empty: no status page. */
+export const uptimeUrl = (process.env.UPTIME_URL ?? "").trim().replace(/\/+$/, "");
+export const uptimeSlug = (process.env.UPTIME_STATUS_SLUG ?? "wgames").trim();
 
 export function isProduction(): boolean {
     return !isLocal && nodeEnv === NodeEnvEnum.PROD;

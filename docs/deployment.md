@@ -1,12 +1,13 @@
 # Deployment
 
-WGames runs as four containers, started together by [`docker-compose.prod.yml`](../docker-compose.prod.yml):
+WGames runs as five containers, started together by [`docker-compose.prod.yml`](../docker-compose.prod.yml):
 
 | Service | Image | Role |
 |---|---|---|
 | `web` | built from `wgames-web/Dockerfile` | Caddy: serves the site, passes `/api/` and `/s/` (shared results) to the API, gets and renews the HTTPS certificate |
 | `api` | built from `wgames-api/Dockerfile` | The API. On each start: migrations, then the word lists (idempotent, a few seconds) |
 | `db` | `postgres:16-alpine` | The database, in the `db_data` volume |
+| `uptime` | `louislam/uptime-kuma:2` | Checks the site every minute. Its admin screen is only reachable from the server itself, its public page feeds `/status` on the site |
 | `backup` | `postgres:16-alpine` | A dump a day in `./backups`, the last 14 days kept |
 
 Only `web` is reachable from outside (ports 80 and 443). The site and the API share one address, so there is
@@ -43,6 +44,7 @@ Compose rebuilds what changed and restarts it; the database and the certificates
 | `HTTP_PORT`, `HTTPS_PORT` | Published ports, 80 and 443 by default |
 | `POSTGRES_PASSWORD`, `JWT_SECRET` | Long random values (`openssl rand -base64 48`). Changing `JWT_SECRET` signs every player out |
 | `SMTP_URL`, `MAIL_FROM` | The email provider for password and confirmation links; the API refuses to start without them |
+| `UPTIME_STATUS_SLUG`, `UPTIME_PORT` | The slug of the Uptime Kuma status page the site reads (`wgames`) and the port its admin screen listens on, on the server only (3001) |
 | `ADS_ENABLED` | `false` until an ad network is set up (its domains then go in the CSP of `deploy/Caddyfile`) |
 
 ## Security headers
@@ -50,6 +52,25 @@ Compose rebuilds what changed and restarts it; the database and the certificates
 `deploy/Caddyfile` sends HSTS, a strict Content Security Policy (no inline script: the theme is set by
 `theme-init.js`), `nosniff`, a referrer policy and a permissions policy. Hashed files are cached for a year,
 everything else is checked on every visit.
+
+## Uptime monitoring
+
+Uptime Kuma checks the site and the API, and the site shows the result on `/status`. Its admin screen is not
+published: from your computer open a tunnel, then browse to <http://localhost:3001>.
+
+```powershell
+ssh -L 3001:127.0.0.1:3001 <user>@<server>
+```
+
+The first visit asks you to create the admin account. Then:
+
+1. Add monitors on the public address, as a player reaches it: "Site" (HTTP, `https://wgames.example/`) and "API"
+   (HTTP, `https://wgames.example/api/v1/games`). Add an alert (email, ...) under Settings, Notifications.
+2. Create a status page whose slug is `wgames` (or the `UPTIME_STATUS_SLUG` you set), add the monitors to it and
+   save. Only the monitors on that page are shown on `/status`.
+
+Until the page exists `/status` says the status is not available. The API reads the page on the internal
+network and keeps its answer 30 seconds.
 
 ## Backups and restore
 

@@ -85,6 +85,11 @@ export const routes: Routes = [
     loadComponent: () => import('./credits/credits-page').then((m) => m.CreditsPage),
   },
   {
+    path: 'status',
+    title: () => $localize`:@@status.pageTitle:Status - WGames`,
+    loadComponent: () => import('./status/status-page').then((m) => m.StatusPage),
+  },
+  {
     path: 'privacy',
     title: () => $localize`:@@privacy.pageTitle:Privacy - WGames`,
     loadComponent: () => import('./privacy/privacy-page').then((m) => m.PrivacyPage),
