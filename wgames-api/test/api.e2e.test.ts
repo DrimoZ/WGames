@@ -363,6 +363,12 @@ describe("display names", () => {
         assert.equal(reply.status, 400);
         assert.equal(errorCode(reply), "DISPLAY_NAME_NOT_ALLOWED");
     });
+
+    it("refuse names that are invisible, reversed or taken by the team", async () => {
+        for (const name of ["​​​", "Zed‮abc", "Admin"]) {
+            assert.equal(errorCode(await register(name)), "DISPLAY_NAME_NOT_ALLOWED", JSON.stringify(name));
+        }
+    });
 });
 
 describe("alveo", () => {
