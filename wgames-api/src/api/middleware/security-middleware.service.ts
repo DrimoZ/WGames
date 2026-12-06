@@ -35,6 +35,14 @@ class SecurityMiddlewareFactory {
         });
     }
 
+    /** Accounts, sessions and exports are for one person: no browser or proxy keeps them. */
+    public noStore() {
+        return (_req: HttpRequest, res: HttpResponse, next: HttpNext): void => {
+            res.setHeader("Cache-Control", "no-store");
+            next();
+        };
+    }
+
     public cors() {
         const { allowedOrigins, allowCredentials } = config.api.cors;
 
