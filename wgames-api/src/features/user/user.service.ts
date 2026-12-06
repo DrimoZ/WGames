@@ -3,7 +3,7 @@ import { gameRepository } from '../game/game.repository';
 import { dailyStreak } from '../game/game-stats.function';
 import { parisDateKey } from '../game/paris-date.function';
 import { userRepository } from './user.repository';
-import { isOffensiveName } from './display-name.function';
+import { isOffensiveName, isReservedName, isUnreadableName } from './display-name.function';
 import { passwordService } from '../../system/password/password.service';
 import { PublicUserRow, UserRow } from './util/user-row.type';
 
@@ -205,7 +205,7 @@ class UsersService {
                 "INVALID_DISPLAY_NAME",
             );
         }
-        if (isOffensiveName(normalized)) {
+        if (isOffensiveName(normalized) || isReservedName(normalized) || isUnreadableName(normalized)) {
             throw AppError.badRequest("This name is not allowed.", "DISPLAY_NAME_NOT_ALLOWED");
         }
         return normalized;

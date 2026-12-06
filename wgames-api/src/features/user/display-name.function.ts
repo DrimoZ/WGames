@@ -7,6 +7,22 @@ const BLOCKED = new Set(
         "paki pedophile penis porn porno rapist retard shit slut spic vagina whore").split(" "),
 );
 
+/**
+ * Control, invisible and direction marks (a zero width space, U+202E that flips the text after it) let a
+ * name look empty or read backwards in the ranking. A name also needs a letter or a digit to be a name.
+ */
+export function isUnreadableName(name: string): boolean {
+    return /[\p{C}\p{Zl}\p{Zp}]/u.test(name) || !/[\p{L}\p{N}]/u.test(name);
+}
+
+// What only the team may be called, as the ranking would show it as official.
+const RESERVED = new Set(["admin", "administrator", "administrateur", "moderator", "moderateur", "support", "staff", "system", "wgames", "wgames team"]);
+
+export function isReservedName(name: string): boolean {
+    const key = name.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    return RESERVED.has(key);
+}
+
 export function isOffensiveName(name: string): boolean {
     const key = name.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
     // The joined form catches spaced out letters: "f u c k".
