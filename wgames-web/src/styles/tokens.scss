@@ -232,3 +232,10 @@
     @include high-contrast;
   }
 }
+
+// Narrow phones: tighter gaps leave the ten letters of a row a little wider.
+@media (max-width: 26rem) {
+  :root {
+    --key-gap: 4px;
+  }
+}

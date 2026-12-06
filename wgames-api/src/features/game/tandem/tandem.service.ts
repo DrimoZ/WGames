@@ -4,9 +4,10 @@ import { BaseGameService } from "../base-game-service";
 import { gameRepository } from "../game.repository";
 import type { GameRow, GameSessionRow } from "../game-row.type";
 import { addDays, parisDateKey } from "../paris-date.function";
+import { dailyWordRepository } from "../lexiq/daily-word.repository";
 import { generateGrid, helpOf } from "./tandem-engine";
 
-/** Grid number 1. */
+/** Grid number 1, when no word of the day tells the number of the day. */
 const FIRST_DAY = "2026-12-01";
 
 type TandemState = {
@@ -17,15 +18,18 @@ type TandemState = {
     guesses: string[];
 };
 
-export const tandemNumber = (dateKey: string) =>
-    Math.round((Date.parse(dateKey) - Date.parse(FIRST_DAY)) / 86_400_000) + 1;
+/** The number of the day, the same as the French word of the day: the daily games are counted together. */
+export async function tandemNumber(dateKey: string): Promise<number> {
+    const word = await dailyWordRepository.findForDate("fr", 5, dateKey);
+    return word?.number ?? Math.round((Date.parse(dateKey) - Date.parse(FIRST_DAY)) / 86_400_000) + 1;
+}
 
 class TandemService extends BaseGameService<TandemSessionDto> {
     public readonly engine = "tandem";
 
     protected async _createState(_game: GameRow, _language: Language, dateKey: string | null): Promise<TandemState> {
         const day = dateKey ?? parisDateKey();
-        return { ...generateGrid(`tandem ${day}`, helpOf(day)), puzzleNumber: tandemNumber(day), guesses: [] };
+        return { ...generateGrid(`tandem ${day}`, helpOf(day)), puzzleNumber: await tandemNumber(day), guesses: [] };
     }
 
     /** Today's grid, or yesterday's left unfinished. */

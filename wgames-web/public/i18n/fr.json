@@ -438,7 +438,7 @@
     "error.tooShort": "Un mot fait au moins {$count} lettres",
     "error.missingCenter": "Utilise la lettre centrale, {$letter}",
     "error.wrongLetters": "Seulement les lettres de la grille",
-    "home.alveoNumber": "Grille du jour n° {$INTERPOLATION}, sept lettres",
+    "home.alveoNumber": "Grille du jour n° {$INTERPOLATION}, 7 lettres",
     "home.alveoDone": "{$INTERPOLATION} points, objectif atteint",
     "home.alveoPlaying": "{$INTERPOLATION} points sur {$INTERPOLATION_1} pour l’objectif",
     "home.alveoToPlay": "Forme des mots autour de la lettre centrale",

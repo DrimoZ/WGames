@@ -271,7 +271,7 @@ async function todayTandem(dateKey: string, userId: string | null): Promise<Toda
     if (!game) return null;
 
     const session = userId ? await gameRepository.findDailySession(game.id, userId, ANY_LANGUAGE, dateKey) : null;
-    return { puzzleNumber: tandemNumber(dateKey), status: session?.status ?? null, seconds: session?.score ?? null };
+    return { puzzleNumber: await tandemNumber(dateKey), status: session?.status ?? null, seconds: session?.score ?? null };
 }
 
 /** A game without words is played once a day whatever the site language: its sessions share one. */
