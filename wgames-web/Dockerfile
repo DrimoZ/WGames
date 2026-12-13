@@ -1,5 +1,5 @@
 # Built from the repository root: docker build -f wgames-web/Dockerfile .
-FROM node:24-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY wgames-shared/package.json wgames-shared/
